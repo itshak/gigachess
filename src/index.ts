@@ -1,5 +1,42 @@
-// PureChess workstation — baseline stub (Phase 1)
-// Phase 1 does not migrate from chessops to purechess; this file keeps `npm run typecheck` green.
-// Purechess library implementation lands in Phase 2+ (separate change).
-export const PURECHESS_BASELINE = "purechess-library baseline stub" as const;
-export type BaselineTag = typeof PURECHESS_BASELINE;
+// src/index.ts — purechess full entry (MIT)
+// Re-exports all purechess modules per spec
+
+export * from "./squareSet.js";
+export * from "./board.js";
+export * from "./types.js";
+export * from "./util.js";
+export * from "./fen.js";
+export * from "./san.js";
+export * from "./pgn.js";
+export * from "./chess960.js";
+
+// attacks: explicit to avoid duplicate kingAttackers with chess
+export {
+  knightAttacks,
+  kingAttacks,
+  pawnAttacks,
+  bishopAttacks,
+  rookAttacks,
+  queenAttacks,
+  ray,
+  between,
+  isAttacked,
+} from "./attacks.js";
+export { kingAttackers } from "./attacks.js";
+
+// chess core (avoid duplicate Position and kingAttackers)
+export {
+  dests,
+  allDests,
+  isCheck,
+  isCheckmate,
+  isStalemate,
+  isInsufficientMaterial,
+  isFiftyMoveDraw,
+  isSeventyFiveMoveDraw,
+  isThreefoldRepetition,
+  perft,
+  makeMove,
+  play,
+  Chess,
+} from "./chess.js";
