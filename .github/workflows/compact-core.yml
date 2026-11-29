@@ -1,0 +1,50 @@
+name: compact-core experiments
+on:
+  push:
+    branches: ['perf/compact-core-rust-parity-v0.7.0']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay-ab:
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, windows-11-arm, macos-15]
+        node: [22, 24]
+    runs-on: ${{ matrix.os }}
+    env:
+      BENCH_ALLOW_NODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run test:perft:extended
+      - run: npm run test:movegen:extended
+      - run: npm run bench:real:ci -- --quick
+      - name: Fetch immutable published baseline
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p tmp/baseline
+          npm pack gigachess@0.6.0 --pack-destination tmp/baseline
+          tar -xzf tmp/baseline/gigachess-0.6.0.tgz -C tmp/baseline
+      - name: Full-state replay benchmark
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p tmp/evidence
+          git rev-parse HEAD > tmp/evidence/commit.txt
+          node --expose-gc bench/compact-core/replay-ab.mjs tmp/baseline/package/dist/index.js > tmp/evidence/replay.json
+          node bench/compact-core/perft-ab.mjs > tmp/evidence/perft.json
+          node --expose-gc bench/compact-core/layout-ab.mjs > tmp/evidence/layout.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compact-core-${{ matrix.os }}-node${{ matrix.node }}
+          path: tmp/evidence/

@@ -1169,6 +1169,17 @@ export function allDests(pos: Position): Map<number, SquareSet> {
   return m;
 }
 
+/** Internal packed replay path: caller already decoded a valid own role. */
+export function isLegalKnownRole(pos: Position, from: number, to: number, role: Role): boolean {
+  if (role === Role.King) {
+    const castle = detectCastling(pos, from, to);
+    if (castle) return sq.has(dests(pos, from), castle.rookFrom);
+  }
+  const piece = { color: pos.turn, role };
+  const context = role === Role.King ? analyzeCheckContext(pos) : singlePieceContext(pos, from);
+  return sq.has(destsFast(pos, from, piece, context), to);
+}
+
 export function isLegal(pos: Position, move: Move): boolean {
   // A pass is legal iff the side to move is not in check — judged fresh from
   // the attack tables, never from the cached `checkers` bitboard.
