@@ -62,3 +62,12 @@ open; the round-3 full matrix is green but not the round-4 source.
 Round 4 final: 10/10 Node matrix on 8af790a, browser and peer lanes green on e83d169 (test-only changes afterwards); direct Board96 package smoke and legacy export rejection passed. Documentation and raw evidence updated. Performance exception review and downstream full native acceptance remain open.
 
 Library release requested after disclosure of performance tradeoffs. 991b449 exact Node matrix 10/10; e83d169 browser 3/3 and release evidence 8/8 (same production source). GigaBoard integration/benchmark 3/3 on 5d48aa4. BlindBase frontend 3046/3046, native compile passed, full native app qualification remains separate. No downstream gate or specific performance exception is falsely marked accepted.
+
+Publication verified on 2026-11-29: v0.7.0 tag 9e11864, npm latest
+0.7.0, shasum 28a1e2dd32cbb5774245a4b5a23ec5978ebcdef2. Run
+46298040980 passed build, tests, quick benchmarks and npm upload; registry
+propagation exceeded the workflow verification window. Independent
+registry lookup, exact checksum and fresh install (root and fast,
+startpos 20 legal moves, perft(3) = 8902, Polyglot start hash) passed
+after propagation; GitHub release created against the existing tag.
+Main CI 46298038932 passed. Downstream release pins/acceptance remain open.
