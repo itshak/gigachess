@@ -1,7 +1,7 @@
 // Run from a clean installation or from this repo with the published
 // package name self-reference. Works in Node, Bun and Deno.
 import assert from 'node:assert/strict';
-for(const spec of ['gigachess','gigachess/core','gigachess/fast','gigachess/native96','gigachess/chess960']){
+for(const spec of ['gigachess','gigachess/core','gigachess/fast','gigachess/chess960']){
   const api=await import(spec);
   assert.equal(api.BOARD96_SIZE,96);assert.equal(api.Color.White,1);
   const cold=api.Board.fromFen();
@@ -29,3 +29,4 @@ for(const path of ['gigachess/core','gigachess/pgn','gigachess/chess960','gigach
   await import(path);
 }
 console.log('Installed root/fast/compatibility package smoke passed');
+for(const removed of ['gigachess/native96','gigachess/legacy','gigachess/reference']) await assert.rejects(import(removed));
