@@ -11,7 +11,8 @@ import { compactPerft96 } from "./perftCompact.js";
 
 export const BOARD96_SIZE=96;
 export const BOARD96_VERSION=1;
-export const enum NativeColor { Black=0, White=1 }
+export const NativeColor = { Black: 0, White: 1 } as const;
+export type NativeColor = (typeof NativeColor)[keyof typeof NativeColor];
 const P=0,N=2,B=4,R=6,Q=8,K=10,O=12,H=20,C=22;
 const rightsClear=new Uint8Array(64).fill(15);
 rightsClear[0]=13;rightsClear[4]=12;rightsClear[7]=14;rightsClear[56]=7;rightsClear[60]=3;rightsClear[63]=11;
@@ -260,7 +261,7 @@ export class Board96 {
   toBinary():Uint8Array{const b=new Uint8Array(96);this.encodeInto(b);return b;}
   clone():Board96{const b=new Board96(this.words);b.hashReady=this.hashReady;return b;}
   copyInto(target:Board96):void{target.words.set(this.words);target.hashReady=this.hashReady;}
-  get turn():NativeColor{return byte(this.words,70);}
+  get turn():NativeColor{return byte(this.words,70) as NativeColor;}
   get castlingRights():number{return this.words[17]>>>24;}
   castleRookSquare(right:number):number|undefined{return Number.isInteger(right)&&right>=0&&right<4&&(this.castlingRights&(1<<right))?byte(this.words,66+right):undefined;}
   get epSquare():number|null{const ep=this.words[18]&255;return ep===255?null:ep;}
