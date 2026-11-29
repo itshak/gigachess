@@ -16,7 +16,7 @@
 ## 3. Mutation and replay
 - [ ] 3.1 Port role-known XOR mutation and compare quiet/capture and color/role specialization with current clear/put.
 - [ ] 3.2 Implement special-move fallback, compact castling rights/rook metadata, EP relevance, promotion, null and correct incremental checkers/hash.
-- [ ] 3.3 Separate transition from undo capture, test reversible compact undo and reusable private scratch without public aliasing.
+- [x] 3.3 Separate transition from undo capture, test reversible compact undo and reusable private scratch without public aliasing.
 - [x] 3.4 Implement and benchmark full-state undo-free trusted replay and checked packed-word validation/replay, including unaligned LE bytes, odd-length rejection and first illegal ply.
 - [ ] 3.5 Test hash-delta and side/role indexing, pawn-home/fixed deltas, castle deltas and guarded checkers refresh; retain only measured wins.
 - [ ] 3.6 Compare full apply/undo, clone+apply, checked/trusted replay and matched cache outputs on seeded and real-game corpora.

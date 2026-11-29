@@ -56,6 +56,13 @@ jobs:
           mkdir -p tmp/evidence
           node --expose-gc bench/compact-core/mutable-layout-ab.mjs > tmp/evidence/mutable-layout.json
           node --expose-gc bench/compact-core/direct-core-ab.mjs > tmp/evidence/direct-core.json
+      - name: Round 3 compact checked replay and reversible mutation
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p tmp/evidence
+          node --expose-gc bench/compact-core/checked-core-ab.mjs > tmp/evidence/checked.json
+          node --expose-gc bench/compact-core/reversible-ab.mjs > tmp/evidence/reversible.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
