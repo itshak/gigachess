@@ -9,7 +9,7 @@ if(mode && mode!=='--measure'){
  const t=performance.now();
  let m,b,n,imported;
  if(mode==='giga-cold' || mode==='giga-ready'){
-  m=await import('../dist/fast/index.js');imported=performance.now();
+  m=await import('../dist/legacy-fast/index.js');imported=performance.now();
   if(mode==='giga-ready')await Promise.all([m.ensureMagicTablesLoaded(),m.ensureZobristLoaded()]);
   b=new m.Board(fen);n=b.legalMoves().length;
  }else if(mode==='ultra-default'){

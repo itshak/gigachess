@@ -2,7 +2,12 @@
 // Playable positions use the direct native Board96 engine. The facade's
 // editable Board and non-playable setup values remain independent values.
 import { Board96 } from "../nativeBoard96.js";
-export { nativeBoardProjection } from "../nativePositionBridge.js";
+import type { BoardLike } from "../setupBoard.js";
+export function nativeBoardProjection(b:Board96):BoardLike{
+ const w=new Uint32Array(16);b.readBitboardsInto(w);
+ const mask=(i:number)=>({lo:w[i],hi:w[i+1]});
+ return {pawn:mask(0),knight:mask(2),bishop:mask(4),rook:mask(6),queen:mask(8),king:mask(10),black:mask(12),white:mask(14),occupied:{lo:(w[12]|w[14])>>>0,hi:(w[13]|w[15])>>>0},promoted:{lo:0,hi:0},kingSq:[b.kingSquare(1),b.kingSquare(0)]};
+}
 import type { Setup } from "./setup.js";
 import type { NormalMove } from "./types.js";
 import { SquareSet } from "./squareSet.js";

@@ -2,7 +2,7 @@
 // immutable engine parser (which additionally accepts unreachable ep squares
 // and 4-field FENs per the purechess-rules spec — baseline-compatible).
 import { Result } from "./result.js";
-import * as engineFen from "../fen.js";
+import * as engineFen from "../setupFen.js";
 import { Board } from "./board.js";
 import { Board96 } from "../nativeBoard96.js";
 import { nativeFromSetup, nativeBoardProjection, nativeRights } from "./nativeBridge.js";

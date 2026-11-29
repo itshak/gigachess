@@ -50,3 +50,11 @@ New peer and ablation CI lanes; GigaBoard previous-source 3/3 confirmed.
 Root/core/fast still use old native Board. Adapter setup/lexical fallbacks,
 full downstream migration and exact-source acceptance remain open.
 See bench/results/native-board96-round3/REPORT.md.
+
+Round 4: native-only root/core/fast cutover; previous implementation moved
+to development-only reference directory and excluded from npm tarball.
+No runtime playable fallback in chess.js/chessops/chesstree. Native
+official benchmark harness, strict installed declarations and whitespace
+scanner tests added; BlindBase frontend direct migration underway.
+See bench/results/native-board96-round4/REPORT.md. Final acceptance remains
+open; the round-3 full matrix is green but not the round-4 source.

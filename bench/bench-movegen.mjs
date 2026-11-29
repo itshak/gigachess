@@ -1,6 +1,6 @@
 // temp audit benchmark: allDests, makeMove, perft (delete after use)
-import { parseFen } from "../dist/fen.js";
-import { allDests, makeMove, perft } from "../dist/chess.js";
+import { parseFen } from "../dist/reference/fen.js";
+import { allDests, makeMove, perft } from "../dist/reference/chess.js";
 
 const kiwi = "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1";
 const pos = parseFen(kiwi).value;

@@ -1,7 +1,7 @@
 // tests/native-board.mjs — Comprehensive tests for stateful native Board engine class
 // Mirrors gigachess::Board in Rust (ADR-001, ADR-003, spec: gigachess-native-board).
 
-import { Board, ensureZobristLoaded, packOf, INITIAL_FEN } from "../dist/index.js";
+import { Board, ensureZobristLoaded, packOf, INITIAL_FEN } from "../dist/reference/legacy.js";
 
 let pass = 0, fail = 0;
 function check(name, cond, extra = "") {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {performance} from 'node:perf_hooks';
-import {Board, ensureMagicTablesLoaded} from '../../dist/index.js';
+import {Board, ensureMagicTablesLoaded} from '../../dist/reference/legacy.js';
 import {compactPerft} from '../../dist/perftCompact.js';
 import {sharedPerft} from './perft-shared.mjs';
 import {sharedPerftHoisted} from './perft-shared-hoisted.mjs';

@@ -48,7 +48,7 @@ export type CastlingRights = {
 // runtime; it makes accidental field writes and Set mutations of shared
 // sub-objects a type error instead of a silent corruption.
 export type Setup = {
-  readonly board: import("./board.js").BoardLike;
+  readonly board: import("./setupBoard.js").BoardLike;
   readonly turn: Color;
   readonly castling: CastlingRights;
   readonly epSquare: number | null;

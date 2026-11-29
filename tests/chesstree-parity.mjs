@@ -210,7 +210,7 @@ compareExport("lead-comment-black", r7c.co, r7c.tc);
 // task 3.1) — root Chess exposes native tree navigation + PGN rendering ----
 {
   const { Chess: UnifiedChess } = await import("../dist/chessjs.js");
-  const { makeFen } = await import("../dist/index.js");
+  const { makeFen } = await import("../dist/reference/legacy.js");
   const g = new UnifiedChess();
   for (const san of ["e4", "e5", "Nf3", "Nc6", "Bb5"]) g.move(san);
   const tree = g.toTree();
@@ -225,7 +225,7 @@ compareExport("lead-comment-black", r7c.co, r7c.tc);
   }
   const nodes = tree.getNodeList(mainPath);
   check("toTree mainline node chain", nodes.length === 6 && nodes[1].san === "e4" && nodes[5].san === "Bb5");
-  check("toTree node FENs track the game", nodes[3].fen === makeFen(g.historyEntries[2].after));
+  check("toTree node FENs track the game", nodes[3].fen === g.historyEntries[2].after.toFen());
   check("toTree recursive PGN renders movetext", tree.pgn().includes("1. e4 e5 2. Nf3 Nc6 3. Bb5"));
   // addNode / setCommentAt through the wrapper
   const path = mainPath;

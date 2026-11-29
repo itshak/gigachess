@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {performance} from 'node:perf_hooks';
 import {pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
-import * as current from '../../dist/index.js';
+import * as current from '../../dist/reference/legacy.js';
 import {realCorpus} from './real-corpus.mjs';
 const paths=process.argv.slice(2),apis=[...await Promise.all(paths.map(p=>import(pathToFileURL(resolve(p)).href))),current];
 const names=[...paths.map((_,i)=>'baseline'+i),'candidate'];

@@ -5,7 +5,7 @@ import { pathToFileURL } from "node:url";
 import { resolve, dirname, join } from "node:path";
 import { Chess } from "chess.js";
 const baselinePath = process.argv[2];
-if (!baselinePath) throw Error("Supply the baseline dist/chess.js path");
+if (!baselinePath) throw Error("Supply the baseline dist/reference/chess.js path");
 const oldChess = await import(pathToFileURL(resolve(baselinePath)).href);
 const {Board} = await import(pathToFileURL(join(dirname(resolve(baselinePath)), "board.js")).href);
 let seed = 0x9e3779b9;

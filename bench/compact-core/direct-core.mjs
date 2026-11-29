@@ -1,7 +1,7 @@
 // Experimental standard-chess full-state compact replay. Not an exported API.
 // 104B payload, no per-mask JS views inside the hot kernel. Exact public Board
 // snapshot at the boundary. Unsupported/noncanonical starts use reference.
-import {Board} from '../../dist/index.js';
+import {Board} from '../../dist/reference/legacy.js';
 import * as a from '../../dist/attacks.js';
 import * as z from '../../dist/zobrist.js';
 import {CASTLE_CLEAR_STD,CASTLING_RIGHTS_TABLE} from '../../dist/castling.js';

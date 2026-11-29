@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {Board} from '../dist/board.js';
+import {Board} from '../dist/reference/board.js';
 import {attackedSquares, attackersTo, ensureMagicTablesLoaded} from '../dist/attacks.js';
 import * as sq from '../dist/squareSet.js';
 import {Chess} from 'chess.js';

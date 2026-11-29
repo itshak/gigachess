@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {Board,ensureZobristLoaded,ensureMagicTablesLoaded,calculateZobrist,packMove} from '../dist/index.js';
-import {tryCompactReplay} from '../dist/compactReplay.js';
+import {Board,ensureZobristLoaded,ensureMagicTablesLoaded,calculateZobrist,packMove} from '../dist/reference/legacy.js';
+import {tryCompactReplay} from '../dist/reference/compactReplay.js';
 import {realCorpus} from '../bench/compact-core/real-corpus.mjs';
 
 const fields=['white','black','pawn','knight','bishop','rook','queen','king','occupied','promoted'];

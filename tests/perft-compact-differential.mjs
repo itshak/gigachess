@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {Board,ensureMagicTablesLoaded,ensureZobristLoaded} from '../dist/index.js';
+import {Board,ensureMagicTablesLoaded,ensureZobristLoaded} from '../dist/reference/legacy.js';
 import {compactPerft} from '../dist/perftCompact.js';
-import {Board as FastBoard,ensureMagicTablesLoaded as fastMagic,ensureZobristLoaded as fastHash} from '../dist/fast/index.js';
+import {Board as FastBoard,ensureMagicTablesLoaded as fastMagic,ensureZobristLoaded as fastHash} from '../dist/legacy-fast/index.js';
 import {Chess} from 'chess.js';
 import {Chess as OpsChess} from 'chessops/chess';
 import {parseFen} from 'chessops/fen';

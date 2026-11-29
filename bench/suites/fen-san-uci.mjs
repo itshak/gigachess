@@ -9,10 +9,10 @@ import { readFileSync } from "node:fs";
 import {
   parseFen as pcParseFen,
   makeFen as pcMakeFen,
-} from "../../dist/fen.js";
-import { parseSan as pcParseSan, makeSan as pcMakeSan, makeUci as pcMakeUci } from "../../dist/san.js";
+} from "./lib/native-api.mjs";
+import { parseSan as pcParseSan, makeSan as pcMakeSan, makeUci as pcMakeUci } from "./lib/native-api.mjs";
 import { parsePgn as pcParsePgn } from "../../dist/pgn.js";
-import { allDests as pcAllDests, makeMove as pcMakeMove, pieceAt as pcPieceAt, iter as sqIter } from "../../dist/index.js";
+import { allDests as pcAllDests, makeMove as pcMakeMove, pieceAt as pcPieceAt, iter as sqIter } from "./lib/native-api.mjs";
 
 import { Chess as coChess } from "chessops/chess";
 import { parseFen as coParseFen, makeFen as coMakeFen } from "chessops/fen";
@@ -69,7 +69,7 @@ function buildFenCorpus(games, target, quick) {
     const startFen = m ? m[1] : "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
     let r = pcParseFen(startFen);
     if (!r.ok) continue;
-    let pos = { ...r.value, halfmove: r.value.halfmoves ?? 0, fullmove: r.value.fullmoves ?? 1 };
+    let pos = r.value;
     if (add(pcMakeFen(pos))) break;
     const tree = pcParsePgn(game);
     if (!tree || !tree.ok) continue;
@@ -135,7 +135,7 @@ export async function run(opts) {
     }
     if (!pcR.ok) continue; // both reject
     const pcSetup = pcR.value;
-    const pcPos = { ...pcSetup, halfmove: pcSetup.halfmoves ?? 0, fullmove: pcSetup.fullmoves ?? 1 };
+    const pcPos = pcSetup;
     const coPos = coChess.fromSetup(coS.value).unwrap();
     fenCompared++;
 
@@ -278,6 +278,6 @@ export async function sanUciPhase(ctx) {
 }
 
 function pcPieceAtRole(pos, sq) {
-  const p = pcPieceAt(pos.board, sq);
+  const p = pcPieceAt(pos, sq);
   return p ? p.role : undefined;
 }

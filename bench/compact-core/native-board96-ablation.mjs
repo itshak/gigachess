@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {performance} from 'node:perf_hooks';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {Board as Reference} from '../../dist/index.js';
+import {Board as Reference} from '../../dist/reference/legacy.js';
 import {realCorpus} from './real-corpus.mjs';
 const variants=await Promise.all(process.argv.slice(2).map(async arg=>{
  const [name,path]=arg.split('=');const m=await import(pathToFileURL(resolve(path)).href);

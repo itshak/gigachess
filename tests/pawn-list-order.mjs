@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { Board } from "../dist/board.js";
-import { legalMovesInto } from "../dist/chess.js";
+import { Board } from "../dist/reference/board.js";
+import { legalMovesInto } from "../dist/reference/chess.js";
 const reference = JSON.parse(readFileSync(new URL("./data/pawn-list-order-v1.json", import.meta.url), "utf8"));
 let positions = 0;
 for (const { fen, moves } of reference.positions) {

@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import {performance} from 'node:perf_hooks';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {Board,ensureZobristLoaded,ensureMagicTablesLoaded} from '../../dist/index.js';
+import {Board,ensureZobristLoaded,ensureMagicTablesLoaded} from '../../dist/reference/legacy.js';
 const fields=['pawn','knight','bishop','rook','queen','king','white','black','occupied','promoted'];
 const configs=['object','typed64-i','typed64-u','typed80-u','flat64','arena64-u'];
 class View {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import * as M from '../dist/index.js';
-import * as F from '../dist/fast/index.js';
+import * as M from '../dist/reference/legacy.js';
+import * as F from '../dist/legacy-fast/index.js';
 const initial='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const arbitrary='r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1';
 for(const E of [M,F]){

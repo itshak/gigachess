@@ -2,10 +2,10 @@
 // public ops take a Position and never mutate it (observable purity), even
 // when the input is deep-frozen (any accidental in-place write throws in
 // strict-mode ESM because assignment to a frozen object throws).
-import { parseFen } from "../dist/fen.js";
-import { makeFen } from "../dist/fen.js";
-import { allDests, dests, isLegal, makeMove, isCheck, isCheckmate, isStalemate, perft } from "../dist/chess.js";
-import { makeSan } from "../dist/san.js";
+import { parseFen } from "../dist/reference/fen.js";
+import { makeFen } from "../dist/reference/fen.js";
+import { allDests, dests, isLegal, makeMove, isCheck, isCheckmate, isStalemate, perft } from "../dist/reference/chess.js";
+import { makeSan } from "../dist/reference/san.js";
 
 let pass = 0;
 let fail = 0;

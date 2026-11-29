@@ -36,7 +36,7 @@ const nativeLE=new Uint8Array(new Uint16Array([1]).buffer)[0]===1;
 function byte(w:Uint32Array,i:number):number{return (w[i>>>2]>>>((i&3)*8))&255;}
 function setByte(w:Uint32Array,i:number,n:number):void{const j=i>>>2,shift=(i&3)*8;w[j]=(w[j]&~(255<<shift))|(n<<shift);}
 const startWords=Uint32Array.of(0x0000ff00,0x00ff0000,0x42,0x42000000,0x24,0x24000000,0x81,0x81000000,8,0x08000000,16,0x10000000,0,0xffff0000,0xffff,0,0x0007043c,0x0f01383f,255,1,0x1691fc9c,0x463b9618,0,0);
-const START_FEN="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+export const INITIAL_FEN="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 
 const minClock=(n:number)=>Math.min(65535,n);
 const legacyColor=(c:number)=>(1-c) as Color;
@@ -137,12 +137,20 @@ export class Board96 {
   private constructor(source?:Uint32Array){
     this.words=source?new Uint32Array(source):new Uint32Array(24);
   }
-  static fromFen(fen=START_FEN):Board96{
+  static fromFen(fen=INITIAL_FEN,chess960=false):Board96{
     const b=new Board96(),w=b.words;
-    if(fen===START_FEN){w.set(startWords);b.hashReady=true;return b;}
-    const fields=fen.trim().split(/\s+/);
-    if(fields.length<4||fields.length>6)throw Error("Board96 FEN fields");
-    const [placement,turn,castling,ep,half="0",full="1"]=fields;
+    if(fen===INITIAL_FEN){w.set(startWords);if(chess960)w[19]|=0x10000;b.hashReady=true;return b;}
+    // Avoid allocating a split array on ordinary ASCII six-field FENs.
+    // Other whitespace and four/five-field EPD use the exact generic grammar.
+    let placement:string,turn:string,castling:string,ep:string,half:string,full:string;
+    const p1=fen.indexOf(" "),p2=p1+2,p3=fen.indexOf(" ",p2+1),p4=fen.indexOf(" ",p3+1),p5=fen.indexOf(" ",p4+1);
+    if(p1>0&&!/[^!-~ ]/.test(fen)&&p3>p2+1&&p4>p3+1&&p5>p4+1&&p5+1<fen.length&&fen.charCodeAt(p2)===32&&fen.indexOf(" ",p5+1)<0){
+      placement=fen.slice(0,p1);turn=fen[p1+1];castling=fen.slice(p2+1,p3);ep=fen.slice(p3+1,p4);half=fen.slice(p4+1,p5);full=fen.slice(p5+1);
+    }else{
+      const fields=fen.trim().split(/\s+/);
+      if(fields.length<4||fields.length>6)throw Error("Board96 FEN fields");
+      [placement,turn,castling,ep,half="0",full="1"]=fields;
+    }
     if(turn!=="w"&&turn!=="b")throw Error("Board96 Turn");
     if(!/^\d+$/.test(half)||!/^\d+$/.test(full)||+half>65535||+full<1||+full>65535)throw Error("Board96 clocks");
     let rank=7,file=0,hashLo=0,hashHi=0;
@@ -205,7 +213,7 @@ export class Board96 {
     if(rights&&(byte(w,64)!==60||byte(w,65)!==4))variant=true;
     let epsq=255;
     if(ep!=="-"){if(!/^[a-h][1-8]$/.test(ep))throw Error("Board96 EnPassant");epsq=(ep.charCodeAt(1)-49)*8+ep.charCodeAt(0)-97;}
-    setByte(w,71,rights);w[18]=epsq|(+half<<16);w[19]=+full|(+variant<<16);
+    setByte(w,71,rights);w[18]=epsq|(+half<<16);w[19]=+full|(+Boolean(variant||chess960)<<16);
     // The scanner proves a disjoint complete partition, but all playable
     // metadata, king cardinality, pawn and reachability checks still apply.
     b.validate(false,true);
@@ -306,6 +314,12 @@ export class Board96 {
     this.ensureHash();this.validate(true);if(nativeLE)out.set(new Uint8Array(this.words.buffer));else{const view=new DataView(out.buffer,out.byteOffset,96);for(let i=0;i<24;i++)view.setUint32(i*4,this.words[i],true);}
   }
   toBinary():Uint8Array{const b=new Uint8Array(96);this.encodeInto(b);return b;}
+  /** Checked, transactional replacement; a failed parse leaves this board unchanged. */
+  loadFen(fen:string):void{Board96.fromFen(fen).copyInto(this);}
+  pieceAt(square:number):{role:0|1|2|3|4|5;color:NativeColor}|undefined{
+    const color=this.colorAt(square);return color===undefined?undefined:{role:this.roleAt(square) as 0|1|2|3|4|5,color};
+  }
+  isSeventyFiveMoveDraw():boolean{return this.halfmove>=150;}
   clone():Board96{const b=new Board96(this.words);b.hashReady=this.hashReady;return b;}
   copyInto(target:Board96):void{target.words.set(this.words);target.hashReady=this.hashReady;}
   get turn():NativeColor{return byte(this.words,70) as NativeColor;}
@@ -361,6 +375,7 @@ export class Board96 {
   get halfmove():number{return (this.words[18]>>>16);}
   get fullmove():number{return (this.words[19]&65535);}
   inCheck():boolean{return !!(this.words[C]|this.words[C+1]);}
+  zobristBigInt():bigint{this.ensureHash();return (BigInt(this.words[H+1])<<32n)|BigInt(this.words[H]);}
   zobristHex():string{this.ensureHash();return this.words[H+1].toString(16).padStart(8,"0")+this.words[H].toString(16).padStart(8,"0");}
   roleAt(s:number):number{return Number.isInteger(s)&&s>=0&&s<64?roleAt(this.words,s):-1;}
   colorAt(s:number):NativeColor|undefined{if(!Number.isInteger(s)||s<0||s>63)return undefined;const w=this.words;return (w[O]&lo[s])|(w[O+1]&hi[s])?0:(w[O+2]&lo[s])|(w[O+3]&hi[s])?1:undefined;}
@@ -412,9 +427,9 @@ export class Board96 {
     if(hash){if(newEp!==255&&epHashable(w,newEp,enemy))xorKey(w,z.IDX_EP+(newEp&7));xorKey(w,z.IDX_SIDE);}
     const x=attackers(w,byte(m,64+enemy),side,occ(w));w[C]=x.lo;w[C+1]=x.hi;
   }
-  static fromMoves2Checked(input:Uint16Array|Uint8Array,fen?:string):Board96{return Board96.fromMoves2(input,fen,true);}
-  static fromMoves2Trusted(input:Uint16Array|Uint8Array,fen?:string):Board96{return Board96.fromMoves2(input,fen,false);}
-  static fromMoves2(input:Uint16Array|Uint8Array,fen?:string,checked=true):Board96{
+  static fromMoves2Checked(input:Uint16Array|Uint8Array,fen?:string,chess960=false):Board96{return Board96.fromMoves2(input,fen,true,chess960);}
+  static fromMoves2Trusted(input:Uint16Array|Uint8Array,fen?:string,chess960=false):Board96{return Board96.fromMoves2(input,fen,false,chess960);}
+  static fromMoves2(input:Uint16Array|Uint8Array,fen?:string,checked=true,chess960=false):Board96{
     let words:Uint16Array;
     if(input instanceof Uint16Array)words=input;
     else{
@@ -422,7 +437,7 @@ export class Board96 {
       if(nativeLE&&!(input.byteOffset&1))words=new Uint16Array(input.buffer,input.byteOffset,input.byteLength>>>1);
       else {words=new Uint16Array(input.byteLength>>>1);const view=new DataView(input.buffer,input.byteOffset,input.byteLength);for(let i=0;i<words.length;i++)words[i]=view.getUint16(i*2,true);}
     }
-    const b=Board96.fromFen(fen);
+    const b=Board96.fromFen(fen,chess960);
     const w=b.words;
     if(checked){
       for(let i=0;i<words.length;i++){
@@ -502,7 +517,12 @@ export class Board96 {
     const promo=s.length===5?" nbrq".indexOf(s[4].toLowerCase()):0;
     if(promo<0||s.length===5&&promo===0)return null;
     const word=(fr*8+f)|((tr*8+t)<<6)|(promo<<12);
-    return this.isLegal(word)?word:null;
+    if(this.isLegal(word))return word;
+    if(!promo&&!this.isChess960&&this.roleAt(fr*8+f)===5&&fr*8+f===this.kingSquare(this.turn)&&fr===tr&&Math.abs(t-f)===2){
+      const i=(this.turn?0:2)+(t<f?1:0),rook=this.castleRookSquare(i);
+      if(rook!==undefined){const canonical=(word&63)|(rook<<6);if(this.isLegal(canonical))return canonical;}
+    }
+    return null;
   }
   toSan(word:number):string{
     if(word===65535)return "--";
@@ -536,7 +556,7 @@ export class Board96 {
     if(child.inCheck())san+=child.countLegalMoves()?"+" : "#";
     return san;
   }
-  parseSanCandidates(san:string):Uint16Array{
+  parseSanCandidates(san:string,strictCapture=true):Uint16Array{
     const token=san.trim().replace(/0/g,"O").replace(/[!?+#]+$/,"");
     if(token==="--"||token==="ZO")return this.isLegal(65535)?Uint16Array.of(65535):new Uint16Array(0);
     const w=this.words,side=this.turn,own=O+2*side,rights=byte(w,71);
@@ -552,7 +572,7 @@ export class Board96 {
     if(role!==0&&promo||role===0&&rank||role===0&&!!file!==!!capture)return new Uint16Array(0);
     const to=(dRank.charCodeAt(0)-49)*8+dFile.charCodeAt(0)-97,ep=byte(w,72);
     const actualCapture=this.colorAt(to)===1-side||(role===0&&to===ep&&!!file);
-    if(!!capture!==actualCapture)return new Uint16Array(0);
+    if(strictCapture&&!!capture!==actualCapture)return new Uint16Array(0);
     const o=occ(w),at=role===0?{lo:~0,hi:~0}:role===1?a.knightAttacks(to):role===2?a.bishopAttacks(to,o):role===3?a.rookAttacks(to,o):role===4?a.queenAttacks(to,o):a.kingAttacks(to);
     const matches:number[]=[];
     for(let h=0;h<2;h++){
@@ -566,7 +586,7 @@ export class Board96 {
     }
     return Uint16Array.from(matches);
   }
-  parseSan(san:string):number|null{const candidates=this.parseSanCandidates(san);return candidates.length===1?candidates[0]:null;}
+  parseSan(san:string,strictCapture=true):number|null{const candidates=this.parseSanCandidates(san,strictCapture);return candidates.length===1?candidates[0]:null;}
   parseSanResult(san:string):{ok:true;moveWord:number}|{ok:false;code:"san/ambiguous"|"san/noLegalMove";candidates:Uint16Array}{
     const candidates=this.parseSanCandidates(san);
     return candidates.length===1?{ok:true,moveWord:candidates[0]}:{ok:false,code:candidates.length?"san/ambiguous":"san/noLegalMove",candidates};

@@ -5,7 +5,7 @@
 // failing FEN and no speed numbers.
 import { assertCorpus, CORPORA, gate, measure, parseSuiteArgs, thr } from "./lib/common.mjs";
 import { readFileSync } from "node:fs";
-import { parseFen, perft as pcPerft } from "../../dist/index.js";
+import { parseFen, perft as pcPerft } from "./lib/native-api.mjs";
 import { Chess as coChess } from "chessops/chess";
 import { parseFen as coParseFen } from "chessops/fen";
 import { perft as coPerft } from "chessops/debug";
@@ -64,7 +64,7 @@ export async function run(opts) {
       parityFailures.push({ fen: entry.fen, depth: 0, detail: !pc.ok ? `gigachess parseFen failed: ${pc.error?.code}` : "chessops parseFen failed" });
       continue;
     }
-    const pos = { ...pc.value, halfmove: 0, fullmove: 1 };
+    const pos = pc.value;
     const coPos = coChess.fromSetup(coSetup.value).unwrap();
     const cap = Math.min(depthCap, Math.max(...entry.depths.map((d) => d.depth)));
     let deepest = 0;

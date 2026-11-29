@@ -1,12 +1,12 @@
-import { perft } from "../dist/index.js";
-import { parseFen as pcParseFen, makeFen as pcMakeFen } from "../dist/fen.js";
-import { parseSan as pcParseSan, makeSan as pcMakeSan } from "../dist/san.js";
-import { allDests as pcAllDests, isCheckmate as pcIsCheckmate, isStalemate as pcIsStalemate, isInsufficientMaterial as pcIsInsuff } from "../dist/chess.js";
+import { perft } from "../dist/reference/legacy.js";
+import { parseFen as pcParseFen, makeFen as pcMakeFen } from "../dist/reference/fen.js";
+import { parseSan as pcParseSan, makeSan as pcMakeSan } from "../dist/reference/san.js";
+import { allDests as pcAllDests, isCheckmate as pcIsCheckmate, isStalemate as pcIsStalemate, isInsufficientMaterial as pcIsInsuff } from "../dist/reference/chess.js";
 import { Chess as coChess } from "chessops/chess";
 import { parseFen as coParseFen, makeFen as coMakeFen } from "chessops/fen";
 import { parseSan as coParseSan, makeSan as coMakeSan } from "chessops/san";
 import { iter as sqIter, popcount as sqPopcnt } from "../dist/squareSet.js";
-import { pieceAt as bdPieceAt } from "../dist/board.js";
+import { pieceAt as bdPieceAt } from "../dist/reference/board.js";
 import { readFileSync } from "node:fs";
 
 let pass = 0, fail = 0;

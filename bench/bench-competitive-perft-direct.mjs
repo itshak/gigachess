@@ -8,7 +8,7 @@ const args=process.argv.slice(2),opt=(k,d)=>{const i=args.indexOf(k);return i<0?
 const runs=Number(opt('--runs',11));
 if(!Number.isInteger(runs)||runs<9)throw Error('At least 9 rounds required');
 const old=await import(pathToFileURL(resolve(opt('--baseline',''))).href);
-const candidate=await import('../dist/fast/index.js');
+const candidate=await import('../dist/legacy-fast/index.js');
 const {ChessEngine:Published}=await import(pathToFileURL(resolve(opt('--published',''))).href);
 await Promise.all([old.ensureMagicTablesLoaded(),candidate.ensureMagicTablesLoaded(),old.ensureZobristLoaded(),candidate.ensureZobristLoaded()]);
 const cases=[

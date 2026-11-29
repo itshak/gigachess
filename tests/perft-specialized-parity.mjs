@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {Board} from "../dist/board.js";
-import {Board as FastBoard,ensureMagicTablesLoaded as fastMagic, ensureZobristLoaded as fastHash} from "../dist/fast/index.js";
+import {Board} from "../dist/reference/board.js";
+import {Board as FastBoard,ensureMagicTablesLoaded as fastMagic, ensureZobristLoaded as fastHash} from "../dist/legacy-fast/index.js";
 import {ensureMagicTablesLoaded as ordinaryMagic} from "../dist/attacks.js";
 import {ensureZobristLoaded as ordinaryHash} from "../dist/zobrist.js";
 const expected = JSON.parse(readFileSync(new URL("./data/perft-specialized-v1.json", import.meta.url)));

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import {Board,ensureMagicTablesLoaded} from '../dist/index.js';
-import {Board as FastBoard,ensureMagicTablesLoaded as fastMagic} from '../dist/fast/index.js';
+import {Board,ensureMagicTablesLoaded} from '../dist/reference/legacy.js';
+import {Board as FastBoard,ensureMagicTablesLoaded as fastMagic} from '../dist/legacy-fast/index.js';
 await Promise.all([ensureMagicTablesLoaded(),fastMagic()]);
 for(const C of [Board,FastBoard]){
  const a=new C(),b=new C('r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1');

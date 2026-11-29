@@ -5,7 +5,7 @@
 // Parity: attack sets must be bit-identical (gigachess Black Magic vs
 // chessops HQ) on the first 100k samples BEFORE any timing is reported.
 import { assertCorpus, CORPORA, gate, measure, parseSuiteArgs, thr } from "./lib/common.mjs";
-import { parseFen, allDests, makeMove, pieceAt, queenAttacks as pcQueen, iter as sqIter, ensureMagicTablesLoaded as pcEnsureMagicTables, magicTablesLoaded as pcMagicLoaded } from "../../dist/index.js";
+import { occupied, parseFen, allDests, makeMove, pieceAt, queenAttacks as pcQueen, iter as sqIter, ensureMagicTablesLoaded as pcEnsureMagicTables, magicTablesLoaded as pcMagicLoaded } from "./lib/native-api.mjs";
 import { queenAttacks as coQueen } from "chessops/attacks";
 import { SquareSet as CoSS } from "chessops/squareSet";
 
@@ -52,11 +52,11 @@ function harvestOccupancies(depth, target) {
   }
 
   function walk(pos, d) {
-    const occ = pos.board.occupied;
+    const occ = occupied(pos);
     if (!insert(occ.lo, occ.hi)) return false;
     if (d <= 0) return true;
     for (const [from, dests] of allDests(pos)) {
-      const piece = pieceAt(pos.board, from);
+      const piece = pieceAt(pos, from);
       const isPawn = piece && piece.role === 0; // Role.Pawn
       for (const to of sqIter(dests)) {
         const needsPromo = isPawn && (to < 8 || to >= 56);
@@ -70,7 +70,7 @@ function harvestOccupancies(depth, target) {
   for (const fen of PERFT_POS) {
     const r = parseFen(fen);
     if (!r.ok) throw new Error(`harvest: cannot parse ${fen}: ${r.error?.code}`);
-    const pos = { ...r.value, halfmove: 0, fullmove: 1 };
+    const pos = r.value;
     if (!walk(pos, depth)) break; // target reached
   }
   return { los, his, count };

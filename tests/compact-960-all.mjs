@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {Board,ensureMagicTablesLoaded,ensureZobristLoaded,calculateZobrist} from '../dist/index.js';
+import {Board,ensureMagicTablesLoaded,ensureZobristLoaded,calculateZobrist} from '../dist/reference/legacy.js';
 import {Chess} from 'chessops/chess';
 import {parseFen} from 'chessops/fen';
 import {makeUci} from 'chessops/util';

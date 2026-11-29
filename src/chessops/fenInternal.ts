@@ -2,8 +2,8 @@
 // facade modules (ADR-014). Not part of the public API. Single-sourced FEN
 // constants + placement codecs (gigachess-adopt task 3.2; formerly
 // `gigachess`, ADR-015).
-import { parseFen as engineParseFen, makeFen as engineMakeFen } from "../fen.js";
-import type { BoardLike as EngineBoard } from "../board.js";
+import { parseFen as engineParseFen, makeFen as engineMakeFen } from "../setupFen.js";
+import type { BoardLike as EngineBoard } from "../setupBoard.js";
 import type { Setup as EngineSetup } from "../types.js";
 import { Color } from "../types.js";
 

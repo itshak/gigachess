@@ -1,4 +1,4 @@
-// Experimental native Board96 entry during v0.7 migration, not release-ready.
+// Native Board96 entry, shared with root/core (Rust color convention).
 export { Board96 as Board, Board96, NativeColor as Color, BOARD96_SIZE, BOARD96_VERSION } from "./nativeBoard96.js";
 export const Role = { Pawn: 0, Knight: 1, Bishop: 2, Rook: 3, Queen: 4, King: 5 } as const;
 export type Role = (typeof Role)[keyof typeof Role];

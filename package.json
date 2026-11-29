@@ -1,7 +1,7 @@
 {
   "name": "gigachess",
   "version": "0.7.0",
-  "description": "Fast MIT pure TypeScript chess rules, Chess960, SAN/PGN, compact 16-bit replay and bitboard perft. Zero runtime dependencies.",
+  "description": "Native 96-byte Rust-compatible chess positions, pure TypeScript rules, Chess960, SAN/PGN and compact binary replay. MIT, zero runtime dependencies.",
   "type": "module",
   "license": "MIT",
   "author": "Itshak <aistreltsov@outlook.com>",
@@ -27,7 +27,9 @@
   "files": [
     "dist",
     "!dist/rookMagicBlob.*",
-    "!dist/bishopMagicBlob.*"
+    "!dist/bishopMagicBlob.*",
+    "!dist/legacy-fast",
+    "!dist/reference"
   ],
   "repository": {
     "type": "git",
@@ -127,10 +129,10 @@
     "bench:ci": "node bench/bench-ci.mjs",
     "bench:real": "node --expose-gc bench/bench-real.mjs",
     "bench:real:ci": "node --expose-gc bench/bench-real.mjs --ci",
-    "build": "tsc -p tsconfig.build.json && npm run bundle:fast",
+    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json && npm run bundle:fast",
     "test:parity": "npm run build && node tests/parity.mjs",
     "test:perft": "npm run build && node tests/perft.mjs",
-    "bundle:fast": "node -e \"require('fs').rmSync('dist/fast', { recursive: true, force: true })\" && esbuild dist/fast.js --bundle --splitting --format=esm --platform=neutral --target=es2022 --minify --outdir=dist/fast --entry-names=index --chunk-names=[name]-[hash]",
+    "bundle:fast": "node -e \"require('fs').rmSync('dist/fast', { recursive: true, force: true })\" && esbuild dist/fast.js --bundle --splitting --format=esm --platform=neutral --target=es2022 --minify --outdir=dist/fast --entry-names=index --chunk-names=[name]-[hash] && esbuild dist/reference/legacyFast.js --bundle --splitting --format=esm --platform=neutral --target=es2022 --minify --outdir=dist/legacy-fast --entry-names=index --chunk-names=[name]-[hash]",
     "test:perft:extended": "npm run build && node tests/perft-leaf-random.mjs && node tests/perft-compact-differential.mjs",
     "test:movegen:extended": "npm run build && node tests/standard-movegen-differential.mjs",
     "test:board96": "npm run build && node tests/board96-native.mjs && node tests/board96-960.mjs && node tests/chessops-board96.mjs && node tests/chessjs-board96.mjs"

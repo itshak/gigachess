@@ -191,10 +191,13 @@ console.log("== 6. normalizeMove / castlingSide (chessops semantics) ==");
   const kiwi = PcChess.fromSetup(pcParseFen(FENS[1]).value).unwrap();
   check("isLegal rejects un-normalized e1g1 (chessops-exact)", !kiwi.isLegal({ from: 4, to: 6 }));
   check("isLegal accepts normalized e1h1", kiwi.isLegal({ from: 4, to: 7 }));
-  const clone = pc.clone();
-  pc.play({ from: 4, to: 7 });
-  check("play mutated instance (chessops semantics)", pc.board.kingOf("white") === 6 && clone.board.kingOf("white") === 4);
-  check("clone independent", pcMakeFen(pc.toSetup()) !== pcMakeFen(clone.toSetup()));
+  const initial=pcMakeFen(pc.toSetup());
+  let rejected=false;try{pc.play({from:4,to:7});}catch{rejected=true;}
+  check("non-playable move rejected transactionally",rejected&&pcMakeFen(pc.toSetup())===initial);
+  const clone = kiwi.clone();
+  kiwi.play({ from: 4, to: 7 });
+  check("play mutated instance (legal castle)", kiwi.board.kingOf("white") === 6 && clone.board.kingOf("white") === 4);
+  check("clone independent", pcMakeFen(kiwi.toSetup()) !== pcMakeFen(clone.toSetup()));
 }
 
 console.log(`\n==== RESULT: ${pass} passed, ${fail} failed ====`);

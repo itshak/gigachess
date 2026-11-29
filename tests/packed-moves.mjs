@@ -8,7 +8,7 @@
 //   3. little-endian Uint8Array wire form round-trip,
 //   4. memory footprint (160 bytes per 80-ply game in Uint16Array).
 // Run from repo root after `npm run build`.
-import { Board, packMove, unpackMove, roleToPromoCode, promoCodeToRole, PROMO_NONE, PROMO_KNIGHT, PROMO_QUEEN } from "../dist/index.js";
+import { Board, packMove, unpackMove, roleToPromoCode, promoCodeToRole, PROMO_NONE, PROMO_KNIGHT, PROMO_QUEEN } from "../dist/reference/legacy.js";
 import { Chess } from "../dist/chessjs.js";
 
 let pass = 0, fail = 0;

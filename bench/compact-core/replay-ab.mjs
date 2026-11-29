@@ -6,7 +6,7 @@ import {pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
 import {createHash} from 'node:crypto';
 import os from 'node:os';
-import * as candidate from '../../dist/index.js';
+import * as candidate from '../../dist/reference/legacy.js';
 const reference = await import(pathToFileURL(resolve(process.argv[2])).href);
 await Promise.all([reference.ensureZobristLoaded(), candidate.ensureZobristLoaded()]);
 let seed = 0x8d163e42;

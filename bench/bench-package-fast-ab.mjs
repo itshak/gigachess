@@ -5,7 +5,7 @@ const args=process.argv.slice(2),v=(key,fallback)=>{const i=args.indexOf(key);re
 const oldPath=v('--baseline',null);
 if(!oldPath)throw Error('--baseline /absolute/path/to/previous/fast/index.js');
 const baseline=await import(pathToFileURL(resolve(oldPath)).href);
-const candidate=await import('../dist/fast/index.js');
+const candidate=await import('../dist/legacy-fast/index.js');
 await Promise.all([
   baseline.ensureMagicTablesLoaded(),candidate.ensureMagicTablesLoaded(),
   baseline.ensureZobristLoaded(),candidate.ensureZobristLoaded(),

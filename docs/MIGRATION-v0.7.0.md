@@ -1,40 +1,36 @@
-# Migrating to GigaChess 0.7.0 (development candidate)
-
-The native Board96 API is available through the staged `gigachess/native96`
-entry. The root, core and fast entries currently retain the old native
-object API as a control; this is not the final public API selection.
-Do not treat the candidate as a published package.
-
-Board96 v1 is a 96-byte little-endian payload shared with Rust. JavaScript
-retained object memory is larger than the payload. Native color values
-are Black=0 and White=1 (the old object API uses the reverse). Squares,
-roles and packed moves2 words retain their encoding. Castling in moves2
-uses king-to-rook; standard UCI normalization belongs at the adapter boundary.
-
-Native setup: use Board96.fromFen or checked Board96.fromFields with
-16 Uint32 mask words, turn, castling rook squares, EP, clocks and variant.
-Fields are copied and validated; the hash/checkers are derived, not trusted
-from caller data. readBitboardsInto copies into caller-owned storage.
-Use play(word) for checked play, playTrusted(word) for already validated
-words, or makeMove(word, prior) and unmakeMove(prior) with an independent
-Board96 scratch board. Clone/copyInto own or copy the underlying payload.
-Use caller-owned move buffers for allocation-free iteration; nested visitors
-must use distinct buffers. parseSanResult distinguishes ambiguity and no
-legal move and returns candidate words.
-
-The chess.js, chessops and chesstree import paths remain available.
-Playable states in these adapters now use Board96; permissive setups and
-lexical compatibility paths still use the old implementation. For native
-playable chess.js states, boardInstance exposes Board96 and pos/_pos are
-detached compatibility projections; modifying them does not edit the game.
-Code relying on these GigaChess-specific extensions must migrate.
-Existing valid FEN/SAN/PGN and packed move contracts are retained.
-
-Native checked byte replay rejects odd-length input, accepts unaligned
-little-endian bytes, and reports the first illegal ply. The chess.js
-compatibility facade retains its historical trailing-byte behavior.
-PgnParser.feed accepts arbitrary chunks but buffers a complete game until
-finish(); it is not constant-memory token streaming.
-
-Final root API, downstream lockfiles, performance exceptions and release
-acceptance are still pending.
+# GigaChess 0.7.0 — native Board96 migration (candidate)
+This is a deliberately breaking pre-1.0 release: no legacy native API or
+alternate playable engine is shipped. The development reference engine is
+excluded from the package and exists solely for differential testing.
+Use `gigachess` (or the same native core via `gigachess/core`, bundled
+`gigachess/fast`). All playable state is the Rust-shaped 96-byte Board96 v1
+payload. JavaScript object overhead is measured separately. Color values
+are Black=0, White=1; squares a1=0 and roles P,N,B,R,Q,K=0..5 remain unchanged.
+Use `Board.fromFen(fen, chess960?)` instead of new Board/parseFen Position.
+`Board.fromFields` checks eight mask pairs, castling origins and clocks;
+`readBitboardsInto` and `readPieces` copy into caller-owned buffers. Editor
+setups are separate; no kingless playable board or mutable cache alias.
+Use `play(word)` for checked mutation, `playTrusted(word)` for previously
+validated words, `makeMove(word, prior)` / `unmakeMove(prior)` with independent
+Board96 scratch, `clone` and `copyInto` for snapshots, `loadFen` for
+transactional replacement. Use halfmove/fullmove, inCheck, countLegalMoves,
+legalMovesInto, toSan/parseSan/parseSanCandidates (Uint16Array),
+parseSanResult (ambiguity/no legal move), toFen, zobrist/equalsForRepetition.
+Strict SAN is default; adapters may request tolerant capture notation.
+Use `fromMoves2Checked` for external streams, `fromMoves2Trusted` for
+already-validated streams. Both reject odd byte counts; checked replay
+reports first illegal ply. Existing LE moves2 and null sentinel stay
+unchanged. Castling uses king-to-rook wire words, standard UCI king landing
+accepted by parseUci. Chess960 explicit flag can be passed when no rights
+identify the variant. Board96 v1 requires u16 clocks, saturated increments,
+exact kings, rights, EP and caches. Hash tables must be loaded before binary
+exchange and keys for arbitrary positions.
+The chess.js and chessops-style import paths are interfaces over the one
+native engine, not old compatibility engines. Illegal play is rejected;
+chess.js history returns owned Board96 snapshots rather than Position
+objects; there is no legacy pos/_pos or old native field API. PGN tree
+replay uses Board96, invalid start positions yield no tree. PgnParser.feed
+buffers one complete game until finish, not constant-memory streaming.
+GigaBoard and BlindBase must upgrade their native calls, not depend on
+older package versions; staged dependency pins and exact-source CI are
+required before publication.
