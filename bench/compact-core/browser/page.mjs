@@ -1,28 +1,31 @@
 // Browser workload uses actual packaged API, not Node polyfills.
-export async function runBrowser(apiURL){
+export async function runBrowser(apiURL,native96=false){
   const t0=performance.now(),api=await import(apiURL),importMs=performance.now()-t0;
-  const cold=new api.Board(),first=cold.legalMoves().length,firstMs=performance.now()-t0;
+  const create=fen=>native96?api.Board.fromFen(fen):new api.Board(fen);
+  const apply=(b,w)=>native96?b.playTrusted(w):b.makeMove(w);
+  const cold=create(),first=cold.legalMoves().length,firstMs=performance.now()-t0;
   if(first!==20)throw Error('cold legal count '+first);
   await Promise.all([api.ensureZobristLoaded(),api.ensureMagicTablesLoaded()]);
   const readyMs=performance.now()-t0,boards=[],games=[];
   let seed=0x193a71cd;
   for(let g=0;g<20;g++){
-    const b=new api.Board(),words=[];
-    for(let i=0;i<80;i++){const moves=b.legalMoves();if(!moves.length)break;
+    const b=create(),words=[];
+    for(let i=0;i<80;i++){const moves=b.legalMoves().sort();if(!moves.length)break;
       if(i%4===0)boards.push(b.clone());
-      seed=(Math.imul(seed,1664525)+1013904223)>>>0;const w=moves[seed%moves.length];words.push(w);b.makeMove(w);
+      seed=(Math.imul(seed,1664525)+1013904223)>>>0;const w=moves[seed%moves.length];words.push(w);apply(b,w);
     }
     games.push({words:Uint16Array.from(words),fen:b.toFen(),hash:b.zobristHex()});
   }
   for(const g of games){const b=api.Board.fromMoves2Checked(g.words);if(b.toFen()!==g.fen||b.zobristHex()!==g.hash)throw Error('replay mismatch');}
-  const start=new api.Board(),nodes=start.perft(4);
+  const start=create(),nodes=start.perft(4);
   if(nodes!==197281)throw Error('perft '+nodes);
+  const sanWords=boards.map(b=>{const m=b.legalMoves();return m.length?Math.min(...m):null;});
   let sink=0;
   const workloads={
     movegen:()=>{for(const b of boards)sink+=b.legalMoves().length;},
-    san:()=>{for(const b of boards){const m=b.legalMoves();if(m.length)sink+=b.toSan(m[0]).length;}},
-    fen:()=>{for(const b of boards)sink+=new api.Board(b.toFen()).legalMoves().length;},
-    replay:()=>{for(const g of games)sink^=api.Board.fromMoves2(g.words).zobristLo;},
+    san:()=>{for(let i=0;i<boards.length;i++){const m=sanWords[i];if(m!==null)sink+=boards[i].toSan(m).length;}},
+    fen:()=>{for(const b of boards)sink+=create(b.toFen()).legalMoves().length;},
+    replay:()=>{for(const g of games)sink^=(native96?api.Board.fromMoves2Trusted(g.words):api.Board.fromMoves2(g.words)).zobristLo;},
     checked:()=>{for(const g of games)sink^=api.Board.fromMoves2Checked(g.words).zobristLo;},
   };
   const samples={};

@@ -67,6 +67,7 @@ jobs:
       - run: |
           mkdir -p tmp/evidence
           node bench/compact-core/deep-perft.mjs > tmp/evidence/deep-perft.json
+          node bench/compact-core/deep-perft.mjs --native96 > tmp/evidence/deep-perft96.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -80,15 +81,28 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: itshak/gigachess-rs
-          ref: e95637db2fa7981a3e094c806b36b954278705a1
+          ref: f9dceeaf9f60b6fcf4a8f0f787655dc89ea3a0e2
           path: tmp/rust-contract
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@stable
       - name: Verify pinned cross-language fixtures
         run: |
           cmp tests/data/replay-state-v1.tsv tmp/rust-contract/tests/data/replay-state-v1.tsv
+          cmp tests/data/board96-v1.tsv tmp/rust-contract/tests/data/board96-v1.tsv
+          cmp openspec/changes/compact-core-rust-parity-v0.7.0/specs/shared-native-board/spec.md tmp/rust-contract/openspec/changes/shared-native-board-96/specs/shared-native-board/spec.md
           cd tmp/rust-contract
-          cargo test --locked --release --test release_contract --test chess960 --test repetition_parity
+          cargo test --locked --release --test release_contract --test chess960 --test repetition_parity --test board96
+          cargo build --locked --example board96_oracle
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Independent Rust oracle and direct JS Board96
+        run: |
+          node tests/board96-native.mjs
+          BOARD96_ORACLE="$PWD/tmp/rust-contract/target/debug/examples/board96_oracle" node tests/board96-960.mjs
   runtimes:
     runs-on: ubuntu-latest
     timeout-minutes: 20

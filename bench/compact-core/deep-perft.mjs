@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {performance} from 'node:perf_hooks';
 import {Board,ensureMagicTablesLoaded,ensureZobristLoaded} from '../../dist/index.js';
+import {Board96} from '../../dist/nativeBoard96.js';
 await Promise.all([ensureMagicTablesLoaded(),ensureZobristLoaded()]);
 const cases=[
  ['start',undefined,6,119060324],
@@ -12,7 +13,7 @@ const cases=[
 ];
 const results={};
 for(const [name,fen,depth,expected] of cases){
- const b=new Board(fen),before=b.toFen(),key=b.zobristHex(),t=performance.now(),nodes=b.perft(depth);
+ const b=process.argv.includes("--native96")?Board96.fromFen(fen):new Board(fen),before=b.toFen(),key=b.zobristHex(),t=performance.now(),nodes=b.perft(depth);
  assert.equal(nodes,expected,name);assert.equal(b.toFen(),before);assert.equal(b.zobristHex(),key);
  results[name]={depth,nodes,ms:performance.now()-t};
 }
