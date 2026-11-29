@@ -109,9 +109,10 @@ function rnd(n) {
   }
   const replay = Chess.fromMoves2(bytes);
   check("Uint8Array (LE) wire form replays identically", replay.fen() === game.fen());
-  // odd-length byte buffer: trailing half-word dropped, no crash
-  const odd = Chess.fromMoves2(bytes.subarray(0, bytes.length - 1));
-  check("truncated stream tolerated", odd.history().length === 2);
+  // Odd-length byte buffers are malformed under the Board96 wire contract.
+  let oddRejected = false;
+  try { Chess.fromMoves2(bytes.subarray(0, bytes.length - 1)); } catch { oddRejected = true; }
+  check("truncated stream rejected", oddRejected);
 }
 
 // ---- 5. memory footprint: 160 bytes per 80-ply game ----

@@ -1,6 +1,5 @@
 // tests/fuzz-differential.mjs — 1,000 random game lockstep differential fuzzer
 // verifies GigaChess against chess.js and chessops across tens of thousands of plies.
-import { countLegalMoves } from "../dist/reference/legacy.js";
 import { Chess as GigaChess } from "../dist/chessjs.js";
 import { Chess as JsChess } from "chess.js";
 
@@ -74,7 +73,7 @@ for (let gameIdx = 1; gameIdx <= TOTAL_GAMES; gameIdx++) {
     if (mismatches > 0) break;
 
     // 3. Verify countLegalMoves on internal position
-    const counted = countLegalMoves(giga._pos);
+    const counted = giga.boardInstance.countLegalMoves();
     if (counted !== jsMoves.length) {
       mismatches++;
       mismatchDetails.push(`Game ${gameIdx} ply ${ply}: countLegalMoves mismatch (${counted} vs ${jsMoves.length})`);

@@ -18,7 +18,7 @@ function check(name, cond, extra = "") {
 
 function matchesScratch(g) {
   const k = g.zobrist();
-  const s = calculateZobrist(g.pos);
+  const s = calculateZobrist(parseFen(g.boardInstance.toFen()).value);
   return k.lo === s.lo && k.hi === s.hi;
 }
 
@@ -58,13 +58,13 @@ check("zobrist tables loaded", zobristTablesLoaded());
     for (let ply = 0; ply < 100; ply++) {
       const sans = g.moves();
       if (sans.length === 0) break;
-      const before = g.pos;
+      const before = parseFen(g.boardInstance.toFen()).value;
       const mv = parseSan(sans[rnd(sans.length)], before);
       if (!mv.ok) { mismatches++; break; }
       g.play(mv.value);
       plies++;
       const inc = g.zobrist();
-      const scratch = calculateZobrist(g.pos);
+      const scratch = calculateZobrist(parseFen(g.boardInstance.toFen()).value);
       if (inc.lo !== scratch.lo || inc.hi !== scratch.hi) { mismatches++; break; }
     }
   }
