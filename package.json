@@ -107,10 +107,6 @@
     "./chesstree": {
       "types": "./dist/chesstree.d.ts",
       "import": "./dist/chesstree.js"
-    },
-    "./native96": {
-      "types": "./dist/native96.d.ts",
-      "import": "./dist/native96.js"
     }
   },
   "engines": {

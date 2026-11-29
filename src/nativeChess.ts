@@ -112,7 +112,7 @@ export class Chess {
  perft(depth:number):number{return this.#board.perft(depth);}
  dests(square:string|number):SquareSet{const f=typeof square==="number"?square:parseSquare(square);let lo=0,hi=0;for(const w of this.#board.legalMoves())if((w&63)===f){const t=(w>>>6)&63;if(t<32)lo|=1<<t;else hi|=1<<(t-32);}return {lo:lo>>>0,hi:hi>>>0};}
  allDests():Map<number,SquareSet>{const out=new Map<number,SquareSet>();for(const w of this.#board.legalMoves()){const f=w&63,t=(w>>>6)&63,d=out.get(f)??{lo:0,hi:0};out.set(f,{lo:(d.lo|(t<32?1<<t:0))>>>0,hi:(d.hi|(t>=32?1<<(t-32):0))>>>0});}return out;}
- isLegal(move:Move):boolean{return Number.isInteger(move.from)&&Number.isInteger(move.to)&&move.from>=0&&move.from<64&&move.to>=0&&move.to<64&&this.#board.isLegal(packOf(move));}
+ isLegal(move:Move):boolean{return Number.isInteger(move.from)&&Number.isInteger(move.to)&&move.from>=0&&move.from<64&&move.to>=0&&move.to<64&&(move.promotion==null||[1,2,3,4].includes(move.promotion))&&this.#board.isLegal(packOf(move));}
  play(move:Move):this{if(!this.isLegal(move))throw Error("Illegal move");this.#apply(packOf(move));return this;}
  zobrist():ZobristKey{return zobristTablesLoaded()?this.#board.zobrist():{lo:0,hi:0};}
  zobristHex():string{return zobristTablesLoaded()?this.#board.zobristHex():"0000000000000000";}
