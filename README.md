@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Benchmark-leading pure JavaScript/TypeScript chess library.</strong>
-  <br>Up to 164× the perft throughput of chess.js and 13× that of chessops.<br>
+  <br>Published 0.6.0: up to 164× the perft throughput of chess.js and 13× that of chessops.<br>
   Full chess rules. Zero runtime dependencies. No WebAssembly.
 </p>
 
@@ -40,22 +40,25 @@ Perft measures legal move-tree traversal, not AI search strength.
 
 - **Pure TypeScript, zero runtime dependencies:** no WASM, native binaries or compilation step to begin playing.
 - **Complete chess rules:** standard chess, Chess960, SAN, UCI, FEN, PGN and annotated study trees.
-- **Developer-friendly:** familiar chess.js and chessops compatibility entry points, plus a high-throughput stateful Board API.
+- **Developer-friendly:** chess.js and chessops-style interfaces over the same engine, plus a high-throughput stateful Board API.
 - **Compact and correct:** independent packed 16-bit moves, checked replay, incremental Polyglot hashes, FIDE repetition keys and reversible moves.
 - **MIT licensed:** use in open-source or commercial projects.
 
 ### GigaChess 0.7.0 release candidate
 
-The new internal compact replay kernel uses an 88-byte typed payload
-while preserving the ordinary public Board API. Independently validated
-Round 4 results on ten Node configurations: 1.57× trusted full-game
-replay and 1.89× checked full-game replay against published 0.6.0,
-with wins on all ten configurations. The combined release candidate
-adds new SAN and shared-mask perft optimizations and is still undergoing
-final acceptance; the historical 0.6.0 comparison table is not a claim
-about unvalidated 0.7.0 results.
+The 0.7.0 candidate replaces the old native API with a single directly
+operated **96-byte Board96** payload matching GigaChess Rust 0.3.0's
+little-endian interchange format. JavaScript object overhead is additional.
+There is no legacy playable fallback. The chess.js and chessops-style
+interfaces also use Board96 for play.
 
-[Candidate evidence and limitations](bench/results/compact-core-release-candidate/REPORT.md) ·
+Across ten independently tested Node 22/24 configurations (Linux and
+Windows x64/ARM64, macOS ARM64), the candidate improves median throughput
+versus npm 0.6.0 by 1.84× for checked replay, 1.67× for trusted replay,
+2.08× for SAN and 1.29× for make/undo. FEN parsing and some clone/perft
+lanes remain slower; see the full ranges, not just the wins.
+
+[Candidate evidence](bench/results/native-board96-round4/REPORT.md) ·
 [Migration guide](docs/MIGRATION-v0.7.0.md)
 
 ### Optimized pure-JavaScript Board
@@ -67,7 +70,7 @@ and hash tables for peak throughput:
 ~~~ts
 import { Board, ensureMagicTablesLoaded, ensureZobristLoaded } from "gigachess/fast";
 await Promise.all([ensureMagicTablesLoaded(), ensureZobristLoaded()]);
-const board = new Board();
+const board = Board.fromFen();
 ~~~
 
 Import the table-loading hooks from the SAME /fast entry: the ordinary
@@ -90,11 +93,13 @@ npm install gigachess
 import { Board } from "gigachess";
 
 // Initialize starting position
-const board = new Board();
+const board = Board.fromFen();
 
 // Parse SAN and execute a legal move
 const move = board.parseSan("e4");
-const undo = board.makeMove(move);
+if (move === null) throw new Error("Illegal move");
+const undo = board.clone();
+board.makeMove(move, undo);
 
 console.log(board.toFen());    // 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1'
 console.log(board.inCheck());  // false
@@ -160,38 +165,38 @@ console.log(chess.history()); // ['e4', 'e5']
 ```ts
 import { Board } from "gigachess";
 
-const board = new Board();
+const board = Board.fromFen();
 
-// Iterate without array allocation:
+// Visit an independently owned list (callbacks may reenter):
 board.forEachLegalMove((move) => {
   console.log(board.toSan(move));
 });
 
-// Or write into a reusable caller-owned buffer:
+// Or write into a reusable caller-owned buffer without list allocation:
 const buffer = new Uint16Array(256);
-const count = board.legalMoves(buffer);
+const count = board.legalMovesInto(buffer);
 ```
 
 ### 2. Game State & Terminal Checks
 ```ts
-const board = new Board();
+const board = Board.fromFen();
 
 board.inCheck();               // false
 board.isCheckmate();           // false
 board.isStalemate();           // false
-board.isDraw();                // false
+board.isSeventyFiveMoveDraw(); // false
 board.isInsufficientMaterial();// false
-board.turn;                    // 0 = White, 1 = Black
+board.turn;                    // 0 = Black, 1 = White
 ```
 
 ### 3. Incremental Polyglot Zobrist Hashing
 ```ts
-import { Board, ensureZobristLoaded, repetitionKey } from "gigachess";
+import { Board, ensureZobristLoaded } from "gigachess";
 
 // The compact Zobrist data is loaded on demand; no wait is needed for normal
 // movegen, but await readiness before asking for a meaningful position key.
 await ensureZobristLoaded();
-const board = new Board();
+const board = Board.fromFen();
 
 // Fast 64-bit Polyglot key updated in O(1) during moves:
 const hash = board.zobrist(); // { lo: number, hi: number }
@@ -200,7 +205,7 @@ console.log(board.zobristHex()); // "463b96181691fc9c"
 // FIDE repetition equivalence ignores en-passant when the capture is illegal.
 // Polyglot hashing intentionally retains its pseudo-legal EP rule; don't
 // substitute the repetition key in opening-book or interoperable database keys.
-const fideKey = repetitionKey(board.pos);
+const fideKey = board.repetitionKeyHex();
 ```
 
 ### 4. Chess960 (Fischer Random)
@@ -208,7 +213,7 @@ const fideKey = repetitionKey(board.pos);
 import { Board } from "gigachess";
 
 // Load any of the 960 starting positions:
-const board = Board.fromFen("rnqbbknr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBKNR w KQkq - 0 1", { chess960: true });
+const board = Board.fromFen("rnqbbknr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBKNR w KQkq - 0 1", true);
 console.log(board.toFen());
 ```
 
@@ -218,7 +223,7 @@ import { Board } from "gigachess";
 
 // Replay full games from compact 16-bit buffers:
 const moves = new Uint16Array([ /* packed 16-bit moves */ ]);
-const board = Board.fromMoves2(moves); // trusted, already-validated data
+const board = Board.fromMoves2Trusted(moves); // trusted, already-validated data
 
 // Files, network input and imported bytes should use the checked API:
 const safeBoard = Board.fromMoves2Checked(moves);
@@ -231,7 +236,7 @@ const safeBoard = Board.fromMoves2Checked(moves);
 
 ## 🔬 Under the Hood: Why GigaChess is Fast
 
-1. **In-Place Bitboard Mutation**: Unlike engines that clone full state on every move, `Board` mutates bitboards in-place and returns a compact `Undo` for instant $O(1)$ rollback.
+1. **In-Place Bitboard Mutation**: Unlike engines that clone full state on every move, `Board` mutates bitboards in-place and uses a caller-owned Board96 snapshot for instant $O(1)$ rollback.
 2. **32-bit integer pairs**: Bitboards use unsigned low/high words and typed lookup tables, avoiding BigInt arithmetic in hot move-generation loops.
 3. **Stockfish Single-Pass Pin Analysis (`CheckContext`)**: Checkers and pin lines are computed once per position, turning legal move validation into fast bitwise intersections.
 4. **Compact packed moves**: Independent Uint16Array results and caller-owned buffer APIs reduce allocation; no internal move-list cache.
@@ -250,7 +255,7 @@ MIT © [Itshak](https://github.com/itshak) & [GigaChess Contributors](https://gi
 
 The pure-TypeScript engine and [gigachess-rs](https://github.com/itshak/gigachess-rs)
 are separate implementations. JavaScript has **no WebAssembly startup or
-runtime dependency**. Both share the canonical 16-bit moves2, king-to-rook
+runtime dependency**. Both share the canonical 96-byte Board96 v1 binary format and 16-bit moves2, king-to-rook
 castling, null sentinel `0xffff`, Polyglot vectors and Chess960 rook-file hash
 seed. See the [mirrored core contract](openspec/changes/compact-core-rust-parity-v0.7.0/specs/mirrored-core-contract/spec.md)
 and the shared `tests/position-keys-v1.tsv` / `tests/moves2-v1.tsv` fixtures.

@@ -10,21 +10,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.7.0] - Unreleased (release candidate)
 
 ### Added
-- Internal 88-byte split32 replay kernel with incremental Polyglot keys and direct checked legality; reference fallback for short streams, Chess960, cold tables and exceptional metadata.
-- Shared 64-byte bitboard payload in private standard perft workspaces, with hoisted attack masks, role-known XOR and paired emission.
-- Cross-platform Node, browser, package, Rust contract and peer acceptance harnesses.
+- Rust-compatible 96-byte Board96 v1 state, explicit checked little-endian codec, direct field import and caller-owned projections.
+- Direct checked/trusted replay, move generation, SAN/UCI, FEN, repetition and reversible caller-owned snapshots; standard and Chess960.
+- Shared binary fixtures and cross-language oracle; cross-platform Node, browser and package checks.
 
-### Changed
-- Guard empty slider rays in full-state attack updates and avoid cloning for proven ordinary no-check SAN; direct numeric UCI decoding.
-- Preserve exact public bitboard numeric representation and independently owned Board/Undo/list objects.
-- Clarify that the chunk-fed PGN parser buffers one game until finish. The slower incremental prototype is retained as research, not shipped.
+### Breaking changes
+- Root/core/fast now use Board96 only. Removed old native Position API and experimental native96/legacy package entries; no old playable fallback.
+- Color convention Black=0, White=1; use Board.fromFen and direct packed moves. Counters are u16 and saturate. See the migration guide.
+- Chess.js/chessops interfaces and tree replay use Board96; invalid playable setups and illegal moves are rejected. Odd byte streams are rejected.
+- Old engine is development-only differential reference, excluded from the npm package.
 
-### Fixed
-- Board moves2 byte streams reject truncation and decode little-endian words portably.
-- Update the dev-only UltraChess comparison to use packed moves and report its separate WASM contract.
-
-### Evidence
-- [Release candidate report](bench/results/compact-core-release-candidate/REPORT.md) and [migration](docs/MIGRATION-v0.7.0.md). Final release acceptance is pending.
+### Performance and acceptance
+- [Round 4 evidence](bench/results/native-board96-round4/REPORT.md) and [migration](docs/MIGRATION-v0.7.0.md).
+- The exact-source ten-configuration matrix passed; FEN parsing and isolated clone/perft deficits remain documented. Coordinated release remains pending.
 
 ## [0.6.0] - 2026-11-26
 

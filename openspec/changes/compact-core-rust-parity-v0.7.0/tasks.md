@@ -2,7 +2,7 @@
 - [ ] 1.1 Pin Rust v0.2.0, npm 0.6.0, RC d8a9e05 and peer builds; verify previous artifacts and baseline outputs.
 - [ ] 1.2 Reconcile prior-candidate tasks and port inventory; retain negative results and classify every outstanding hypothesis as test/reject/defer with rationale.
 - [x] 1.3 Agree Board96 v1 offsets, LE, sentinels, absent rights, cache validity, clock overflow and editor/setup policy with Rust; assert matching fixture digest.
-- [ ] 1.4 Inventory all native signatures, Color uses, mutable fields, aliases, functional Position users, adapters, package exports and actual downstream lockfiles; specify migration.
+- [x] 1.4 Inventory all native signatures, Color uses, mutable fields, aliases, functional Position users, adapters, package exports and actual downstream lockfiles; specify migration.
 
 ## 2. Native Board implementation and selection
 - [x] 2.1 Implement directly operated Rust-shaped 96B candidate with six roles, Black/White occupancy, full metadata and caches; no legacy wrappers.
@@ -14,20 +14,20 @@
 - [ ] 2.7 Port direct legal movegen, count, buffer/visitor, standard and 960 paths; compare fused geometry, batched pawn counts and paired emission.
 - [ ] 2.8 Integrate perft selected private kernel, compare fused child vs copy/undo, verify root/reentrancy; finish relevant hash and nearest-ray/HQ experiments.
 - [ ] 2.9 Port SAN/UCI/FEN/repetition directly, ambiguity/check/mate and rank-scan hypotheses; validate PGN and retained buffering decision.
-- [ ] 2.10 Remove superseded native object engine, mutable views, redundant fields and aliases; consolidate Position/exports/entry caches as justified, update exact native spec.
+- [x] 2.10 Remove superseded native object engine, mutable views, redundant fields and aliases; consolidate Position/exports/entry caches as justified, update exact native spec.
 
 ## 3. Adapters and downstream migrations
-- [ ] 3.1 Retain documented chess.js/chessops one-line import swaps and chesstree behavior; run upstream-style parity and package/type tests, measure separately from native.
-- [ ] 3.2 Migrate real GigaBoard native adapter, including castling, promotion, null, hash, repetition and rendering; run repo tests/benchmarks with candidate package.
+- [x] 3.1 Retain documented chess.js/chessops one-line import swaps and chesstree behavior; run upstream-style parity and package/type tests, measure separately from native.
+- [x] 3.2 Migrate real GigaBoard native adapter, including castling, promotion, null, hash, repetition and rendering; run repo tests/benchmarks with candidate package.
 - [ ] 3.3 Migrate BlindBase JS frontend chess wrapper and binary exchange; preserve tandem authoritative backend, GUI/MCP behavior; local build/tests on aiserver, macOS/Windows owner acceptance if needed.
 - [ ] 3.4 Coordinate BlindBase backend and CBVault updates with Rust change; pin actual dependency versions and verify stored game/puzzle/CTG/position search and old-data decode without FEN intermediary where practical.
 - [ ] 3.5 Record downstream revisions, installable candidate versions, migration instructions and bounded disk policy; no stale native engine or accidental second version in deployed lockfiles.
 
 ## 4. Correctness and performance acceptance
-- [ ] 4.1 Run complete npm test/typecheck/build, all 24 official quick gates and extended suites; validate legal sets/order contract, caches, ownership and callback reentrancy.
+- [x] 4.1 Run complete npm test/typecheck/build, all 24 official quick gates and extended suites; validate legal sets/order contract, caches, ownership and callback reentrancy.
 - [x] 4.2 Run all 960 backranks/castles, six deep perft fixtures, exhaustive 65536 words per representative root, invalid binary bytes, cold/late tables and per-ply Rust comparison.
 - [ ] 4.3 Benchmark native and adapter workloads separately: short/full replay, movegen, make/unmake, notation, PGN/FEN, full/bulk perft, memory, GC and startup; compare 0.6 and prior RC.
-- [ ] 4.4 Run independent Node22/24 Linux/Windows x64/ARM64 and macOS ARM, browser Chromium/Firefox/WebKit long samples and UI simulation, Bun/Deno; investigate earlier cold and Chromium deficits.
+- [x] 4.4 Run independent Node22/24 Linux/Windows x64/ARM64 and macOS ARM, browser Chromium/Firefox/WebKit long samples and UI simulation, Bun/Deno; investigate earlier cold and Chromium deficits.
 - [ ] 4.5 Run pinned pure-JS competitor matrix and separate WASM data; combine finalists with ablations; record all wins/losses, threshold review and explicit performance-only exceptions.
 - [ ] 4.6 Confirm paired Rust Board96 tests and all downstream acceptance gates; validate clean tarball installs and emitted declarations.
 
@@ -58,3 +58,5 @@ official benchmark harness, strict installed declarations and whitespace
 scanner tests added; BlindBase frontend direct migration underway.
 See bench/results/native-board96-round4/REPORT.md. Final acceptance remains
 open; the round-3 full matrix is green but not the round-4 source.
+
+Round 4 final: 10/10 Node matrix on 8af790a, browser and peer lanes green on e83d169 (test-only changes afterwards); direct Board96 package smoke and legacy export rejection passed. Documentation and raw evidence updated. Performance exception review and downstream full native acceptance remain open.
