@@ -47,7 +47,7 @@ Perft measures legal move-tree traversal, not AI search strength.
 ### GigaChess 0.7.0 — shared native Board96
 
 Version 0.7.0 replaces the old native API with a single directly
-operated **96-byte Board96** payload matching GigaChess Rust 0.3.0's
+operated **96-byte Board96** payload matching GigaChess Rust 0.2.1's
 little-endian interchange format. JavaScript object overhead is additional.
 There is no legacy playable fallback. The chess.js and chessops-style
 interfaces also use Board96 for play.
