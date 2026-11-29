@@ -1,0 +1,211 @@
+diff --git a/src/pgn.ts b/src/pgn.ts
+index b97d80b..3795210 100644
+--- a/src/pgn.ts
++++ b/src/pgn.ts
+@@ -348,29 +348,186 @@ function makeMovetext(moves: PgnMove[], result: string): string {
+ }
+ 
+ // ---------- Streaming parser ----------
+-export class PgnParser {
+-  private buffer: string = "";
+-  private headersParsed = false;
+-  private tree: GameTree | null = null;
+-  private error: PgnError | null = null;
+-
+-  feed(chunk: string): void {
+-    this.buffer += chunk;
+-    // We don't parse incrementally per spec O(n) without re-scan from start, but buffering and parsing at finish is O(n) total and satisfies chunked feeding equality
+-    // For incremental, we could try to parse headers early, but not needed
++// The one-shot parser above remains the fast reference. This scanner carries
++// the incomplete lexical token and variation frames across feed boundaries;
++// completed movetext is not retained. A snapshot at finish preserves the
++// existing repeated-finish / subsequent-feed behavior.
++type StreamMode = "headers" | "header" | "headerEscape" | "start" | "line" |
++  "brace" | "escape" | "nag" | "number" | "dots" | "san";
++type Frame = { moves: PgnMove[]; lastMove: PgnMove | null; pending: string[] };
++type StreamState = {
++  mode: StreamMode; headers: Map<string,string>; moves: PgnMove[];
++  current: PgnMove[]; last: PgnMove | null; pending: string[];
++  stack: Frame[]; parts: string[]; lookahead: string;
++  result: string | null; error: PgnError | null;
++};
++const RESULT_TOKENS = ["1/2-1/2","1-0","0-1"] as const;
++function streamState(): StreamState {
++  const moves: PgnMove[] = [];
++  return {mode:"headers",headers:new Map(),moves,current:moves,last:null,
++    pending:[],stack:[],parts:[],lookahead:"",result:null,error:null};
++}
++function takeParts(s: StreamState): string {
++  const value = s.parts.join(""); s.parts = []; return value;
++}
++function attachComment(s: StreamState, comment: string): void {
++  if(s.last) s.last.comments.push(comment); else s.pending.push(comment);
++}
++function attachSan(s: StreamState, san: string): void {
++  const move: PgnMove = {san,nags:[],comments:[],variations:[]};
++  if(s.pending.length){move.startingComments=s.pending;s.pending=[];}
++  s.current.push(move);s.last=move;
++}
++function isDigit(c: string): boolean { return c >= "0" && c <= "9"; }
++function sanDelimiter(c: string): boolean {
++  return isWhitespace(c) || c==="(" || c===")" || c==="{" || c==="}" ||
++    c===";" || c==="$" || c==="!" || c==="?" || c==="*";
++}
++function scanPgn(s: StreamState, chunk: string, final: boolean): void {
++  if(s.error)return;
++  if(s.lookahead){chunk=s.lookahead+chunk;s.lookahead="";}
++  const n=chunk.length;
++  let i=0;
++  while(i<n){
++    const c=chunk[i];
++    switch(s.mode){
++      case "headers":
++        if(isWhitespace(c)){i++;break;}
++        if(c==="%"){s.mode="headerEscape";i++;break;}
++        if(c==="["){s.mode="header";s.parts.push("[");i++;break;}
++        s.mode="start";break;
++      case "header":
++      case "brace":
++      case "line":
++      case "escape":
++      case "headerEscape": {
++        const mode=s.mode,delimiter=mode==="header"?"]":mode==="brace"?"}":"\n";
++        const end=chunk.indexOf(delimiter,i);
++        if(end<0){
++          if(mode==="header"||mode==="brace"||mode==="line")s.parts.push(chunk.slice(i));
++          i=n;break;
++        }
++        if(mode==="header"){
++          s.parts.push(chunk.slice(i,end+1));
++          const h=parseHeaders(takeParts(s),{idx:0});
++          if(h.error){s.error=h.error;return;}
++          for(const [k,v] of h.headers)s.headers.set(k,v);
++          s.mode="headers";
++        }else{
++          if(mode==="brace"||mode==="line"){
++            s.parts.push(chunk.slice(i,end));
++            const comment=takeParts(s);
++            attachComment(s,mode==="line"?comment.trim():comment);
++          }
++          s.mode=mode==="headerEscape"?"headers":"start";
++        }
++        i=end+1;break;
++      }
++      case "nag":
++      case "number":
++      case "dots":
++      case "san": {
++        const mode=s.mode;let j=i;
++        if(mode==="san"){while(j<n&&!sanDelimiter(chunk[j]))j++;}
++        else if(mode==="dots"){while(j<n&&chunk[j]===".")j++;}
++        else{while(j<n&&isDigit(chunk[j]))j++;}
++        if(mode==="san"||mode==="nag"){
++          if(j>i)s.parts.push(chunk.slice(i,j));
++          if(j<n){
++            const token=takeParts(s);
++            if(mode==="san")attachSan(s,token.trim());
++            else {
++              if(!token){s.error={code:"pgn/unexpectedToken"};return;}
++              if(s.last)s.last.nags.push(parseInt(token,10));
++            }
++          }
++        }
++        i=j;
++        if(i<n)s.mode=mode==="number"&&chunk[i]==="."?"dots":"start";
++        break;
++      }
++      case "start": {
++        if(isWhitespace(c)||c==="}"){i++;break;}
++        if(c===";"||c==="{"||c==="%"){
++          s.mode=c===";"?"line":c==="{"?"brace":"escape";i++;break;
++        }
++        if(c==="("){
++          const variation: GameTree={headers:new Map(),moves:[]};
++          if(s.last)s.last.variations.push(variation);
++          s.stack.push({moves:s.current,lastMove:s.last,pending:s.pending});
++          s.current=variation.moves;s.last=null;s.pending=[];i++;break;
++        }
++        if(c===")"){
++          const frame=s.stack.pop();
++          if(!frame){s.error={code:"pgn/unclosedVariation"};return;}
++          s.current=frame.moves;s.last=frame.lastMove;s.pending=frame.pending;i++;break;
++        }
++        if(c==="$"){s.mode="nag";i++;break;}
++        if(c==="!"||c==="?"){
++          if(!final&&i+1===n){s.lookahead=c;return;}
++          let sym=c;i++;
++          if(i<n&&(chunk[i]==="!"||chunk[i]==="?"))sym+=chunk[i++];
++          if(s.last)s.last.nags.push(NAG_MAP[sym]);break;
++        }
++        if(c==="*"){s.result="*";i++;break;}
++        if(isDigit(c)){
++          const rest=chunk.slice(i,Math.min(n,i+7));
++          const result=RESULT_TOKENS.find(x=>rest.startsWith(x));
++          if(result){s.result=result;i+=result.length;break;}
++          if(!final&&i+rest.length===n&&RESULT_TOKENS.some(x=>x.startsWith(rest))){
++            s.lookahead=rest;return;
++          }
++          s.mode="number";break;
++        }
++        s.mode="san";break;
++      }
++    }
+   }
+-
+-  finish(): Result<GameTree, PgnError> {
+-    const res = parsePgn(this.buffer);
+-    return res;
++  if(!final)return;
++  if(s.mode==="header"){s.error={code:"pgn/invalidHeader"};return;}
++  if(s.mode==="brace"){s.error={code:"pgn/unclosedComment"};return;}
++  if(s.mode==="line")attachComment(s,takeParts(s).trim());
++  if(s.mode==="san")attachSan(s,takeParts(s).trim());
++  if(s.mode==="nag"){
++    const token=takeParts(s);
++    if(!token){s.error={code:"pgn/unexpectedToken"};return;}
++    if(s.last)s.last.nags.push(parseInt(token,10));
+   }
++  if(s.stack.length)s.error={code:"pgn/unclosedVariation"};
++}
+ 
+-  // For compatibility with spec that says feed returns void and finish returns Result
+-  // Also provide static helper
+-  static parse(pgn: string): Result<GameTree, PgnError> {
+-    return parsePgn(pgn);
++// Iterative graph copy: preserves the frame/last-move references even
++// for unattached variations, arbitrary nesting, and older JS hosts without
++// structuredClone. The returned tree never aliases future feed operations.
++function copyStreamState(state: StreamState): StreamState {
++  const seen = new Map<object,any>();
++  const queue: Array<[any,any]> = [];
++  function copy(value: any): any {
++    if(value===null||typeof value!=="object")return value;
++    if(seen.has(value))return seen.get(value);
++    const target = Array.isArray(value)?[]:value instanceof Map?new Map():{};
++    seen.set(value,target);queue.push([value,target]);return target;
++  }
++  const root=copy(state);
++  for(let i=0;i<queue.length;i++){
++    const [source,target]=queue[i];
++    if(source instanceof Map){for(const [k,v] of source)target.set(k,copy(v));}
++    else for(const k of Object.keys(source))target[k]=copy(source[k]);
+   }
++  return root;
++}
++export class PgnParser {
++  private state: StreamState = streamState();
++  feed(chunk: string): void { scanPgn(this.state,chunk,false); }
++  finish(): Result<GameTree, PgnError> {
++    const s=copyStreamState(this.state);scanPgn(s,"",true);
++    if(s.error)return Err(s.error);
++    if(!s.headers.has("Result"))s.headers.set("Result",s.result??"*");
++    return Ok({headers:s.headers,moves:s.moves});
++  }
++  static parse(pgn: string): Result<GameTree, PgnError> { return parsePgn(pgn); }
+ }
+ 
+-// Convenience
+-export const parsePgnStreaming = (pgn: string) => parsePgn(pgn);
++export const parsePgnStreaming = (pgn: string) => {
++  const parser=new PgnParser();parser.feed(pgn);return parser.finish();
++};

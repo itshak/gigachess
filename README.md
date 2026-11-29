@@ -5,7 +5,7 @@
 <h1 align="center">GigaChess</h1>
 
 <p align="center">
-  <strong>The fastest pure JavaScript/TypeScript chess library in our benchmarks.</strong>
+  <strong>Benchmark-leading pure JavaScript/TypeScript chess library.</strong>
   <br>Up to 164× the perft throughput of chess.js and 13× that of chessops.<br>
   Full chess rules. Zero runtime dependencies. No WebAssembly.
 </p>
@@ -22,7 +22,7 @@
 
 ## Built to be the fastest
 
-GigaChess 0.6.0 leads every supported pure-JS workload in our independent
+The published GigaChess 0.6.0 leads every supported pure-JS workload in our independent
 Linux and Windows benchmark matrix, including move generation, notation,
 FEN, game replay and perft. It is built for chess applications, interactive
 boards, analysis tools and high-throughput game databases.
@@ -43,6 +43,20 @@ Perft measures legal move-tree traversal, not AI search strength.
 - **Developer-friendly:** familiar chess.js and chessops compatibility entry points, plus a high-throughput stateful Board API.
 - **Compact and correct:** independent packed 16-bit moves, checked replay, incremental Polyglot hashes, FIDE repetition keys and reversible moves.
 - **MIT licensed:** use in open-source or commercial projects.
+
+### GigaChess 0.7.0 release candidate
+
+The new internal compact replay kernel uses an 88-byte typed payload
+while preserving the ordinary public Board API. Independently validated
+Round 4 results on ten Node configurations: 1.57× trusted full-game
+replay and 1.89× checked full-game replay against published 0.6.0,
+with wins on all ten configurations. The combined release candidate
+adds new SAN and shared-mask perft optimizations and is still undergoing
+final acceptance; the historical 0.6.0 comparison table is not a claim
+about unvalidated 0.7.0 results.
+
+[Candidate evidence and limitations](bench/results/compact-core-release-candidate/REPORT.md) ·
+[Migration guide](docs/MIGRATION-v0.7.0.md)
 
 ### Optimized pure-JavaScript Board
 

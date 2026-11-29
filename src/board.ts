@@ -264,7 +264,8 @@ export class Board implements BoardLike {
     // Retain zero-copy for aligned words and decode only unaligned input.
     const moves = Board.moveWords(buffer);
     if (moves.length >= COMPACT_TRUSTED_MIN_PLIES && tryCompactReplay(b, moves, false)) return b;
-    return Board._replayReference(b, moves, false);
+    for (let i = 0; i < moves.length; i++) b._makeMoveCore(moves[i], true, false);
+    return b;
   }
 
   /** Decode a moves2 byte stream, including unaligned Uint8Array views. */
@@ -285,15 +286,8 @@ export class Board implements BoardLike {
     const b = Board.fromFen(startFen, isChess960 ? { chess960: true } : undefined);
     const moves = Board.moveWords(buffer);
     if (moves.length >= COMPACT_CHECKED_MIN_PLIES && tryCompactReplay(b, moves, true)) return b;
-    return Board._replayReference(b, moves, true);
-  }
-
-  /** Reference transition for unsupported or permissive positions. */
-  private static _replayReference(b: Board, moves: Uint16Array, checked: boolean): Board {
     for (let i = 0; i < moves.length; i++) {
-      if (checked && !b._isLegalReplayWord(moves[i])) {
-        throw new Error(`moves2: illegal move at ply ${i + 1}`);
-      }
+      if (!b._isLegalReplayWord(moves[i])) throw new Error(`moves2: illegal move at ply ${i + 1}`);
       b._makeMoveCore(moves[i], true, false);
     }
     return b;

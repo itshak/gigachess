@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.7.0] - Unreleased (release candidate)
+
+### Added
+- Internal 88-byte split32 replay kernel with incremental Polyglot keys and direct checked legality; reference fallback for short streams, Chess960, cold tables and exceptional metadata.
+- Shared 64-byte bitboard payload in private standard perft workspaces, with hoisted attack masks, role-known XOR and paired emission.
+- Cross-platform Node, browser, package, Rust contract and peer acceptance harnesses.
+
+### Changed
+- Guard empty slider rays in full-state attack updates and avoid cloning for proven ordinary no-check SAN; direct numeric UCI decoding.
+- Preserve exact public bitboard numeric representation and independently owned Board/Undo/list objects.
+- Clarify that the chunk-fed PGN parser buffers one game until finish. The slower incremental prototype is retained as research, not shipped.
+
+### Fixed
+- Board moves2 byte streams reject truncation and decode little-endian words portably.
+- Update the dev-only UltraChess comparison to use packed moves and report its separate WASM contract.
+
+### Evidence
+- [Release candidate report](bench/results/compact-core-release-candidate/REPORT.md) and [migration](docs/MIGRATION-v0.7.0.md). Final release acceptance is pending.
+
 ## [0.6.0] - 2026-11-26
 
 ### Added

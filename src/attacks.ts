@@ -351,6 +351,11 @@ export function lineRay(from: number, to: number): SquareSet {
   return { lo: LINE_RAY_LO[idx], hi: LINE_RAY_HI[idx] };
 }
 
+// Empty-board rays are immutable and valid both before and after lazy
+// magic tables load. Share with the standard perft and replay kernels.
+export const emptyRookRays = Array.from({length:64}, (_,s) => rookAttacks(s,{lo:0,hi:0}));
+export const emptyBishopRays = Array.from({length:64}, (_,s) => bishopAttacks(s,{lo:0,hi:0}));
+
 // ---------- isAttacked / kingAttackers ----------
 /**
  * All pieces of `attacker` color attacking `square`. `occ` overrides the
@@ -379,14 +384,22 @@ export function attackersTo(
   hi = (hi | (aHi & board.knight.hi & nAtt.hi)) >>> 0;
   const bqLo = (board.bishop.lo | board.queen.lo) >>> 0;
   const bqHi = (board.bishop.hi | board.queen.hi) >>> 0;
-  const bAtt = bishopAttacks(square, occ);
-  lo = (lo | (aLo & bqLo & bAtt.lo)) >>> 0;
-  hi = (hi | (aHi & bqHi & bAtt.hi)) >>> 0;
+  const bl = aLo & bqLo, bh = aHi & bqHi;
+  const br = emptyBishopRays[square];
+  if ((bl & br.lo) | (bh & br.hi)) {
+    const bAtt = bishopAttacks(square, occ);
+    lo = (lo | (bl & bAtt.lo)) >>> 0;
+    hi = (hi | (bh & bAtt.hi)) >>> 0;
+  }
   const rqLo = (board.rook.lo | board.queen.lo) >>> 0;
   const rqHi = (board.rook.hi | board.queen.hi) >>> 0;
-  const rAtt = rookAttacks(square, occ);
-  lo = (lo | (aLo & rqLo & rAtt.lo)) >>> 0;
-  hi = (hi | (aHi & rqHi & rAtt.hi)) >>> 0;
+  const rl = aLo & rqLo, rh = aHi & rqHi;
+  const rr = emptyRookRays[square];
+  if ((rl & rr.lo) | (rh & rr.hi)) {
+    const rAtt = rookAttacks(square, occ);
+    lo = (lo | (rl & rAtt.lo)) >>> 0;
+    hi = (hi | (rh & rAtt.hi)) >>> 0;
+  }
   const kAtt = kingAttacks(square);
   lo = (lo | (aLo & board.king.lo & kAtt.lo)) >>> 0;
   hi = (hi | (aHi & board.king.hi & kAtt.hi)) >>> 0;
@@ -407,12 +420,20 @@ export function isAttacked(board: import("./board.js").BoardLike, square: number
   const occ = board.occupied;
   const bqLo = (board.bishop.lo | board.queen.lo) >>> 0;
   const bqHi = (board.bishop.hi | board.queen.hi) >>> 0;
-  const bAtt = bishopAttacks(square, occ);
-  if ((((aLo & bqLo & bAtt.lo) | (aHi & bqHi & bAtt.hi)) >>> 0) !== 0) return true;
+  const bl = aLo & bqLo, bh = aHi & bqHi;
+  const br = emptyBishopRays[square];
+  if ((bl & br.lo) | (bh & br.hi)) {
+    const bAtt = bishopAttacks(square, occ);
+    if ((bl & bAtt.lo) | (bh & bAtt.hi)) return true;
+  }
   const rqLo = (board.rook.lo | board.queen.lo) >>> 0;
   const rqHi = (board.rook.hi | board.queen.hi) >>> 0;
-  const rAtt = rookAttacks(square, occ);
-  if ((((aLo & rqLo & rAtt.lo) | (aHi & rqHi & rAtt.hi)) >>> 0) !== 0) return true;
+  const rl = aLo & rqLo, rh = aHi & rqHi;
+  const rr = emptyRookRays[square];
+  if ((rl & rr.lo) | (rh & rr.hi)) {
+    const rAtt = rookAttacks(square, occ);
+    if ((rl & rAtt.lo) | (rh & rAtt.hi)) return true;
+  }
   const kAtt = kingAttacks(square);
   if ((((aLo & board.king.lo & kAtt.lo) | (aHi & board.king.hi & kAtt.hi)) >>> 0) !== 0) return true;
   return false;
@@ -499,9 +520,10 @@ export function attackedSquares(
 }
 
 export function kingAttackers(board: import("./board.js").BoardLike, kingColor: Color): SquareSet {
-  const ks = kingColor === Color.White ? sq.and(board.white, board.king) : sq.and(board.black, board.king);
-  const ksq = sq.first(ks);
-  if (ksq === undefined) return sq.empty();
+  const co = kingColor === Color.White ? board.white : board.black;
+  const l = co.lo & board.king.lo, h = co.hi & board.king.hi;
+  if (!(l | h)) return sq.empty();
+  const ksq = l ? 31-Math.clz32(l & -l) : 63-Math.clz32(h & -h);
   const attacker = kingColor === Color.White ? Color.Black : Color.White;
   // Inlined delegation: the attacker-set composition is exactly attackersTo
   // over the full occupancy (no intermediate SquareSet allocations here).

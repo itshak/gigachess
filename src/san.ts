@@ -38,6 +38,51 @@ function normalizeCastlingSan(s: string): string {
   return s.replace(/0-0-0/g, "O-O-O").replace(/0-0/g, "O-O");
 }
 
+// Exact negative check-suffix proof for ordinary moves. The moving
+// piece is tested separately from unchanged attackers against post-move
+// occupancy. No Board clone, hash delta or clock/castling allocation.
+// EP, castling, promotion and noncanonical endpoints retain reference.
+function ordinaryMoveCannotCheck(pos: Position, move: Move, piece: {color: Color; role: Role}): boolean {
+  if (piece.color !== pos.turn || move.isEnPassant || move.isPromotion ||
+      move.promotion != null || move.from === move.to ||
+      !Number.isInteger(move.from) || !Number.isInteger(move.to) ||
+      move.from < 0 || move.from > 63 || move.to < 0 || move.to > 63 ||
+      (piece.role === Role.Pawn && pos.epSquare === move.to && squareFile(move.from)!==squareFile(move.to))) return false;
+  const b=pos.board, own=pos.turn===Color.White?b.white:b.black,
+    enemy=pos.turn===Color.White?b.black:b.white;
+  const f=move.from,t=move.to,fl=f<32?1<<f:0,fh=f>=32?1<<(f-32):0,
+    tl=t<32?1<<t:0,th=t>=32?1<<(t-32):0;
+  if ((own.lo&tl)|(own.hi&th)|(enemy.lo&fl)|(enemy.hi&fh))return false;
+  if ((enemy.lo&b.king.lo&tl)|(enemy.hi&b.king.hi&th)) return false;
+  const kl=enemy.lo&b.king.lo,kh=enemy.hi&b.king.hi;
+  if ((kl&&kh)||((kl|kh)&((kl|kh)-1))||!(kl|kh))return false;
+  const ks=kl?31-Math.clz32(kl&-kl):63-Math.clz32(kh&-kh);
+  // If occupancy and the color masks disagree, the legacy permissive
+  // functional transition is authoritative.
+  if (((own.lo|enemy.lo)>>>0)!==(b.occupied.lo>>>0)||
+      ((own.hi|enemy.hi)>>>0)!==(b.occupied.hi>>>0))return false;
+  const ol=own.lo&~fl&~tl,oh=own.hi&~fh&~th,
+    occ={lo:(b.occupied.lo&~fl)|tl,hi:(b.occupied.hi&~fh)|th};
+  const pa=attacks.pawnAttacks((1-pos.turn) as Color,ks),na=attacks.knightAttacks(ks),ka=attacks.kingAttacks(ks);
+  let pl=ol&b.pawn.lo,ph=oh&b.pawn.hi,nl=ol&b.knight.lo,nh=oh&b.knight.hi,
+    bl=ol&(b.bishop.lo|b.queen.lo),bh=oh&(b.bishop.hi|b.queen.hi),
+    rl=ol&(b.rook.lo|b.queen.lo),rh=oh&(b.rook.hi|b.queen.hi),
+    al=ol&b.king.lo,ah=oh&b.king.hi;
+  switch(piece.role){
+    case Role.Pawn:pl|=tl;ph|=th;break;
+    case Role.Knight:nl|=tl;nh|=th;break;
+    case Role.Bishop:bl|=tl;bh|=th;break;
+    case Role.Rook:rl|=tl;rh|=th;break;
+    case Role.Queen:bl|=tl;bh|=th;rl|=tl;rh|=th;break;
+    case Role.King:al|=tl;ah|=th;break;
+  }
+  if ((pl&pa.lo)|(ph&pa.hi)|(nl&na.lo)|(nh&na.hi)|(al&ka.lo)|(ah&ka.hi))return false;
+  const br=attacks.emptyBishopRays[ks],rr=attacks.emptyRookRays[ks];
+  if ((bl&br.lo)|(bh&br.hi)){const x=attacks.bishopAttacks(ks,occ);if((bl&x.lo)|(bh&x.hi))return false;}
+  if ((rl&rr.lo)|(rh&rr.hi)){const x=attacks.rookAttacks(ks,occ);if((rl&x.lo)|(rh&x.hi))return false;}
+  return true;
+}
+
 // ---------- makeSan ----------
 export function makeSan(move: Move, pos: Position): string {
   // A pass renders as exactly `--` and returns here: it is never suffixed with
@@ -166,6 +211,7 @@ export function makeSan(move: Move, pos: Position): string {
   }
 
   // Check / mate suffix
+  if (!isPromotion && ordinaryMoveCannotCheck(pos, move, piece)) return san;
   const next = chess.makeMove(pos, move);
   if (chess.isCheck(next)) {
     if (chess.isCheckmate(next)) san += "#";
@@ -445,11 +491,9 @@ export function parseUci(uci: string): Result<Move, UciError> {
   // validating entry points (isLegal / parseSan / makeMove).
   if (s === NULL_MOVE_UCI) return Ok(nullMove());
   if (s.length < 4 || s.length > 5) return Err({ code: "uci/invalidUci" });
-  const fromStr = s.slice(0, 2);
-  const toStr = s.slice(2, 4);
-  const from = parseSquare(fromStr);
-  const to = parseSquare(toStr);
-  if (from === undefined || to === undefined) return Err({ code: "uci/invalidSquare" });
+  const ff=s.charCodeAt(0)-97,fr=s.charCodeAt(1)-49,tf=s.charCodeAt(2)-97,tr=s.charCodeAt(3)-49;
+  if ((ff|fr|tf|tr)<0 || ff>7 || fr>7 || tf>7 || tr>7) return Err({code:"uci/invalidSquare"});
+  const from=(fr<<3)|ff,to=(tr<<3)|tf;
   let promotion: Role | null = null;
   let isPromotion = false;
   if (s.length === 5) {

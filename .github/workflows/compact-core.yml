@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   replay-ab:
-    timeout-minutes: 30
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -42,12 +42,17 @@ jobs:
           git rev-parse HEAD > tmp/evidence/commit.txt
           node --expose-gc bench/compact-core/production-ab.mjs tmp/baseline/package/dist/index.js > tmp/evidence/production.json
           node --expose-gc bench/compact-core/replay-ab.mjs tmp/baseline/package/dist/index.js > tmp/evidence/replay.json
-      - name: Independent shared-mask perft research
-        if: always()
+          node --expose-gc bench/compact-core/ordinary-ab.mjs tmp/baseline/package/dist/index.js > tmp/evidence/ordinary.json
+          node --expose-gc bench/compact-core/resource-ab.mjs tmp/baseline/package/dist/fast/index.js > tmp/evidence/resources.json
+      - name: Package dry run and clean installation
         shell: bash
         run: |
-          mkdir -p tmp/evidence
-          node bench/compact-core/perft-ab.mjs > tmp/evidence/perft.json
+          mkdir -p tmp/rc-package tmp/rc-installed tmp/evidence
+          npm pack --dry-run --json > tmp/evidence/pack-dry-run.json
+          npm pack --pack-destination tmp/rc-package --json > tmp/evidence/pack.json
+          npm install --prefix tmp/rc-installed --ignore-scripts --no-audit --no-fund ./tmp/rc-package/gigachess-0.7.0.tgz
+          cp bench/compact-core/release-smoke.mjs tmp/rc-installed/smoke.mjs
+          (cd tmp/rc-installed && node smoke.mjs)
       - uses: actions/upload-artifact@v4
         if: always()
         with:
