@@ -6,3 +6,5 @@ export type { Square } from "./types.js";
 export { ensureZobristLoaded, zobristTablesLoaded } from "./zobrist.js";
 export { ensureMagicTablesLoaded, magicTablesLoaded } from "./attacks.js";
 export { packMove, NULL_MOVE_WORD } from "./packedMove.js";
+
+export type { Board96Fields } from "./nativeBoard96.js";

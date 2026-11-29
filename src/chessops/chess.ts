@@ -14,6 +14,8 @@ import { isDrop } from "./types.js";
 import type { ByCastlingSide, ByColor, CastlingSide, Color, Move, Rules, Square } from "./types.js";
 import { makeFen as makeFenInternal, parseFen as parseFenInternal } from "./fen.js";
 import { INITIAL_FEN } from "./fenInternal.js";
+import type { Board96 } from "../nativeBoard96.js";
+import { nativeFromSetup, nativeBoardProjection, nativeRights, nativeWord, nativePosition } from "./nativeBridge.js";
 
 export enum IllegalSetup {
   Empty = "ERR_EMPTY",
@@ -130,6 +132,7 @@ export abstract class Position {
   fullmoves: number;
 
   private _epos: EnginePosition | null = null;
+  private _native: { board: Board["_b"]; rights: SquareSet; turn: Color; ep: Square|undefined; half: number; full: number; position: Board96|null }|undefined;
 
   protected constructor(rules: Rules) {
     this.rules = rules;
@@ -196,6 +199,18 @@ export abstract class Position {
   }
   private invalidate(): void {
     this._epos = null;
+    this._native = undefined;
+  }
+
+  /** Internal playable native projection. Public facade setters replace
+   * board._b; metadata identities/values invalidate the projection too. */
+  [nativePosition](): Board96|null {
+    const prev=this._native;
+    const board=this.board._b,rights=this.castles.castlingRights;
+    if(prev&&prev.board===board&&prev.rights===rights&&prev.turn===this.turn&&prev.ep===this.epSquare&&prev.half===this.halfmoves&&prev.full===this.fullmoves)return prev.position;
+    const position=nativeFromSetup(this.toSetupRaw());
+    this._native={board,rights,turn:this.turn,ep:this.epSquare,half:this.halfmoves,full:this.fullmoves,position};
+    return position;
   }
 
   toSetup(): Setup {
@@ -215,6 +230,7 @@ export abstract class Position {
    * legal ep capture exists. */
   private legalEpSquare(): Square | undefined {
     if (this.epSquare === undefined) return undefined;
+    const native=this[nativePosition]();if(native)return native.hasLegalEp()?this.epSquare:undefined;
     const epos = this.epos();
     const them: import("./types.js").Color = this.turn === "white" ? "black" : "white";
     const themColor = them === "white" ? (0 as never) : (1 as never);
@@ -286,7 +302,7 @@ export abstract class Position {
 
   /** Internal: drop the cached engine position after any mutation. */
   dropCache(): void {
-    (this as unknown as { _epos: EnginePosition | null })._epos = null;
+    this.invalidate();
   }
 
   /** Internal: engine position for sibling facade modules (san/fen/debug). */
@@ -299,6 +315,12 @@ export abstract class Position {
   }
 
   dests(square: Square, _ctx?: Context): SquareSet {
+    const native=this[nativePosition]();
+    if(native){
+      let lo=0,hi=0;
+      for(const word of native.legalMoves())if((word&63)===square){const to=(word>>>6)&63;if(to<32)lo|=1<<to;else hi|=1<<(to-32);}
+      return new SquareSet(lo,hi);
+    }
     return toFacadeSet(engine.dests(this.epos(), square));
   }
 
@@ -329,10 +351,11 @@ export abstract class Position {
   }
 
   isInsufficientMaterial(): boolean {
-    return engine.isInsufficientMaterial(this.epos());
+    return this[nativePosition]()?.isInsufficientMaterial()??engine.isInsufficientMaterial(this.epos());
   }
 
   hasDests(_ctx?: Context): boolean {
+    const native=this[nativePosition]();if(native)return native.countLegalMoves()>0;
     const epos = this.epos();
     for (const [s, piece] of this.board) {
       if (piece.color !== this.turn) continue;
@@ -344,6 +367,7 @@ export abstract class Position {
 
   isLegal(move: Move, _ctx?: Context): boolean {
     if (isDrop(move)) return false;
+    const native=this[nativePosition]();if(native)return native.isLegal(nativeWord(move));
     const piece = this.board.get(move.from);
     if (!piece || piece.color !== this.turn) return false;
     if (!this.dests(move.from).has(move.to)) return false;
@@ -352,7 +376,7 @@ export abstract class Position {
   }
 
   isCheck(): boolean {
-    return engine.isCheck(this.epos());
+    return this[nativePosition]()?.inCheck()??engine.isCheck(this.epos());
   }
 
   isEnd(_ctx?: Context): boolean {
@@ -360,11 +384,11 @@ export abstract class Position {
   }
 
   isCheckmate(_ctx?: Context): boolean {
-    return engine.isCheckmate(this.epos());
+    return this[nativePosition]()?.isCheckmate()??engine.isCheckmate(this.epos());
   }
 
   isStalemate(_ctx?: Context): boolean {
-    return engine.isStalemate(this.epos());
+    return this[nativePosition]()?.isStalemate()??engine.isStalemate(this.epos());
   }
 
   outcome(_ctx?: Context): { winner: Color | undefined } | undefined {
@@ -377,6 +401,15 @@ export abstract class Position {
   allDests(_ctx?: Context): Map<Square, SquareSet> {
     // baseline-exact: one entry per OWN piece, including empty dests for
     // pieces with no legal moves (e.g. the black backrank after 1.d4).
+    const native=this[nativePosition]();
+    if(native){
+      const out=new Map<Square,SquareSet>();
+      for(const [s,piece] of this.board)if(piece.color===this.turn)out.set(s,SquareSet.empty());
+      for(const word of native.legalMoves()){
+        const from=word&63,to=(word>>>6)&63;out.set(from,out.get(from)!.with(to));
+      }
+      return out;
+    }
     const epos = this.epos();
     const out = new Map<Square, SquareSet>();
     for (const [s, piece] of this.board) {
@@ -388,6 +421,20 @@ export abstract class Position {
 
   play(move: Move): void {
     if (isDrop(move)) throw new Error("Drops are not supported in standard chess");
+    const native=this[nativePosition](),word=nativeWord(move);
+    if(native&&native.isLegal(word)){
+      native.playTrusted(word);
+      this.board._b=nativeBoardProjection(native);
+      this.turn=native.turn?"white":"black";
+      this.epSquare=native.epSquare??undefined;this.halfmoves=native.halfmove;this.fullmoves=native.fullmove;
+      this.castles=Castles.fromSetup({...this.toSetupRaw(),castlingRights:nativeRights(native)});
+      this.invalidate();
+      this._native={board:this.board._b,rights:this.castles.castlingRights,turn:this.turn,ep:this.epSquare,half:this.halfmoves,full:this.fullmoves,position:native};
+      return;
+    }
+    // chessops exposes an unchecked play operation even for malformed
+    // editor states. Preserve its legacy setup-only behavior until that
+    // compatibility boundary is replaced explicitly.
     const epos = this.epos();
     const emove = moveFromFacade(epos, move);
     const next = engine.makeMove(epos, emove);
@@ -439,7 +486,8 @@ export class Chess extends Position {
   static fromSetup(setup: Setup): Result<Chess, PositionError> {
     const pos = new Chess();
     pos.setupUnchecked(setup);
-    // validate via the engine's FEN round-trip (single source of truth for
+    if(pos[nativePosition]())return Result.ok(pos);
+    // validate legacy setup via the engine's FEN round-trip (single source of truth for
     // the position legality rules: kings, pawns on backrank, opposite check)
     const r = parseFenInternal(makeFenInternal(pos.toSetup()));
     if (r.isErr) return Result.err(new PositionError(r.error.message));

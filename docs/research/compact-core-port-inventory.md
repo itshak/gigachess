@@ -34,3 +34,11 @@ Pinned sources:
 This is a grouped source/history inventory, not a claim every individual
 Rust round was rerun in JS. Outstanding hypotheses remain marked in the
 OpenSpec checklist rather than being counted as completed.
+
+## Round 3 update
+Direct setup/projection and playable-state adapters implemented; legacy
+setup/lexical fallbacks and root control remain. Select count-only pawn
+batching for cross-platform CI (1.217x local); retain negative boolean
+attack, castling-parser and clone experiments. Native competitor lane
+and paired ablation wired into CI. See round3 report; do not equate local
+candidate results with final release acceptance.
