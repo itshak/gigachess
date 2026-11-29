@@ -94,3 +94,6 @@ perft workspaces share six role and two color masks (64-byte payload),
 derive occupancy and own each depth's child/list; they never expose
 hash-free states. Public Board/Undo, mutable references and Chess960
 remain on the full representation. See [ADR-020](openspec/adr/020-compact-replay-boundary.md).
+
+
+**Policy update:** [ADR-021](openspec/adr/021-native-first-performance-versioning-and-shared-board.md) defines native-first performance, versioning and the Rust-shaped 96B Board reference. Previous compatibility-first Board selection is superseded.

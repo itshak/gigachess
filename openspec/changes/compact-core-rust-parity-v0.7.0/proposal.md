@@ -1,3 +1,5 @@
+> **Owner policy update (2026-11-29):** [ADR-021](../../adr/021-native-first-performance-versioning-and-shared-board.md) supersedes compatibility-first and legacy-object retention requirements below. Reopen native Board selection: first benchmark a directly implemented Rust v0.2.0-shaped 96B full-state layout including Chess960. The 88B replay-only candidate is not release-approved. Pre-1.0 native API breaks are permitted for performance or architecture, with migration; optional chess.js/chessops adapters remain supported. Reconcile detailed tasks/specs before acceptance. This records policy, not completed implementation.
+
 # Compact core and Rust convergence — GigaChess JS 0.7.0
 
 ## Why

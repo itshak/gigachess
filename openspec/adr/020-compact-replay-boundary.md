@@ -1,6 +1,6 @@
 # ADR-020: Private compact replay and shared-mask perft boundary
 
-Status: candidate, pending final performance acceptance.
+Status: superseded as a target architecture by [ADR-021](021-native-first-performance-versioning-and-shared-board.md). Retained as candidate evidence, not a release decision.
 
 Use an 88-byte full-state standard replay payload for eligible streams,
 not a claimed 88-byte public object or Rust native ABI. Preserve mutable
