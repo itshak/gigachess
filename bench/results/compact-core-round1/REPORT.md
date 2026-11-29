@@ -48,3 +48,12 @@ or release complete. Next: live-view compact Board candidates and scalar/
 arena layouts, role-known XOR, real-game replay, isolated mutation/perft
 rounds, remaining geometry/notation/parsing work, independent oracles,
 browser UI lanes and combined selection.
+
+## Completed independent CI (2026-11-29)
+Run 46260174515, exact commit 505b74bce486be781e1fed5994e0cc47fe7b9c9d:
+10/10 jobs successful, full/extended correctness and quick gates passed on
+Linux x64/ARM64, Windows x64/ARM64, and macOS Apple Silicon (Node 22/24).
+Raw artifacts mirrored under ci/. Trusted replay improved on every runner;
+checked replay ranged 0.925x to 1.165x, with both macOS results below 1.0.
+Initial shared perft kernel lost on all hosts; hoisted variant was close to
+parity (mixed 0.967–1.044x), not automatically selected. See Round 2.

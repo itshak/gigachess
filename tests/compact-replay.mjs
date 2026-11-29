@@ -46,6 +46,7 @@ for (const fen of fens) {
 }
 assert.throws(() => Board.fromMoves2Checked(Uint16Array.of(packMove(12,28), packMove(52,36,5))), /ply 2/);
 assert.throws(() => Board.fromMoves2Checked(Uint8Array.of(12)), /truncated/);
+assert.throws(() => Board.fromMoves2(Uint8Array.of(12)), /truncated/);
 const passBoard = new Board();
 const passStart = snapshot(passBoard);
 const passUndo = passBoard.makeMove(0xffff);

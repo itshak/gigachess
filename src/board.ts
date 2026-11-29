@@ -269,6 +269,7 @@ export class Board implements BoardLike {
   /** Decode a moves2 byte stream, including unaligned Uint8Array views. */
   private static moveWords(buffer: Uint16Array | Uint8Array): Uint16Array {
     if (buffer instanceof Uint16Array) return buffer;
+    if (buffer.byteLength & 1) throw new Error("moves2: truncated 16-bit word");
     const length = buffer.byteLength >>> 1;
     if ((buffer.byteOffset & 1) === 0) {
       return new Uint16Array(buffer.buffer, buffer.byteOffset, length);
@@ -280,9 +281,6 @@ export class Board implements BoardLike {
 
   /** Checked moves2 replay for untrusted files and network input. */
   static fromMoves2Checked(buffer: Uint16Array | Uint8Array, startFen: string = INITIAL_FEN, isChess960 = false): Board {
-    if (buffer instanceof Uint8Array && !(buffer instanceof Uint16Array) && (buffer.byteLength & 1)) {
-      throw new Error("moves2: truncated 16-bit word");
-    }
     const b = Board.fromFen(startFen, isChess960 ? { chess960: true } : undefined);
     const moves = Board.moveWords(buffer);
     for (let i = 0; i < moves.length; i++) {
