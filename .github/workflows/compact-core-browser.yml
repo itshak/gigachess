@@ -1,0 +1,41 @@
+name: compact-core browser baseline
+on:
+  push:
+    branches: ['perf/compact-core-rust-parity-v0.7.0']
+    paths:
+      - 'src/**'
+      - 'bench/compact-core/browser/**'
+      - '.github/workflows/compact-core-browser.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Install pinned browser harness
+        run: |
+          mkdir -p tmp/browser-tools tmp/baseline tmp/evidence
+          npm install --prefix tmp/browser-tools --no-audit --no-fund playwright@1.65.1
+          tmp/browser-tools/node_modules/.bin/playwright install --with-deps ${{ matrix.browser }}
+          npm pack gigachess@0.6.0 --pack-destination tmp/baseline
+          tar -xzf tmp/baseline/gigachess-0.6.0.tgz -C tmp/baseline
+      - name: Cold, idle and simulated UI measurements
+        run: node bench/compact-core/browser/run.mjs ${{ matrix.browser }} > tmp/evidence/browser.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compact-core-browser-${{ matrix.browser }}
+          path: tmp/evidence/

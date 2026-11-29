@@ -70,3 +70,16 @@ permissive-state validation, special-move guard checks, endian/byte stream,
 cold-table behavior, ownership and full Rust contract. Combine measured
 winners, then integrate selected kernel without a public API break.
 Browser/UI and competing engines remain outstanding; do not publish.
+
+## Independent CI completed
+Run 46262749069, exact commit cc0c40431f89f81ced8d08c4d7a18c281c4e6db0:
+all 10 configurations passed full and extended tests, quick gates and
+experimental comparisons. Raw artifacts preserved in ci/.
+Guarded direct replay geometric means vs Round 1 (all win 10/10):
+104B 1.648x seeded / 1.431x real; 96B 1.772x / 1.520x;
+88B 1.772x / 1.519x. Minimum real speedup for 88B 1.261x, 96B 1.233x.
+88/96 are effectively tied; both remain finalists for direct kernels.
+Combined object XOR+known role checked 1.091x (9/10 wins), but trusted
+1.051x with a 0.781x outlier and public makeMove 0.966x, min 0.724x.
+Do not integrate that object combination wholesale. Direct kernels have
+substantially stronger and more consistent gains.
