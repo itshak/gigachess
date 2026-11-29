@@ -5,7 +5,7 @@ import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {performance} from 'node:perf_hooks';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {Board,ensureMagicTablesLoaded} from '../../dist/index.js';
+import {Board,ensureMagicTablesLoaded} from '../../dist/reference/legacy.js';
 const {compactPerft}=process.argv[2]?await import(pathToFileURL(resolve(process.argv[2])).href):await import('../../dist/perftCompact.js');
 import {sharedPerftHoisted} from './perft-shared-hoisted.mjs';
 await ensureMagicTablesLoaded();

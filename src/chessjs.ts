@@ -8,7 +8,7 @@ export {
   type PieceChar,
   type VerboseMove,
   type HistoryEntry,
-} from "./chess.js";
+} from "./nativeChess.js";
 
 export { Chess960 } from "./chess960.js";
 

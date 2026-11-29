@@ -16,7 +16,7 @@ import {
   isNull, isNullMove, nullMove, isNullMoveSan, isNullMoveLegal, isCheck, isLegal,
   legalMovesInto, forEachLegalMove, Board, calculateZobrist, ensureZobristLoaded,
   NULL_MOVE_WORD, NULL_MOVE_SAN, NULL_MOVE_UCI, NULL_MOVE_SANS, PROMO_NONE,
-} from "../dist/index.js";
+} from "../dist/reference/legacy.js";
 import { pgnImport, buildTree } from "../dist/chesstree.js";
 
 let pass = 0, fail = 0;

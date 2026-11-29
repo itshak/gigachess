@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {Board, ensureZobristLoaded, calculateZobrist, packMove} from '../dist/index.js';
+import {Board, ensureZobristLoaded, calculateZobrist, packMove} from '../dist/reference/legacy.js';
 await ensureZobristLoaded();
 const rows = readFileSync(new URL('./data/replay-state-v1.tsv', import.meta.url), 'utf8').trim().split(/\r?\n/).filter(x => !x.startsWith('#'));
 function snapshot(board) {

@@ -5,14 +5,9 @@
 // engine (`parseSan`/`makeMove`/`makeFen`/`makeUci`) and `gigachess/pgn`.
 // Not part of the third-party baseline; MIT like the rest of gigachess.
 import { Board96 } from "./nativeBoard96.js";
-import { nativePositionProjection, nativeWordFromMove } from "./nativePositionBridge.js";
 import { parsePgn, type GameTree as CoreGameTree, type PgnMove } from "./pgn.js";
-import { parseFen, makeFen } from "./fen.js";
-import { makeMove, isCheck, isNullMoveLegal } from "./chess.js";
-import { parseSan, makeUci, isNullMoveSan } from "./san.js";
 import { NULL_MOVE_SAN, NULL_MOVE_UCI, nullMove } from "./packedMove.js";
-import { Color } from "./types.js";
-import type { Move, Position, Setup } from "./types.js";
+const isNullMoveSan=(s:string)=>s==="--"||s==="Z0";
 
 const START_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const ID_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
@@ -185,7 +180,7 @@ function mergeTree(existing: TreeNode, incoming: TreeNode): void {
 }
 
 interface ReplayCtx {
-  pos: Position|Board96;
+  pos: Board96;
   ply: number;
   path: string;
   moveNo: number;
@@ -211,41 +206,12 @@ function replaySection(moves: PgnMove[], ctx: ReplayCtx, out: TreeNode[], root?:
       uci: "",
       children: [],
     };
-    let advance: { pos: Position|Board96 } | null = null;
-    if(ctx.pos instanceof Board96){
-      const b=ctx.pos;let word=b.parseSan(m.san);
-      if(word===null&&!isNullMoveSan(m.san)){
-        // Preserve tolerant legacy notation at the adapter boundary only.
-        const parsed=parseSan(m.san,nativePositionProjection(b));
-        if(parsed.ok){const w=nativeWordFromMove(b,parsed.value);if(b.isLegal(w))word=w;}
-      }
-      if(word===null)continue;
-      const next=b.clone();next.playTrusted(word);
-      node.san=word===65535?NULL_MOVE_SAN:m.san;
-      node.uci=b.toUci(word);node.fen=fenWithEpPolicy(next);
-      advance={pos:next};
-    }else if (isNullMoveSan(m.san)) {
-      // A pass is a first-class ply, not a skipped token: it advances the
-      // position (turn flips, ep clears, halfmove and fullmove both bump), so
-      // node.fen must be the RESULT position and ctx must advance exactly as
-      // for any other move — otherwise every later node on this line stays one
-      // ply out of step and carries the parent's FEN. A pass is illegal while
-      // the side to move is in check: skip it, never throw.
-      if (!isNullMoveLegal(ctx.pos)) continue;
-      // the baseline normalizes the Z0 pass token to san "--", uci "0000"
-      node.san = NULL_MOVE_SAN;
-      node.uci = NULL_MOVE_UCI;
-      advance = { pos: makeMove(ctx.pos, nullMove()) };
-      node.fen = fenWithEpPolicy(advance.pos);
-    } else {
-      const parsed = parseSan(m.san, ctx.pos);
-      if (!parsed.ok) continue; // never throw on garbage — skip the move
-      const move: Move = parsed.value;
-      node.san = m.san;
-      node.uci = makeUci(move);
-      advance = { pos: makeMove(ctx.pos, move) };
-      node.fen = fenWithEpPolicy(advance.pos);
-    }
+    const b=ctx.pos,word=b.parseSan(m.san,false);
+    if(word===null)continue;
+    const next=b.clone();next.playTrusted(word);
+    node.san=word===65535?NULL_MOVE_SAN:m.san;
+    node.uci=b.toUci(word);node.fen=fenWithEpPolicy(next);
+    const advance={pos:next};
     const lead = m.startingComments ?? [];
     const after = first ? m.comments : [...lead, ...m.comments];
     if (first && lead.length > 0) {
@@ -294,39 +260,10 @@ function replaySection(moves: PgnMove[], ctx: ReplayCtx, out: TreeNode[], root?:
 
 /** FEN parity with the baseline: the ep square is only emitted when a legal
  * en-passant capture exists (chessops/pgn behavior), not unconditionally. */
-function ownPawnAt(pos: Position, sq: number): boolean {
-  const b = pos.board;
-  const own = pos.turn === Color.White ? b.white : b.black;
-  const lo = (own.lo & b.pawn.lo) >>> 0;
-  const hi = (own.hi & b.pawn.hi) >>> 0;
-  return sq < 32 ? (lo & (1 << sq)) !== 0 : (hi & (1 << (sq - 32))) !== 0;
-}
-
-function fenWithEpPolicy(pos: Position|Board96): string {
-  if(pos instanceof Board96){
-    const fen=pos.toFen();
-    if(pos.epSquare===null||pos.hasLegalEp())return fen;
-    const parts=fen.split(" ");parts[3]="-";return parts.join(" ");
-  }
-  const fen = makeFen(pos);
-  const ep = pos.epSquare;
-  if (ep === null || ep === undefined) return fen;
-  const offset = pos.turn === Color.White ? -8 : 8;
-  for (const df of [-1, 1]) {
-    const from = ep + offset + df;
-    if (from < 0 || from > 63) continue;
-    if (Math.abs((from & 7) - (ep & 7)) !== 1) continue;
-    if (!ownPawnAt(pos, from)) continue;
-    const after = makeMove(pos, { from, to: ep, isEnPassant: true, isCastling: false, isPromotion: false });
-    if (!isCheck(after)) return fen; // a legal ep capture exists → keep ep
-  }
-  // no legal ep capture — strip the ep field (baseline FEN policy)
-  const parts = fen.split(" ");
-  if (parts.length === 6) {
-    parts[3] = "-";
-    return parts.join(" ");
-  }
-  return fen;
+function fenWithEpPolicy(pos: Board96): string {
+  const fen=pos.toFen();
+  if(pos.epSquare===null||pos.hasLegalEp())return fen;
+  const parts=fen.split(" ");parts[3]="-";return parts.join(" ");
 }
 
 // ---------- pgnImport ----------
@@ -399,10 +336,9 @@ export function pgnImport(pgn: string): AnalyseData {
   const headers = parsed.value.headers;
   const fenHeader = headers.get("FEN");
   const rootFen = fenHeader ?? START_FEN;
-  let start:Setup|Board96;
+  let start:Board96;
   try{start=Board96.fromFen(rootFen);}catch{
-    const startRes=parseFen(rootFen);
-    start=startRes.ok?startRes.value:Board96.fromFen();
+    return {game:defaultGame(rootFen,headers),player:{color:"white"},opponent:{color:"black"},treeParts:[],sidelines:[],userAnalysis:true};
   }
   const root: TreeNode = { id: "", ply: 0, fen: rootFen, uci: "", children: [] };
   const ctx: ReplayCtx = { pos: start, ply: 0, path: "", moveNo: 1 };

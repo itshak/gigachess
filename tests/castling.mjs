@@ -2,10 +2,10 @@
 // change purechess-gates-green). Covers the two minimal repros from
 // bench/results/real-2026-08-30.md plus SAN/UCI/legality contracts of the
 // unified detectCastling path (ADR-013 as amended).
-import { parseFen, makeFen } from "../dist/fen.js";
-import { makeMove, allDests, perft, detectCastling, isCheckmate } from "../dist/index.js";
-import { isLegal } from "../dist/chess.js";
-import { parseSan, makeSan } from "../dist/san.js";
+import { parseFen, makeFen } from "../dist/reference/fen.js";
+import { makeMove, allDests, perft, detectCastling, isCheckmate } from "../dist/reference/legacy.js";
+import { isLegal } from "../dist/reference/chess.js";
+import { parseSan, makeSan } from "../dist/reference/san.js";
 import { iter as sqIter } from "../dist/squareSet.js";
 
 let pass = 0, fail = 0;

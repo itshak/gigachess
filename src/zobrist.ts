@@ -162,11 +162,11 @@ function xorCastleInto(lo: number, hi: number, castleIdx: number): [number, numb
 
 /** True when a pawn of `side` stands adjacent to the ep square (legal capture). */
 export function epIsHashable(
-  target: Position | import("./board.js").BoardLike | { board: import("./board.js").BoardLike },
+  target: Position | import("./setupBoard.js").BoardLike | { board: import("./setupBoard.js").BoardLike },
   epSquare: number,
   side: Color,
 ): boolean {
-  const b = "board" in target && target.board ? target.board : (target as import("./board.js").BoardLike);
+  const b = "board" in target && target.board ? target.board : (target as import("./setupBoard.js").BoardLike);
   const file = epSquare & 7;
   const pawnRank = (epSquare >> 3) + (side === Color.White ? -1 : 1);
   if (pawnRank < 0 || pawnRank > 7) return false;

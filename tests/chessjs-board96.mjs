@@ -22,8 +22,8 @@ for(const g of games){
  assert.equal(p.fen(),initial);
 }
 const game=new Chess();game.move('e2e4');game.move('e7e5');const words=game.toMoves2();
-const raw=new Uint8Array(1+words.length*2+1),view=new DataView(raw.buffer);
+const raw=new Uint8Array(1+words.length*2),view=new DataView(raw.buffer);
 for(let i=0;i<words.length;i++)view.setUint16(1+2*i,words[i],true);
 const copy=Chess.fromMoves2(raw.subarray(1));assert.equal(copy.fen(),game.fen());
-const pos=copy.pos;pos.board.pawn.lo=0;assert.equal(copy.fen(),game.fen());
+const pos=copy.historyEntries[0].before;pos.loadFen("4k3/8/8/8/8/8/8/4K3 w - - 0 1");assert.equal(copy.fen(),game.fen());
 console.log({plies,adapter:'chess.js Board96',undo:true});

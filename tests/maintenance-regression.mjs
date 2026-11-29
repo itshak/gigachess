@@ -2,8 +2,8 @@
 // contracts synchronized with gigachess-rs; never change them for FIDE draws.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { Board, parseFen, isThreefoldRepetition, isFivefoldRepetition, repetitionKey, packMove } from "../dist/index.js";
-import { analyzeCheckContext, legalMovesInto, countLegalMoves } from "../dist/chess.js";
+import { Board, parseFen, isThreefoldRepetition, isFivefoldRepetition, repetitionKey, packMove } from "../dist/reference/legacy.js";
+import { analyzeCheckContext, legalMovesInto, countLegalMoves } from "../dist/reference/chess.js";
 import { Chess as GChess } from "../dist/chessjs.js";
 import { Chess as ChessJs, validateFen } from "chess.js";
 import { ensureZobristLoaded, calculateZobrist, zobristHex } from "../dist/zobrist.js";

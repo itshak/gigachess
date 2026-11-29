@@ -7,7 +7,7 @@ const opt=(k,d)=>{const a=process.argv.indexOf(k);return a<0?d:process.argv[a+1]
 const reference=opt("--baseline",null);
 if(!reference)throw Error("--baseline PATH/to/original/dist/board.js");
 const {Board:Original} =await import(pathToFileURL(resolve(reference)).href);
-const {Board:Experiment}=await import("../dist/board.js");
+const {Board:Experiment}=await import("../dist/reference/board.js");
 const {ensureZobristLoaded}=await import("../dist/zobrist.js");
 if(process.argv.includes("--hash-on")) {
   await ensureZobristLoaded();

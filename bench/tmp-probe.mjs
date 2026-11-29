@@ -2,13 +2,13 @@ import { createReadStream } from "node:fs";
 import { createInterface } from "node:readline";
 import { parsePgn as pcParsePgn, makePgn as pcMakePgn } from "../dist/pgn.js";
 import { parsePgn as coParsePgn, makePgn as coMakePgn, emptyHeaders } from "chessops/pgn";
-import { parseFen as pcParseFen, makeFen as pcMakeFen } from "../dist/fen.js";
+import { parseFen as pcParseFen, makeFen as pcMakeFen } from "../dist/reference/fen.js";
 import { parseFen as coParseFen, makeFen as coMakeFen } from "chessops/fen";
-import { parseSan as pcParseSan, makeSan as pcMakeSan, makeUci as pcMakeUci } from "../dist/san.js";
+import { parseSan as pcParseSan, makeSan as pcMakeSan, makeUci as pcMakeUci } from "../dist/reference/san.js";
 import { parseSan as coParseSan, makeSan as coMakeSan } from "chessops/san";
 import { makeUci as coMakeUci } from "chessops/util";
 import { Chess as coChess } from "chessops/chess";
-import { Chess as pcChess } from "../dist/chess.js";
+import { Chess as pcChess } from "../dist/reference/chess.js";
 
 // stream first N games
 async function* readGames(path, maxGames) {

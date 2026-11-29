@@ -1,12 +1,12 @@
 // tests/zero-copy-moves.mjs — tests for MoveCounter, countLegalMoves, legalMovesInto, forEachLegalMove
-import { parseFen } from "../dist/fen.js";
+import { parseFen } from "../dist/reference/fen.js";
 import {
   perft,
   countLegalMoves,
   legalMovesInto,
   forEachLegalMove,
   MoveCounter,
-} from "../dist/index.js";
+} from "../dist/reference/legacy.js";
 import { unpackMove } from "../dist/packedMove.js";
 
 let pass = 0, fail = 0;

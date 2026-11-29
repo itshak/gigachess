@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {performance} from 'node:perf_hooks';
-import {Board,ensureMagicTablesLoaded,ensureZobristLoaded} from '../../dist/index.js';
+import {Board,ensureMagicTablesLoaded,ensureZobristLoaded} from '../../dist/reference/legacy.js';
 import {Board96} from '../../dist/nativeBoard96.js';
 await Promise.all([ensureMagicTablesLoaded(),ensureZobristLoaded()]);
 const cases=[

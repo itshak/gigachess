@@ -5,7 +5,7 @@ import {resolve,join} from 'node:path';
 import {Chess} from 'chess.js';
 const argv=process.argv.slice(2),opt=(k,d)=>{const i=argv.indexOf(k);return i<0?d:argv[i+1]};
 const prev=await import(pathToFileURL(resolve(opt('--baseline',''))).href);
-const candidate=await import('../dist/fast/index.js');
+const candidate=await import('../dist/legacy-fast/index.js');
 const {ChessEngine:Published}=await import(pathToFileURL(resolve(opt('--published',''))).href);
 const root=resolve(opt('--drumevp',''));
 const {default:parse}=await import(pathToFileURL(join(root,'src/engine/fen/fenToPosition/generateFenToPosition.ts')).href);

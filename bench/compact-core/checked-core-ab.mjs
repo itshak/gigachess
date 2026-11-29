@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {performance} from 'node:perf_hooks';
-import {Board,ensureMagicTablesLoaded,ensureZobristLoaded,packMove} from '../../dist/index.js';
+import {Board,ensureMagicTablesLoaded,ensureZobristLoaded,packMove} from '../../dist/reference/legacy.js';
 import {variants} from './direct-variants.mjs';
 import {realCorpus} from './real-corpus.mjs';
 await ensureMagicTablesLoaded();await ensureZobristLoaded();

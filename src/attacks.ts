@@ -364,7 +364,7 @@ export const emptyBishopRays = Array.from({length:64}, (_,s) => bishopAttacks(s,
  * that sliders x-raying the king stay "attacking" through its old square).
  */
 export function attackersTo(
-  board: import("./board.js").BoardLike,
+  board: import("./setupBoard.js").BoardLike,
   square: number,
   attacker: Color,
   occ: SquareSet = board.occupied,
@@ -406,7 +406,7 @@ export function attackersTo(
   return { lo, hi };
 }
 
-export function isAttacked(board: import("./board.js").BoardLike, square: number, attacker: Color): boolean {
+export function isAttacked(board: import("./setupBoard.js").BoardLike, square: number, attacker: Color): boolean {
   // Inlined bitwise attack test (spec: no intermediate SquareSet allocations).
   // A pawn of `attacker` attacks `square` iff it stands on a square returned by
   // pawnAttacks(opposite color, square) (the mirror of the forward attack set).
@@ -447,7 +447,7 @@ export function isAttacked(board: import("./board.js").BoardLike, square: number
  * This function only reads board state; all accumulators are local.
  */
 export function attackedSquares(
-  board: import("./board.js").BoardLike,
+  board: import("./setupBoard.js").BoardLike,
   attacker: Color,
   occ: SquareSet = board.occupied,
 ): SquareSet {
@@ -519,7 +519,7 @@ export function attackedSquares(
   return { lo: lo >>> 0, hi: hi >>> 0 };
 }
 
-export function kingAttackers(board: import("./board.js").BoardLike, kingColor: Color): SquareSet {
+export function kingAttackers(board: import("./setupBoard.js").BoardLike, kingColor: Color): SquareSet {
   const co = kingColor === Color.White ? board.white : board.black;
   const l = co.lo & board.king.lo, h = co.hi & board.king.hi;
   if (!(l | h)) return sq.empty();

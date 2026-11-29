@@ -89,10 +89,10 @@ jobs:
           import assert from 'node:assert/strict';
           for(const name of ['gigachess','gigachess/fast']){
             const m=await import(name);
-            const cold=new m.Board();
+            const cold=m.Board.fromFen();
             assert.equal(cold.legalMoves().length,20);
             await Promise.all([m.ensureMagicTablesLoaded(),m.ensureZobristLoaded()]);
-            const b=new m.Board();
+            const b=m.Board.fromFen();
             assert.equal(b.perft(3),8902);
             assert.equal(b.zobristHex(),'463b96181691fc9c');
           }

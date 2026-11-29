@@ -90,3 +90,12 @@ Verify native and adapter package clean installs/declarations, downstream
 native consumers and migration; report all losses. Final README, repo
 About, changelog, ADRs/specs, version and migration accurate. Publish only
 after exact final source gates and coordinated Rust contract acceptance.
+
+## Owner decision — native-only cutover
+No backward-compatible native object API, public legacy entry or runtime
+fallback is permitted. Root/core/fast SHALL use Board96; the old implementation
+is a development-only reference under src/reference, excluded from npm
+tarball and production dependency graphs. Chess.js/chessops/chesstree
+interfaces use Board96 exclusively for playable state; editor values are
+not a chess runtime. Migrate actual downstream source and pin one candidate
+version rather than keep an adapter that reconstructs the old native Board.

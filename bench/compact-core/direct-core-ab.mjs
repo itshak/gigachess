@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {performance} from 'node:perf_hooks';
-import {Board,ensureMagicTablesLoaded,ensureZobristLoaded} from '../../dist/index.js';
+import {Board,ensureMagicTablesLoaded,ensureZobristLoaded} from '../../dist/reference/legacy.js';
 import {variants} from './direct-variants.mjs';
 import {realCorpus} from './real-corpus.mjs';
 await ensureMagicTablesLoaded();await ensureZobristLoaded();

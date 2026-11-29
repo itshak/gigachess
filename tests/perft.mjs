@@ -2,8 +2,8 @@
 // Usage:
 //   node tests/perft.mjs            # fast suite (positions capped at <= 500k nodes)
 //   PERFT_FULL=1 node tests/perft.mjs  # full suite (startpos d5, kiwipete d4, ...; ~40s)
-import { parseFen } from "../dist/fen.js";
-import { perft } from "../dist/index.js";
+import { parseFen } from "../dist/reference/fen.js";
+import { perft } from "../dist/reference/legacy.js";
 
 const POS = {
   startpos: ["rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", [20, 400, 8902, 197281, 4865609]],

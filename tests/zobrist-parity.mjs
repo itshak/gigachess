@@ -7,7 +7,7 @@
 //   3. Polyglot en-passant legality filtering (unreachable ep file omitted),
 //   4. known Polyglot reference hashes (startpos + after 1.e4 / 1.d4).
 // Run from repo root after `npm run build`.
-import { calculateZobrist, ensureZobristLoaded, zobristTablesLoaded, zobristHex, parseFen, makeMove, parseSan } from "../dist/index.js";
+import { calculateZobrist, ensureZobristLoaded, zobristTablesLoaded, zobristHex, parseFen, makeMove, parseSan } from "../dist/reference/legacy.js";
 import { Chess } from "../dist/chessjs.js";
 
 let pass = 0, fail = 0;

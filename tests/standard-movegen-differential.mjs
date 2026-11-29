@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {Board,ensureMagicTablesLoaded} from '../dist/index.js';
-import {Board as FastBoard,ensureMagicTablesLoaded as fastMagic} from '../dist/fast/index.js';
-import {standardMovesInto} from '../dist/standardMovegen.js';
-import {analyzeCheckContext,legalMovesInto} from '../dist/chess.js';
+import {Board,ensureMagicTablesLoaded} from '../dist/reference/legacy.js';
+import {Board as FastBoard,ensureMagicTablesLoaded as fastMagic} from '../dist/legacy-fast/index.js';
+import {standardMovesInto} from '../dist/reference/standardMovegen.js';
+import {analyzeCheckContext,legalMovesInto} from '../dist/reference/chess.js';
 import {Chess} from 'chess.js';
 await Promise.all([ensureMagicTablesLoaded(),fastMagic()]);
 const fens=readFileSync(new URL('../bench/data/perftsuite.epd',import.meta.url),'utf8').trim().split(/\r?\n/).map(l=>l.split(';')[0].trim());

@@ -17,7 +17,7 @@ import {
   parseSan,
   makeSan,
   cloneBoard,
-} from "../dist/index.js";
+} from "../dist/reference/legacy.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = join(__dirname, "..");

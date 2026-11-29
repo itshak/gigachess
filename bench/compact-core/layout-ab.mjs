@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {performance} from 'node:perf_hooks';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {Board,ensureZobristLoaded} from '../../dist/index.js';
+import {Board,ensureZobristLoaded} from '../../dist/reference/legacy.js';
 import {encode,decode} from './layout-snapshot.mjs';
 await ensureZobristLoaded();
 const initial=new Board(), boards=[initial];

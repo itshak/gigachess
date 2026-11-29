@@ -3,9 +3,9 @@
 // (r3k2r positions, Kiwipete, pos4) for whichever representation the library
 // was BUILT with (CASTLING_REP in src/chess.ts). Run under both builds:
 //   node bench/castling-bakeoff.mjs
-import { parseFen } from "../dist/fen.js";
-import { allDests, makeMove, perft, detectCastling } from "../dist/index.js";
-import { makeSan } from "../dist/san.js";
+import { parseFen } from "../dist/reference/fen.js";
+import { allDests, makeMove, perft, detectCastling } from "../dist/reference/legacy.js";
+import { makeSan } from "../dist/reference/san.js";
 
 const toPos = (v) => ({ ...v, halfmove: 0, fullmove: 1 });
 

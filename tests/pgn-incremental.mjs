@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {parsePgn,PgnParser,parsePgnStreaming} from '../dist/index.js';
+import {parsePgn,PgnParser,parsePgnStreaming} from '../dist/reference/legacy.js';
 const fixtures=[
  '[Event "a \\"quote\\""]\n[Result "*"]\n{intro} 1.e4!? e5 $140 ( {lead} 1...c5?! (1... e6) ) 2.Nf3 ;line\r\n Nc6 *',
  '% ignored\n[Event "x"]\n% header escape\n1. e4%weird e5 ;comment\n {hi} 1/2-1/2',

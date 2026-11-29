@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {Board,ensureMagicTablesLoaded,ensureZobristLoaded} from '../dist/index.js';
+import {Board,ensureMagicTablesLoaded,ensureZobristLoaded} from '../dist/reference/legacy.js';
 import {Board96} from '../dist/nativeBoard96.js';
 import {realCorpus} from '../bench/compact-core/real-corpus.mjs';
 const sorted=words=>[...words].sort((a,b)=>a-b);
@@ -112,3 +112,15 @@ assert.equal(amb.parseSanResult('Nbc3').ok,true);
 const visited=[],outer=new Uint16Array(256),inner=new Uint16Array(256);
 const n=start.forEachLegalMoveInto(outer,word=>{visited.push(word);assert.equal(start.forEachLegalMoveInto(inner,()=>{}),20);});
 assert.equal(n,20);assert.deepEqual(visited,[...start.legalMoves()]);
+
+// Canonical scanner and whitespace/EPD path have identical full-state output.
+for(const row of rows){
+ const fen=row.split("\t")[1],b=Board96.fromFen(fen);
+ for(const f of [fen.replaceAll(" ","\t")," "+fen+" ",fen.replaceAll(" ","  "),fen.replaceAll(" ","\u00a0")])
+  assert.deepEqual(Board96.fromFen(f).toBinary(),b.toBinary());
+ const fields=fen.split(" ");
+ assert.equal(Board96.fromFen(fields.slice(0,4).join(" ")).fullmove,1);
+ assert.equal(Board96.fromFen(fields.slice(0,5).join(" ")+" ").fullmove,1);
+}
+assert.equal(Board96.fromFen(undefined,true).isChess960,true);
+assert.equal(Board96.fromMoves2Checked(new Uint16Array(),undefined,true).isChess960,true);

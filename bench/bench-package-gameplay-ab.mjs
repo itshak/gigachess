@@ -4,7 +4,7 @@ import {resolve} from 'node:path';
 import {Chess} from 'chess.js';
 const args=process.argv.slice(2),v=(k,d)=>{const i=args.indexOf(k);return i<0?d:args[i+1]};
 const baseline=await import(pathToFileURL(resolve(v('--baseline',''))).href);
-const candidate=await import('../dist/fast/index.js');
+const candidate=await import('../dist/legacy-fast/index.js');
 await Promise.all([baseline.ensureMagicTablesLoaded(),candidate.ensureMagicTablesLoaded(),baseline.ensureZobristLoaded(),candidate.ensureZobristLoaded()]);
 let seed=0x8f24e31;const rnd=n=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return (seed>>>0)%n};
 const fens=[],games=[];

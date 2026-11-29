@@ -10,7 +10,7 @@ const argv=process.argv.slice(2),opt=(k,v)=>{const i=argv.indexOf(k);return i<0?
 const baselinePath=opt("--baseline",null),rounds=Number(opt("--runs","11")),output=opt("--json",null);
 if(!baselinePath)throw Error("--baseline /absolute/path/to/main/dist/board.js required");
 const {Board:Original}=await import(pathToFileURL(resolve(baselinePath)).href);
-const {Board:Candidate}=await import("../dist/board.js");
+const {Board:Candidate}=await import("../dist/reference/board.js");
 if(argv.includes("--hash-on")){
   const a=await import(pathToFileURL(join(dirname(resolve(baselinePath)),"zobrist.js")).href);
   const b=await import("../dist/zobrist.js");

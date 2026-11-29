@@ -21,7 +21,7 @@ import {
   makeFen as pcMakeFen,
   INITIAL_FEN,
   pgnImport as pcPgnImport,
-} from "../../dist/index.js";
+} from "./lib/native-api.mjs";
 import { Chess as CoChess } from "chessops/chess";
 import { parseFen as coParseFen, makeFen as coMakeFen } from "chessops/fen";
 import { parseUci as coParseUci } from "chessops/util";

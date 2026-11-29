@@ -2,7 +2,7 @@
 // matches baseline (set/take/clear/reset mutate this instance); the wrapper
 // delegates to the immutable engine board, so caller-provided boards are
 // never mutated by engine operations.
-import * as engine from "../board.js";
+import * as engine from "../setupBoard.js";
 import { Role as ERole, Color as EColor } from "../types.js";
 import { INITIAL_FEN, engineBoardFromPlacement } from "./fenInternal.js";
 import { SquareSet } from "./squareSet.js";

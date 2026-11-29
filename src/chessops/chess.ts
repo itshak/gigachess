@@ -3,13 +3,11 @@
 // position, exactly like baseline) while delegating all rules to the immutable
 // gigachess engine. Caller-provided values (Setup, Move) are never mutated.
 import { Result } from "./result.js";
-import * as engine from "../chess.js";
 import * as engineAttacks from "../attacks.js";
-import type { Position as EnginePosition } from "../types.js";
 import { Board, boardEquals } from "./board.js";
 import { SquareSet } from "./squareSet.js";
 import type { Setup } from "./setup.js";
-import { moveFromFacade, setupToEngine, boardToEngine } from "./convert.js";
+import { boardToEngine } from "./convert.js";
 import { isDrop } from "./types.js";
 import type { ByCastlingSide, ByColor, CastlingSide, Color, Move, Rules, Square } from "./types.js";
 import { makeFen as makeFenInternal, parseFen as parseFenInternal } from "./fen.js";
@@ -131,7 +129,6 @@ export abstract class Position {
   halfmoves: number;
   fullmoves: number;
 
-  private _epos: EnginePosition | null = null;
   private _native: { board: Board["_b"]; rights: SquareSet; turn: Color; ep: Square|undefined; half: number; full: number; position: Board96|null }|undefined;
 
   protected constructor(rules: Rules) {
@@ -167,22 +164,6 @@ export abstract class Position {
     this.invalidate();
   }
 
-  /** Lazily rebuilt engine position (rebuilt after every mutation). Built
-   * directly from the raw fields — NOT via toSetup(), whose legalEpSquare
-   * filter would recurse. The raw ep square is what baseline keeps on the
-   * position too; the legal-ep filter only applies to toSetup(). */
-  private epos(): EnginePosition {
-    if (this._epos === null) {
-      const sets = { white: new Set<number>(), black: new Set<number>() };
-      for (const s of this.castles.castlingRights) {
-        const p = this.board.get(s);
-        if (p && p.role === "rook") (p.color === "white" ? sets.white : sets.black).add(s);
-      }
-      this._epos = setupToEngine(this.toSetupRaw());
-    }
-    return this._epos;
-  }
-
   /** baseline keeps the RAW ep square on the position (toSetup() applies the
    * legalEpSquare filter); this internal view mirrors that. */
   private toSetupRaw(): Setup {
@@ -198,7 +179,6 @@ export abstract class Position {
     };
   }
   private invalidate(): void {
-    this._epos = null;
     this._native = undefined;
   }
 
@@ -231,19 +211,6 @@ export abstract class Position {
   private legalEpSquare(): Square | undefined {
     if (this.epSquare === undefined) return undefined;
     const native=this[nativePosition]();if(native)return native.hasLegalEp()?this.epSquare:undefined;
-    const epos = this.epos();
-    const them: import("./types.js").Color = this.turn === "white" ? "black" : "white";
-    const themColor = them === "white" ? (0 as never) : (1 as never);
-    const attackers = engineAttacks.pawnAttacks(themColor, this.epSquare);
-    const ourPawns = this.board.pieces(this.turn, "pawn");
-    const candidates = toFacadeSet({ lo: attackers.lo & ourPawns.lo, hi: attackers.hi & ourPawns.hi });
-    for (const from of candidates) {
-      const d = engine.dests(epos, from);
-      const has = this.epSquare < 32
-        ? ((d.lo >>> this.epSquare) & 1) === 1
-        : ((d.hi >>> (this.epSquare - 32)) & 1) === 1;
-      if (has) return this.epSquare;
-    }
     return undefined;
   }
 
@@ -305,11 +272,6 @@ export abstract class Position {
     this.invalidate();
   }
 
-  /** Internal: engine position for sibling facade modules (san/fen/debug). */
-  eposInternal(): EnginePosition {
-    return this.epos();
-  }
-
   dropDests(_ctx?: Context): SquareSet {
     return SquareSet.empty();
   }
@@ -321,7 +283,7 @@ export abstract class Position {
       for(const word of native.legalMoves())if((word&63)===square){const to=(word>>>6)&63;if(to<32)lo|=1<<to;else hi|=1<<(to-32);}
       return new SquareSet(lo,hi);
     }
-    return toFacadeSet(engine.dests(this.epos(), square));
+    return SquareSet.empty();
   }
 
   isVariantEnd(): boolean {
@@ -351,32 +313,22 @@ export abstract class Position {
   }
 
   isInsufficientMaterial(): boolean {
-    return this[nativePosition]()?.isInsufficientMaterial()??engine.isInsufficientMaterial(this.epos());
+    return this[nativePosition]()?.isInsufficientMaterial()??false;
   }
 
   hasDests(_ctx?: Context): boolean {
     const native=this[nativePosition]();if(native)return native.countLegalMoves()>0;
-    const epos = this.epos();
-    for (const [s, piece] of this.board) {
-      if (piece.color !== this.turn) continue;
-      const d = engine.dests(epos, s);
-      if (d.lo !== 0 || d.hi !== 0) return true;
-    }
     return false;
   }
 
   isLegal(move: Move, _ctx?: Context): boolean {
     if (isDrop(move)) return false;
     const native=this[nativePosition]();if(native)return native.isLegal(nativeWord(move));
-    const piece = this.board.get(move.from);
-    if (!piece || piece.color !== this.turn) return false;
-    if (!this.dests(move.from).has(move.to)) return false;
-    if (piece.role === "pawn" && (move.to >= 56 || move.to < 8) && !move.promotion) return false;
-    return true;
+    return false;
   }
 
   isCheck(): boolean {
-    return this[nativePosition]()?.inCheck()??engine.isCheck(this.epos());
+    return this[nativePosition]()?.inCheck()??false;
   }
 
   isEnd(_ctx?: Context): boolean {
@@ -384,11 +336,11 @@ export abstract class Position {
   }
 
   isCheckmate(_ctx?: Context): boolean {
-    return this[nativePosition]()?.isCheckmate()??engine.isCheckmate(this.epos());
+    return this[nativePosition]()?.isCheckmate()??false;
   }
 
   isStalemate(_ctx?: Context): boolean {
-    return this[nativePosition]()?.isStalemate()??engine.isStalemate(this.epos());
+    return this[nativePosition]()?.isStalemate()??false;
   }
 
   outcome(_ctx?: Context): { winner: Color | undefined } | undefined {
@@ -410,13 +362,7 @@ export abstract class Position {
       }
       return out;
     }
-    const epos = this.epos();
-    const out = new Map<Square, SquareSet>();
-    for (const [s, piece] of this.board) {
-      if (piece.color !== this.turn) continue;
-      out.set(s, toFacadeSet(engine.dests(epos, s)));
-    }
-    return out;
+    return new Map();
   }
 
   play(move: Move): void {
@@ -432,43 +378,7 @@ export abstract class Position {
       this._native={board:this.board._b,rights:this.castles.castlingRights,turn:this.turn,ep:this.epSquare,half:this.halfmoves,full:this.fullmoves,position:native};
       return;
     }
-    // chessops exposes an unchecked play operation even for malformed
-    // editor states. Preserve its legacy setup-only behavior until that
-    // compatibility boundary is replaced explicitly.
-    const epos = this.epos();
-    const emove = moveFromFacade(epos, move);
-    const next = engine.makeMove(epos, emove);
-    this.board._b = next.board;
-    this.turn = next.turn === (0 as never) ? "white" : "black";
-    this.castles = this.castlesFromSets(next.castling);
-    this.epSquare = next.epSquare === null ? undefined : next.epSquare;
-    this.halfmoves = next.halfmoves ?? 0;
-    this.fullmoves = next.fullmoves ?? 1;
-    this.invalidate();
-  }
-
-  private castlesFromSets(castling: {
-    white: ReadonlySet<number>;
-    black: ReadonlySet<number>;
-    whiteKing: boolean;
-    whiteQueen: boolean;
-    blackKing: boolean;
-    blackQueen: boolean;
-  }): Castles {
-    const rights = new SquareSet(
-      [...castling.white].reduce((a, s) => a | (1 << s), 0) >>> 0,
-      [...castling.black].reduce((a, s) => a | (1 << (s - 32)), 0) >>> 0,
-    );
-    return Castles.fromSetup({
-      board: this.board,
-      pockets: undefined,
-      turn: this.turn,
-      castlingRights: rights,
-      epSquare: undefined,
-      remainingChecks: undefined,
-      halfmoves: 0,
-      fullmoves: 1,
-    });
+    throw new PositionError("Illegal move or non-playable setup");
   }
 }
 
@@ -487,11 +397,7 @@ export class Chess extends Position {
     const pos = new Chess();
     pos.setupUnchecked(setup);
     if(pos[nativePosition]())return Result.ok(pos);
-    // validate legacy setup via the engine's FEN round-trip (single source of truth for
-    // the position legality rules: kings, pawns on backrank, opposite check)
-    const r = parseFenInternal(makeFenInternal(pos.toSetup()));
-    if (r.isErr) return Result.err(new PositionError(r.error.message));
-    return Result.ok(pos);
+    return Result.err(new PositionError("Invalid playable Board96 setup"));
   }
 
   private static fromSetupUnchecked(setup: Setup): Chess {

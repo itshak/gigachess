@@ -12,15 +12,15 @@ import {Chess as JsChess} from "chess.js";
 import {Chess as OpsChess} from "chessops/chess";
 import {parseFen as opsFen} from "chessops/fen";
 import {perft as opsPerft} from "chessops/debug";
-import {Board as OrdinaryBoard} from "../dist/board.js";
+import {Board as OrdinaryBoard} from "../dist/reference/board.js";
 import {ensureMagicTablesLoaded as ordinaryMagic} from "../dist/attacks.js";
 const root=resolve(import.meta.dirname,".."),argv=process.argv.slice(2);
 const option=(key,fallback)=>{const i=argv.indexOf(key);return i<0?fallback:argv[i+1]};
 const fastMode = argv.includes("--gigachess-fast");
-const fastModule = fastMode ? await import("../dist/fast/index.js") : null;
+const fastModule = fastMode ? await import("../dist/legacy-fast/index.js") : null;
 const nativeMode=argv.includes("--gigachess-native96");
 const native=nativeMode?await import("../dist/native96.js"):null;
-const nativeBridge=nativeMode?await import("../dist/nativePositionBridge.js"):null;
+const nativeBridge=nativeMode?await import("../dist/reference/nativePositionBridge.js"):null;
 const Board = native?.Board ?? fastModule?.Board ?? OrdinaryBoard;
 const createBoard=fen=>nativeMode?Board.fromFen(fen):new Board(fen);
 function playUci(b,uci){

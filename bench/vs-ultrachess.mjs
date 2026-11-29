@@ -5,18 +5,7 @@ import { performance } from "node:perf_hooks";
 import { writeFileSync, mkdirSync, existsSync, readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import {
-  Board,
-  parseFen,
-  makeFen,
-  allDests,
-  isCheck,
-  perft as gigaPerft,
-  calculateZobrist,
-  ensureZobristLoaded,
-  ensureMagicTablesLoaded,
-  makeMove,
-} from "../dist/index.js";
+import {Board,ensureZobristLoaded,ensureMagicTablesLoaded} from "../dist/index.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = join(__dirname, "..");
@@ -80,11 +69,11 @@ export async function runVsUltrachess(opts = {}) {
   const FEN_KIWIPETE = "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1";
   const FEN_IN_CHECK = "rnbqkbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3";
 
-  const gigaStart = parseFen(FEN_STARTPOS).value;
-  const gigaStartBoard = new Board(FEN_STARTPOS);
-  const gigaKiwiBoard = new Board(FEN_KIWIPETE);
-  const gigaKiwi = parseFen(FEN_KIWIPETE).value;
-  const gigaInCheck = parseFen(FEN_IN_CHECK).value;
+  const gigaStart = Board.fromFen(FEN_STARTPOS);
+  const gigaStartBoard = Board.fromFen(FEN_STARTPOS);
+  const gigaKiwiBoard = Board.fromFen(FEN_KIWIPETE);
+  const gigaKiwi = Board.fromFen(FEN_KIWIPETE);
+  const gigaInCheck = Board.fromFen(FEN_IN_CHECK);
 
   const uStart = await u.Chess.create(FEN_STARTPOS);
   const uKiwi = await u.Chess.create(FEN_KIWIPETE);
@@ -98,7 +87,7 @@ export async function runVsUltrachess(opts = {}) {
   // 1. FEN write
   const gigaFenWrite = timeBenchmark((n) => {
     let s = "";
-    for (let i = 0; i < n; i++) s = makeFen(gigaStart);
+    for (let i = 0; i < n; i++) s = gigaStart.toFen();
     return s;
   }, iters, runs);
 
@@ -117,7 +106,7 @@ export async function runVsUltrachess(opts = {}) {
   // 2. FEN parse
   const gigaFenParse = timeBenchmark((n) => {
     let p = null;
-    for (let i = 0; i < n; i++) p = parseFen(FEN_STARTPOS);
+    for (let i = 0; i < n; i++) p = Board.fromFen(FEN_STARTPOS);
     return p;
   }, iters, runs);
 
@@ -173,7 +162,7 @@ export async function runVsUltrachess(opts = {}) {
   // 5. isCheck / inCheck
   const gigaCheckIn = timeBenchmark((n) => {
     let c = false;
-    for (let i = 0; i < n; i++) c = isCheck(gigaInCheck);
+    for (let i = 0; i < n; i++) c = gigaInCheck.inCheck();
     return c;
   }, iters, runs);
 

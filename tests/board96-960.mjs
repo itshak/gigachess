@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {Board,ensureMagicTablesLoaded,ensureZobristLoaded} from '../dist/index.js';
+import {Board,ensureMagicTablesLoaded,ensureZobristLoaded} from '../dist/reference/legacy.js';
 import {Board96} from '../dist/nativeBoard96.js';
 import {Chess} from 'chessops/chess';
 import {parseFen} from 'chessops/fen';

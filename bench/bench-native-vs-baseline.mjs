@@ -13,7 +13,7 @@ import {
   ensureZobristLoaded,
   packOf,
   INITIAL_FEN,
-} from "../dist/index.js";
+} from "../dist/reference/legacy.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const RESULTS_DIR = join(__dirname, "..", "bench-results");

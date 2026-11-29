@@ -3,7 +3,7 @@ import {createReadStream} from 'node:fs';
 import {createInterface} from 'node:readline';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
-import {parsePgn,Board} from '../../dist/index.js';
+import {parsePgn,Board} from '../../dist/reference/legacy.js';
 export async function realCorpus(limit=256){
   const input=createReadStream(new URL('./real-256.pgn',import.meta.url));
   const stream=input;

@@ -7,8 +7,8 @@ import { gate, loadLichessGames, measure, parseSuiteArgs, thr } from "./lib/comm
 import {
   parseFen as pcParseFen,
   makeFen as pcMakeFen,
-} from "../../dist/fen.js";
-import { parseSan as pcParseSan } from "../../dist/san.js";
+} from "./lib/native-api.mjs";
+import { parseSan as pcParseSan } from "./lib/native-api.mjs";
 import { parsePgn as pcParsePgn } from "../../dist/pgn.js";
 import {
   allDests as pcAllDests,
@@ -19,8 +19,8 @@ import {
   makeMove as pcMakeMove,
   pieceAt as pcPieceAt,
   iter as sqIter,
-} from "../../dist/index.js";
-import { isLegal as pcIsLegal } from "../../dist/chess.js";
+} from "./lib/native-api.mjs";
+import { isLegal as pcIsLegal } from "./lib/native-api.mjs";
 
 import { Chess as coChess } from "chessops/chess";
 import { parseFen as coParseFen } from "chessops/fen";
@@ -36,7 +36,7 @@ function normDestCo(_coPos, _from, to) {
 }
 
 function isPawnFrom(pos, from) {
-  const p = pcPieceAt(pos.board, from);
+  const p = pcPieceAt(pos, from);
   return !!p && p.role === 0; // Role.Pawn
 }
 
@@ -49,7 +49,7 @@ function collectPositions(games, target) {
     const startFen = m ? m[1] : "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
     const r = pcParseFen(startFen);
     if (!r.ok) continue;
-    let pos = { ...r.value, halfmove: r.value.halfmoves ?? 0, fullmove: r.value.fullmoves ?? 1 };
+    let pos = r.value;
     const key = pcMakeFen(pos);
     if (!seen.has(key)) {
       seen.add(key);

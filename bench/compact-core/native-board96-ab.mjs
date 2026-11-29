@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {performance} from 'node:perf_hooks';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import * as ref from '../../dist/index.js';
+import * as ref from '../../dist/reference/legacy.js';
 import {Board96} from '../../dist/nativeBoard96.js';
 import {realCorpus} from './real-corpus.mjs';
 const baseline=process.argv[2]?await import(pathToFileURL(resolve(process.argv[2])).href):ref;

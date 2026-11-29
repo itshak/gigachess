@@ -4,7 +4,7 @@ import { performance } from "node:perf_hooks";
 import { writeFileSync, existsSync, readFileSync, mkdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { parseFen, perft } from "../dist/index.js";
+import { parseFen, perft } from "../dist/reference/legacy.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = join(__dirname, "..");

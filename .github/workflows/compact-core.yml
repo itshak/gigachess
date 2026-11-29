@@ -46,7 +46,7 @@ jobs:
           node --expose-gc bench/compact-core/ordinary-ab.mjs tmp/baseline/package/dist/index.js > tmp/evidence/ordinary.json
           node --expose-gc bench/compact-core/resource-ab.mjs tmp/baseline/package/dist/fast/index.js > tmp/evidence/resources.json
           node --expose-gc bench/compact-core/native-board96-ab.mjs tmp/baseline/package/dist/index.js > tmp/evidence/board96-v060.json
-          node --expose-gc bench/compact-core/native-board96-ab.mjs dist/index.js > tmp/evidence/board96-rc-control.json
+          node --expose-gc bench/compact-core/native-board96-ab.mjs dist/reference/legacy.js > tmp/evidence/board96-rc-control.json
       - name: Counterbalanced native pawn-count ablation
         shell: bash
         run: |

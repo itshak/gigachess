@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import {Board,ensureMagicTablesLoaded} from '../dist/index.js';
-import {Board as FastBoard,ensureMagicTablesLoaded as fastMagic} from '../dist/fast/index.js';
+import {Board,ensureMagicTablesLoaded} from '../dist/reference/legacy.js';
+import {Board as FastBoard,ensureMagicTablesLoaded as fastMagic} from '../dist/legacy-fast/index.js';
 import {Chess} from 'chess.js';
 await Promise.all([ensureMagicTablesLoaded(),fastMagic()]);
 let state=0x8f24e31, checks=0, positions=0;

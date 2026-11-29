@@ -24,7 +24,7 @@ import {
   makeUci,
   Board,
   ensureZobristLoaded,
-} from "../dist/index.js";
+} from "../dist/reference/legacy.js";
 
 let pass = 0, fail = 0;
 function check(name, cond, extra = "") {
