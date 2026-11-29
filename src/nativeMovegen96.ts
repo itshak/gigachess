@@ -134,8 +134,34 @@ export function nativeMovesInto(w:Uint32Array, out:Uint16Array | Uint32Array | n
         maskLo &= bt.lo | cl;
         maskHi &= bt.hi | ch;
     }
+    // Count-only pawn batches. EP has an exceptional two-pawn removal
+    // legality rule; retain the individual path for that position. Ordinary
+    // pinned pawns also retain exact line masking and promotion semantics.
+    const batchPawns=!out&&ep<0;
+    if(batchPawns){
+        const l=w[0]&ownLo&~pinLo,h=w[1]&ownHi&~pinHi;
+        const westL=l&~0x01010101,westH=h&~0x01010101,eastL=l&~0x80808080,eastH=h&~0x80808080;
+        let oneL,oneH,twoL=0,twoH=0,leftL,leftH,rightL,rightH;
+        if(side){
+            oneL=(l<<8)&~occ.lo;oneH=((h<<8)|(l>>>24))&~occ.hi;
+            twoL=((oneL&0x00ff0000)<<8)&~occ.lo;
+            leftL=(westL<<7)&enemyLo;leftH=((westH<<7)|(westL>>>25))&enemyHi;
+            rightL=(eastL<<9)&enemyLo;rightH=((eastH<<9)|(eastL>>>23))&enemyHi;
+        }else{
+            oneL=((l>>>8)|(h<<24))&~occ.lo;oneH=(h>>>8)&~occ.hi;
+            twoH=((oneH&0xff00)>>>8)&~occ.hi;
+            leftL=((westL>>>9)|(westH<<23))&enemyLo;leftH=(westH>>>9)&enemyHi;
+            rightL=((eastL>>>7)|(eastH<<25))&enemyLo;rightH=(eastH>>>7)&enemyHi;
+        }
+        oneL&=maskLo;oneH&=maskHi;twoL&=maskLo;twoH&=maskHi;
+        leftL&=maskLo;leftH&=maskHi;rightL&=maskLo;rightH&=maskHi;
+        count+=popcountParts(oneL,oneH)+popcountParts(twoL,twoH)+popcountParts(leftL,leftH)+popcountParts(rightL,rightH);
+        if(side&&(h&0xff0000))count+=3*(popcountParts(0,oneH&0xff000000)+popcountParts(0,leftH&0xff000000)+popcountParts(0,rightH&0xff000000));
+        if(!side&&(l&0xff00))count+=3*(popcountParts(oneL&255,0)+popcountParts(leftL&255,0)+popcountParts(rightL&255,0));
+    }
     for (let h = 0; h < 2; h++) {
         let bits = (h === 0 ? w[0] & ownLo : w[1] & ownHi);
+        if(batchPawns)bits&=h===0?pinLo:pinHi;
         while (bits) {
             const bit = bits & -bits, from = h * 32 + 31 - Math.clz32(bit);
             bits &= bits - 1;

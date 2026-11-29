@@ -133,7 +133,7 @@
     "bundle:fast": "node -e \"require('fs').rmSync('dist/fast', { recursive: true, force: true })\" && esbuild dist/fast.js --bundle --splitting --format=esm --platform=neutral --target=es2022 --minify --outdir=dist/fast --entry-names=index --chunk-names=[name]-[hash]",
     "test:perft:extended": "npm run build && node tests/perft-leaf-random.mjs && node tests/perft-compact-differential.mjs",
     "test:movegen:extended": "npm run build && node tests/standard-movegen-differential.mjs",
-    "test:board96": "npm run build && node tests/board96-native.mjs && node tests/board96-960.mjs"
+    "test:board96": "npm run build && node tests/board96-native.mjs && node tests/board96-960.mjs && node tests/chessops-board96.mjs && node tests/chessjs-board96.mjs"
   },
   "devDependencies": {
     "@itshak/chesstree": "^2.0.0",

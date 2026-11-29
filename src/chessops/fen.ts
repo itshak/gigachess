@@ -4,6 +4,8 @@
 import { Result } from "./result.js";
 import * as engineFen from "../fen.js";
 import { Board } from "./board.js";
+import { Board96 } from "../nativeBoard96.js";
+import { nativeFromSetup, nativeBoardProjection, nativeRights } from "./nativeBridge.js";
 import { SquareSet } from "./squareSet.js";
 import type { Setup } from "./setup.js";
 import { boardFromEngine, boardToEngine, setupFromEngine, setupToEngine } from "./convert.js";
@@ -73,6 +75,12 @@ export const parseCastlingFen = (board: Board, castlingPart: string): Result<Squ
 };
 
 export const parseFen = (fen: string): Result<Setup, FenError> => {
+  // Native playable FEN includes X-FEN/Shredder castling. Retain the
+  // historical parser for permissive setup values outside Board96.
+  try{
+    const n=Board96.fromFen(fen),board=Board.empty();board._b=nativeBoardProjection(n);
+    return Result.ok({board,pockets:undefined,turn:n.turn?"white":"black",castlingRights:nativeRights(n),epSquare:n.epSquare??undefined,remainingChecks:undefined,halfmoves:n.halfmove,fullmoves:n.fullmove});
+  }catch{}
   const r = engineFen.parseFen(fen);
   if (!r.ok) return Result.err(new FenError(r.error?.code ?? InvalidFen.Fen));
   return Result.ok(setupFromEngine(r.value));
@@ -83,7 +91,7 @@ export interface FenOpts {
 }
 
 export const makeFen = (setup: Setup, opts?: FenOpts): string => {
-  const full = engineFen.makeFen(setupToEngine(setup));
+  const full = nativeFromSetup(setup)?.toFen()??engineFen.makeFen(setupToEngine(setup));
   return opts?.epd ? full.split(" ").slice(0, 4).join(" ") : full;
 };
 

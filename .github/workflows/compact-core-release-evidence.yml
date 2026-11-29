@@ -47,6 +47,7 @@ jobs:
         run: |
           git rev-parse HEAD > tmp/evidence/commit.txt
           node --expose-gc --import ./tmp/peer-tools/node_modules/tsx/dist/loader.mjs bench/bench-competitive.mjs --drumevp tmp/drumevp --published tmp/peer-package/package/dist/index.js --gigachess-fast --quick --runs 5 --json tmp/evidence/competitive.json
+          node --expose-gc --import ./tmp/peer-tools/node_modules/tsx/dist/loader.mjs bench/bench-competitive.mjs --drumevp tmp/drumevp --published tmp/peer-package/package/dist/index.js --gigachess-native96 --quick --runs 5 --json tmp/evidence/competitive-native96.json
           node --expose-gc bench/vs-ultrachess.mjs --iters 20000 --runs 7 --save tmp/evidence/wasm-warm.json
       - uses: actions/upload-artifact@v4
         if: always()

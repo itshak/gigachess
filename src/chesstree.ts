@@ -4,6 +4,8 @@
 // as the chessops compat, ADR-014/015). All logic is backed by the gigachess
 // engine (`parseSan`/`makeMove`/`makeFen`/`makeUci`) and `gigachess/pgn`.
 // Not part of the third-party baseline; MIT like the rest of gigachess.
+import { Board96 } from "./nativeBoard96.js";
+import { nativePositionProjection, nativeWordFromMove } from "./nativePositionBridge.js";
 import { parsePgn, type GameTree as CoreGameTree, type PgnMove } from "./pgn.js";
 import { parseFen, makeFen } from "./fen.js";
 import { makeMove, isCheck, isNullMoveLegal } from "./chess.js";
@@ -183,7 +185,7 @@ function mergeTree(existing: TreeNode, incoming: TreeNode): void {
 }
 
 interface ReplayCtx {
-  pos: Position;
+  pos: Position|Board96;
   ply: number;
   path: string;
   moveNo: number;
@@ -209,8 +211,20 @@ function replaySection(moves: PgnMove[], ctx: ReplayCtx, out: TreeNode[], root?:
       uci: "",
       children: [],
     };
-    let advance: { pos: Position } | null = null;
-    if (isNullMoveSan(m.san)) {
+    let advance: { pos: Position|Board96 } | null = null;
+    if(ctx.pos instanceof Board96){
+      const b=ctx.pos;let word=b.parseSan(m.san);
+      if(word===null&&!isNullMoveSan(m.san)){
+        // Preserve tolerant legacy notation at the adapter boundary only.
+        const parsed=parseSan(m.san,nativePositionProjection(b));
+        if(parsed.ok){const w=nativeWordFromMove(b,parsed.value);if(b.isLegal(w))word=w;}
+      }
+      if(word===null)continue;
+      const next=b.clone();next.playTrusted(word);
+      node.san=word===65535?NULL_MOVE_SAN:m.san;
+      node.uci=b.toUci(word);node.fen=fenWithEpPolicy(next);
+      advance={pos:next};
+    }else if (isNullMoveSan(m.san)) {
       // A pass is a first-class ply, not a skipped token: it advances the
       // position (turn flips, ep clears, halfmove and fullmove both bump), so
       // node.fen must be the RESULT position and ctx must advance exactly as
@@ -288,7 +302,12 @@ function ownPawnAt(pos: Position, sq: number): boolean {
   return sq < 32 ? (lo & (1 << sq)) !== 0 : (hi & (1 << (sq - 32))) !== 0;
 }
 
-function fenWithEpPolicy(pos: Position): string {
+function fenWithEpPolicy(pos: Position|Board96): string {
+  if(pos instanceof Board96){
+    const fen=pos.toFen();
+    if(pos.epSquare===null||pos.hasLegalEp())return fen;
+    const parts=fen.split(" ");parts[3]="-";return parts.join(" ");
+  }
   const fen = makeFen(pos);
   const ep = pos.epSquare;
   if (ep === null || ep === undefined) return fen;
@@ -380,8 +399,11 @@ export function pgnImport(pgn: string): AnalyseData {
   const headers = parsed.value.headers;
   const fenHeader = headers.get("FEN");
   const rootFen = fenHeader ?? START_FEN;
-  const startRes = parseFen(rootFen);
-  const start: Setup = startRes.ok ? startRes.value : (parseFen(START_FEN) as { ok: true; value: Setup }).value;
+  let start:Setup|Board96;
+  try{start=Board96.fromFen(rootFen);}catch{
+    const startRes=parseFen(rootFen);
+    start=startRes.ok?startRes.value:Board96.fromFen();
+  }
   const root: TreeNode = { id: "", ply: 0, fen: rootFen, uci: "", children: [] };
   const ctx: ReplayCtx = { pos: start, ply: 0, path: "", moveNo: 1 };
   replaySection(parsed.value.moves, ctx, root.children, root);

@@ -1,0 +1,22 @@
+--- a/src/nativeBoard96.ts
++++ b/src/nativeBoard96.ts
+@@ -59,7 +59,18 @@
+   if((rl&a.emptyRookRays[ks].lo)|(rh&a.emptyRookRays[ks].hi)){const x=a.rookAttacks(ks,o);l|=x.lo&rl;h|=x.hi&rh;}
+   return {lo:(l&el)>>>0,hi:(h&eh)>>>0};
+ }
+-const attacked=(w:Uint32Array,ks:number,side:number,o:SquareSet,removed=-1)=>{const x=attackers(w,ks,side,o,removed);return !!(x.lo|x.hi);};
++// Boolean attack probe: early-return on leapers and each relevant slider
++// family, without materializing a checker bitboard when it is not needed.
++function attacked(w:Uint32Array,ks:number,side:number,o:SquareSet,removed=-1):boolean{
++ const e=O+side*2,el=w[e]&~(lo[removed]||0),eh=w[e+1]&~(hi[removed]||0);
++ const p=a.pawnAttacks(side as Color,ks),n=a.knightAttacks(ks),k=a.kingAttacks(ks);
++ if((((p.lo&w[P])|(n.lo&w[N])|(k.lo&w[K]))&el)|(((p.hi&w[P+1])|(n.hi&w[N+1])|(k.hi&w[K+1]))&eh))return true;
++ const bl=(w[B]|w[Q])&el,bh=(w[B+1]|w[Q+1])&eh;
++ if((bl&a.emptyBishopRays[ks].lo)|(bh&a.emptyBishopRays[ks].hi)){const x=a.bishopAttacks(ks,o);if((x.lo&bl)|(x.hi&bh))return true;}
++ const rl=(w[R]|w[Q])&el,rh=(w[R+1]|w[Q+1])&eh;
++ if((rl&a.emptyRookRays[ks].lo)|(rh&a.emptyRookRays[ks].hi)){const x=a.rookAttacks(ks,o);if((x.lo&rl)|(x.hi&rh))return true;}
++ return false;
++}
+ function epHashable(w:Uint32Array,ep:number,side:number){
+   if(ep===255)return false;const p=a.pawnAttacks(side as Color,ep),c=O+2*side;
+   return !!((p.lo&w[P]&w[c])|(p.hi&w[P+1]&w[c+1]));

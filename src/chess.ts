@@ -1,4 +1,6 @@
 import { standardMovesInto } from "./standardMovegen.js";
+import { Board96 } from "./nativeBoard96.js";
+import { nativeFromLegacyPosition, nativePositionProjection, normalizeNativeWord, moveFromNativeWord, nativeWordFromMove } from "./nativePositionBridge.js";
 // src/chess.ts — core chess rules, Position/Setup, dests, isLegal, isCheck, perft etc
 // MIT gigachess, clean-room from specs + FIDE notes (no G P L)
 
@@ -1906,22 +1908,66 @@ function hasLegalEpCapture(pos: Position): boolean {
  * `gigachess/core` graph stays free of FEN/PGN/tree facade code.
  */
 export class Chess {
-  #board: Board;
+  #board: Board|Board96;
+  #nativeHistory: Board96[] = [];
   #startFen: string;
   #history: HistoryEntry[] = [];
 
   constructor(fen: string | Position = INITIAL_FEN) {
-    this.#board = new Board(fen);
-    this.#startFen = this.#fenOf(this.#board.pos);
+    this.#board = this.#createBoard(fen);
+    this.#startFen = this.fen();
+  }
+
+  #createBoard(input:string|Position):Board|Board96{
+    if(typeof input==="string"){
+      try{return Board96.fromFen(input);}catch{}
+      return new Board(input);
+    }
+    return nativeFromLegacyPosition(input)??new Board(input);
+  }
+  #position():Position{return this.#board instanceof Board96?nativePositionProjection(this.#board):this.#board.pos;}
+  #nativeFen(b:Board96):string{
+    const fen=b.toFen();if(b.epSquare===null||b.hasLegalEp())return fen;
+    const fields=fen.split(" ");fields[3]="-";return fields.join(" ");
+  }
+  #nativePlay(b:Board96,word:number):VerboseMove{
+    const snapshot=b.clone(),before=nativePositionProjection(b),move=moveFromNativeWord(b,word),san=b.toSan(word),beforeFen=this.#nativeFen(b);
+    b.playTrusted(word);
+    const after=nativePositionProjection(b);
+    this.#nativeHistory.push(snapshot);
+    this.#history.push({before,after,move,san,prev_checkers:before.checkers,prev_zobrist:before.zobristLo!==undefined&&before.zobristHi!==undefined?{lo:before.zobristLo,hi:before.zobristHi}:undefined});
+    return this.#describe(before,move,after,san,beforeFen,this.#nativeFen(b));
+  }
+  #nativeMoveInput(b:Board96,input:string|{from:string;to:string;promotion?:string}):number|null{
+    let word:number|null=null;
+    if(typeof input==="string"){
+      word=b.parseSan(input);
+      if(word===null){
+        const uci=parseUci(input);
+        if(uci.ok)word=nativeWordFromMove(b,uci.value);
+      }
+      if(word===null||!b.isLegal(word)){
+        // Historical tolerant chess.js notation remains a lexical adapter
+        // fallback; the authoritative legality decision is always native.
+        const san=parseSan(input,nativePositionProjection(b));
+        if(san.ok)word=nativeWordFromMove(b,san.value);
+      }
+    }else{
+      const from=parseSquare(input.from),to=parseSquare(input.to);
+      if(from===undefined||to===undefined)return null;
+      let promo=0;
+      if(b.roleAt(from)===0&&(to>>>3)===(b.turn?7:0))promo=input.promotion?(" nbrq".indexOf(input.promotion.toLowerCase())):4;
+      if(promo<0)return null;
+      word=normalizeNativeWord(b,from|(to<<6)|(promo<<12));
+    }
+    return word!==null&&b.isLegal(word)?word:null;
   }
 
   /** Replaces the current position (throws on an invalid FEN). */
   load(fen: string): void {
-    const r = parseFen(fen);
-    if (!r.ok) throw new Error(`Invalid FEN: ${fen}`);
-    this.#board = new Board(r.value);
-    this.#startFen = this.#fenOf(r.value);
-    this.#history = [];
+    this.#board=this.#createBoard(fen);
+    this.#startFen=this.fen();
+    this.#history=[];this.#nativeHistory=[];
   }
 
   /** Resets to the initial position and clears history. */
@@ -1931,17 +1977,17 @@ export class Chess {
 
   /** Current FEN (byte-identical to the engine's makeFen modulo ep filtering). */
   fen(): string {
-    return this.#fenOf(this.#board.pos);
+    return this.#board instanceof Board96?this.#nativeFen(this.#board):this.#fenOf(this.#board.pos);
   }
 
   /** Side to move: "w" | "b". */
   turn(): ColorName {
-    return colorName(this.#board.turn);
+    return this.#board instanceof Board96?(this.#board.turn?"w":"b"):colorName(this.#board.turn);
   }
 
   /** Current fullmove number (starts at 1). */
   moveNumber(): number {
-    return this.#board.fullmoves;
+    return this.#board instanceof Board96?this.#board.fullmove:this.#board.fullmoves;
   }
 
   /**
@@ -1950,6 +1996,7 @@ export class Chess {
    * object. Returns the verbose move, or null when the move is illegal.
    */
   move(input: string | { from: string; to: string; promotion?: string }): VerboseMove | null {
+    if(this.#board instanceof Board96){const word=this.#nativeMoveInput(this.#board,input);return word===null?null:this.#nativePlay(this.#board,word);}
     const pos = this.#board.pos;
     let mv: Move | null = null;
     let moveWord: number | null = null;
@@ -2008,10 +2055,24 @@ export class Chess {
   moves(options: { square?: string; verbose: true }): VerboseMove[];
   moves(options?: { square?: string; verbose?: false }): string[];
   moves(options?: { square?: string; verbose?: boolean }): string[] | VerboseMove[] {
+    if(this.#board instanceof Board96){
+      const b=this.#board,from=options?.square===undefined?undefined:parseSquare(options.square);
+      if(options?.square!==undefined&&from===undefined)return [];
+      const before=options?.verbose?nativePositionProjection(b):undefined,beforeFen=before?this.#nativeFen(b):undefined;
+      const out:(string|VerboseMove)[]=[];
+      for(const word of b.legalMoves()){
+        if(from!==undefined&&(word&63)!==from)continue;
+        const san=b.toSan(word);
+        if(before){const child=b.clone();child.playTrusted(word);out.push(this.#describe(before,moveFromNativeWord(b,word),nativePositionProjection(child),san,beforeFen,this.#nativeFen(child)));}
+        else out.push(san);
+      }
+      return out as string[]|VerboseMove[];
+    }
+    const legacy=this.#board;
     const pos = this.#board.pos;
     const out: (string | VerboseMove)[] = [];
     const emit = (from: number, set: { lo: number; hi: number }) => {
-      const piece = pieceAt(this.#board.board, from);
+      const piece = pieceAt(legacy.board, from);
       if (!piece) return;
       sq.forEachSquare(set, (to) => {
         for (const mv of buildMoves(pos, piece.role, from, to)) {
@@ -2045,7 +2106,10 @@ export class Chess {
   undo(): VerboseMove | null {
     const last = this.#history.pop();
     if (!last) return null;
-    if (last.boardUndo) {
+    if(this.#board instanceof Board96){
+      const before=this.#nativeHistory.pop();if(!before)throw Error("Missing native undo");
+      this.#board=before;
+    }else if (last.boardUndo) {
       this.#board.unmakeMove(last.boardUndo);
     } else {
       this.#board = new Board(last.before);
@@ -2055,25 +2119,28 @@ export class Chess {
 
   isCheck(): boolean { return this.#board.inCheck(); }
   inCheck(): boolean { return this.#board.inCheck(); }
-  isCheckmate(): boolean { return isCheckmate(this.#board.pos); }
-  isStalemate(): boolean { return isStalemate(this.#board.pos); }
+  isCheckmate(): boolean { return this.#board instanceof Board96?this.#board.isCheckmate():isCheckmate(this.#board.pos); }
+  isStalemate(): boolean { return this.#board instanceof Board96?this.#board.isStalemate():isStalemate(this.#board.pos); }
 
   /** Draw by insufficient material, the fifty-move rule, or threefold repetition. */
   isDraw(): boolean {
-    if (isInsufficientMaterial(this.#board.pos)) return true;
-    if (isFiftyMoveDraw(this.#board.pos)) return true;
-    if (isThreefoldRepetition(this.#positions())) return true;
+    if (this.isInsufficientMaterial()) return true;
+    if (this.isDrawByFiftyMoves()) return true;
+    if (this.isThreefoldRepetition()) return true;
     return false;
   }
 
   /** Draw by the fifty-move rule. */
-  isDrawByFiftyMoves(): boolean { return isFiftyMoveDraw(this.#board.pos); }
+  isDrawByFiftyMoves(): boolean { return this.#board instanceof Board96?this.#board.isFiftyMoveDraw():isFiftyMoveDraw(this.#board.pos); }
 
   /** Draw by insufficient material. */
-  isInsufficientMaterial(): boolean { return isInsufficientMaterial(this.#board.pos); }
+  isInsufficientMaterial(): boolean { return this.#board instanceof Board96?this.#board.isInsufficientMaterial():isInsufficientMaterial(this.#board.pos); }
 
   /** Draw by threefold repetition over the game's position history. */
-  isThreefoldRepetition(): boolean { return isThreefoldRepetition(this.#positions()); }
+  isThreefoldRepetition(): boolean {
+    if(this.#board instanceof Board96){let count=1;for(const b of this.#nativeHistory)if(this.#board.equalsForRepetition(b)&&++count>=3)return true;return false;}
+    return isThreefoldRepetition(this.#positions());
+  }
 
   /** Game over: checkmate, stalemate, or draw. */
   isGameOver(): boolean { return this.isCheckmate() || this.isStalemate() || this.isDraw(); }
@@ -2082,7 +2149,8 @@ export class Chess {
   get(square: string): { type: PieceChar; color: ColorName } | undefined {
     const sqIdx = parseSquare(square);
     if (sqIdx === undefined) return undefined;
-    const p = pieceAt(this.#board.board, sqIdx);
+    if(this.#board instanceof Board96){const r=this.#board.roleAt(sqIdx),c=this.#board.colorAt(sqIdx);return r<0||c===undefined?undefined:{type:ROLE_CHARS[r],color:c?"w":"b"};}
+    const p = pieceAt(this.#position().board, sqIdx);
     if (!p) return undefined;
     return { type: ROLE_CHARS[p.role], color: colorName(p.color) };
   }
@@ -2090,11 +2158,17 @@ export class Chess {
   /** 8x8 board, rank 8 first; null on empty squares. */
   board(): ({ square: string; type: PieceChar; color: ColorName } | null)[][] {
     const rows: ({ square: string; type: PieceChar; color: ColorName } | null)[][] = [];
+    if(this.#board instanceof Board96){
+      const pieces=new Uint8Array(64);this.#board.readPieces(pieces);
+      for(let r=7;r>=0;r--){const row:({square:string;type:PieceChar;color:ColorName}|null)[]=[];for(let f=0;f<8;f++){const i=r*8+f,p=pieces[i];row.push(p?{square:squareName(i),type:ROLE_CHARS[(p-1)%6],color:p<=6?"w":"b"}:null);}rows.push(row);}
+      return rows;
+    }
+    const board=this.#position().board;
     for (let rank = 7; rank >= 0; rank--) {
       const row: ({ square: string; type: PieceChar; color: ColorName } | null)[] = [];
       for (let file = 0; file < 8; file++) {
         const sqIdx = rank * 8 + file;
-        const p = pieceAt(this.#board.board, sqIdx);
+        const p = pieceAt(board, sqIdx);
         row.push(p ? { square: squareName(sqIdx), type: ROLE_CHARS[p.role], color: colorName(p.color) } : null);
       }
       rows.push(row);
@@ -2137,20 +2211,25 @@ export class Chess {
   dests(square: string | number): SquareSet {
     const sqIdx = typeof square === "number" ? square : parseSquare(square);
     if (sqIdx === undefined) return { lo: 0, hi: 0 };
+    if(this.#board instanceof Board96){let lo=0,hi=0;for(const word of this.#board.legalMoves())if((word&63)===sqIdx){const to=(word>>>6)&63;if(to<32)lo|=1<<to;else hi|=1<<(to-32);}return {lo:lo>>>0,hi:hi>>>0};}
     return dests(this.#board.pos, sqIdx);
   }
 
   /** Legal destinations for every piece of the side to move. */
-  allDests(): Map<number, SquareSet> { return allDests(this.#board.pos); }
+  allDests(): Map<number, SquareSet> {
+    if(this.#board instanceof Board96){const out=new Map<number,{lo:number;hi:number}>();for(const word of this.#board.legalMoves()){const f=word&63,t=(word>>>6)&63,d=out.get(f)??{lo:0,hi:0};if(t<32)d.lo=(d.lo|(1<<t))>>>0;else d.hi=(d.hi|(1<<(t-32)))>>>0;out.set(f,d);}return out;}
+    return allDests(this.#board.pos);
+  }
 
   /** True when `move` is legal in the current position. */
-  isLegal(move: Move): boolean { return isLegal(this.#board.pos, move); }
+  isLegal(move: Move): boolean { return this.#board instanceof Board96?this.#board.isLegal(nativeWordFromMove(this.#board,move)):isLegal(this.#board.pos, move); }
 
   /** Genuine recursive perft node count (no shortcuts). */
   perft(depth: number): number { return this.#board.perft(depth); }
 
   /** Applies an engine move in place (immutable core stays pure underneath). */
   play(move: Move): this {
+    if(this.#board instanceof Board96){const word=nativeWordFromMove(this.#board,move);if(!this.#board.isLegal(word))throw Error("Illegal move");this.#nativePlay(this.#board,word);return this;}
     const before = this.#board.toPosition();
     const san = makeSan(move, before);
     const moveWord = packOf(move);
@@ -2170,11 +2249,11 @@ export class Chess {
 
   /** Current 64-bit Zobrist key (zero-BigInt {lo, hi} halves). */
   zobrist(): ZobristKey {
-    return this.#board.zobrist();
+    return this.#board instanceof Board96&&!zobristTablesLoaded()?{lo:0,hi:0}:this.#board.zobrist();
   }
 
   /** Current Zobrist key as 16 zero-padded hex digits (hi first). */
-  zobristHex(): string { return this.#board.zobristHex(); }
+  zobristHex(): string { return this.#board instanceof Board96&&!zobristTablesLoaded()?"0000000000000000":this.#board.zobristHex(); }
 
   /** Packs the game's move history into a 16-bit moves2 stream. */
   toMoves2(): Uint16Array {
@@ -2187,8 +2266,13 @@ export class Chess {
   loadMoves2(buffer: Uint16Array | Uint8Array, startFen: string = INITIAL_FEN): void {
     this.load(startFen);
     this.#startFen = startFen;
-    for (const mv of packedToMoves(buffer)) {
-      if (!isLegal(this.#board.pos, mv)) throw new Error(`moves2 replay: illegal move ${mv.from}->${mv.to}`);
+    // The compatibility facade historically ignores a trailing byte. Decode
+    // explicitly to support unaligned byte slices and big-endian hosts.
+    let words:Uint16Array;
+    if(buffer instanceof Uint16Array)words=buffer;
+    else{words=new Uint16Array(buffer.byteLength>>>1);const view=new DataView(buffer.buffer,buffer.byteOffset,buffer.byteLength);for(let i=0;i<words.length;i++)words[i]=view.getUint16(i*2,true);}
+    for (const mv of packedToMoves(words)) {
+      if (!this.isLegal(mv)) throw new Error(`moves2 replay: illegal move ${mv.from}->${mv.to}`);
       this.play(mv);
     }
   }
@@ -2214,9 +2298,9 @@ export class Chess {
   get startFen(): string { return this.#startFen; }
 
   /** Live engine position (read-only view over the internal state). */
-  get pos(): Position { return this.#board.pos; }
-  get _pos(): Position { return this.#board.pos; }
-  get boardInstance(): Board { return this.#board; }
+  get pos(): Position { return this.#position(); }
+  get _pos(): Position { return this.#position(); }
+  get boardInstance(): Board|Board96 { return this.#board; }
 
   /** Internal history log (read-only view; used by toTree). */
   get historyEntries(): readonly HistoryEntry[] { return this.#history; }
@@ -2296,7 +2380,7 @@ export class Chess {
     return out;
   }
 
-  #describe(pos: Position, mv: Move, after: Position, san: string): VerboseMove {
+  #describe(pos: Position, mv: Move, after: Position, san: string,beforeFen?:string,afterFen?:string): VerboseMove {
     // A pass moves no piece: it has no origin, destination or piece, so the
     // chess.js-shaped record is built from the pass contract instead.
     if (isNullMove(mv)) {
@@ -2307,8 +2391,8 @@ export class Chess {
         flags: "",
         san,
         lan: makeUci(mv),
-        before: this.#fenOf(pos),
-        after: this.#fenOf(after),
+        before: beforeFen??this.#fenOf(pos),
+        after: afterFen??this.#fenOf(after),
       };
     }
     const piece = pieceAt(pos.board, mv.from);
@@ -2349,8 +2433,8 @@ export class Chess {
       flags: flags.join(""),
       san,
       lan,
-      before: this.#fenOf(pos),
-      after: this.#fenOf(after),
+      before: beforeFen??this.#fenOf(pos),
+      after: afterFen??this.#fenOf(after),
     };
     if (isCapture || isEp) out.captured = isEp || !target ? "p" : ROLE_CHARS[target.role];
     if (mv.promotion) out.promotion = ROLE_CHARS[mv.promotion];
@@ -2364,7 +2448,7 @@ export class Chess {
    * (engine-compatible); the chessjs-facing surface filters it.
    */
   #fenOf(pos: Position): string {
-    const fen = makeFen(pos);
+    const fen = makeFen(pos,pos.isChess960?{chess960:true}:undefined);
     const ep = pos.epSquare;
     if (ep === null || ep === undefined) return fen;
     const fields = fen.split(" ");

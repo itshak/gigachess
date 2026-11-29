@@ -13,6 +13,19 @@ export const BOARD96_SIZE=96;
 export const BOARD96_VERSION=1;
 export const NativeColor = { Black: 0, White: 1 } as const;
 export type NativeColor = (typeof NativeColor)[keyof typeof NativeColor];
+/** Direct setup boundary. Eight split32 masks in Board96 order:
+ * P,N,B,R,Q,K,Black,White (lo,hi pairs). No caller-provided caches.
+ * Rook coordinates in WK,WQ,BK,BQ order, undefined for absent rights.
+ */
+export interface Board96Fields {
+  readonly bitboards: Uint32Array;
+  readonly turn: NativeColor;
+  readonly castleRooks: readonly [number | undefined, number | undefined, number | undefined, number | undefined];
+  readonly epSquare: number | null;
+  readonly halfmove: number;
+  readonly fullmove: number;
+  readonly isChess960: boolean;
+}
 const P=0,N=2,B=4,R=6,Q=8,K=10,O=12,H=20,C=22;
 const rightsClear=new Uint8Array(64).fill(15);
 rightsClear[0]=13;rightsClear[4]=12;rightsClear[7]=14;rightsClear[56]=7;rightsClear[60]=3;rightsClear[63]=11;
@@ -205,6 +218,40 @@ export class Board96 {
     }
     return b;
   }
+  /** Construct from owned logical setup values without FEN or wire serialization.
+   * Checks the complete playable-position contract and derives kings/caches.
+   * Empty and invalid editor setups must remain outside the playable Board.
+   */
+  static fromFields(fields: Board96Fields): Board96 {
+    const {bitboards,turn,castleRooks,epSquare,halfmove,fullmove,isChess960}=fields;
+    if(!(bitboards instanceof Uint32Array)||bitboards.length!==16)throw Error("Board96 Fields masks");
+    if(turn!==0&&turn!==1)throw Error("Board96 Turn");
+    if(typeof isChess960!=="boolean"||castleRooks.length!==4)throw Error("Board96 Fields metadata");
+    if(!Number.isInteger(halfmove)||halfmove<0||halfmove>65535||!Number.isInteger(fullmove)||fullmove<1||fullmove>65535)throw Error("Board96 clocks");
+    if(epSquare!==null&&(!Number.isInteger(epSquare)||epSquare<0||epSquare>63))throw Error("Board96 EnPassant");
+    const b=new Board96(),w=b.words;w.set(bitboards);
+    for(let c=0;c<2;c++){
+      const l=w[K]&w[O+2*c],h=w[K+1]&w[O+2*c+1];
+      if(popcountParts(l,h)!==1)throw Error("Board96 Kings");
+      setByte(w,64+c,l?31-Math.clz32(l&-l):63-Math.clz32(h&-h));
+    }
+    let rights=0;
+    for(let i=0;i<4;i++){
+      const r=castleRooks[i];
+      if(r===undefined)continue;
+      if(!Number.isInteger(r)||r<0||r>63)throw Error("Board96 Castling");
+      rights|=1<<i;setByte(w,66+i,r);
+    }
+    setByte(w,70,turn);setByte(w,71,rights);
+    w[18]=(epSquare??255)|(halfmove<<16);w[19]=fullmove|(+isChess960<<16);
+    b.validate(false);b.refresh();return b;
+  }
+  /** Caller-owned logical mask projection. Never exposes writable backing storage. */
+  readBitboardsInto(out:Uint32Array):void{
+    if(!(out instanceof Uint32Array)||out.length!==16)throw Error("Board96 Fields masks");
+    for(let i=0;i<16;i++)out[i]=this.words[i];
+  }
+  checkersMask():SquareSet{return {lo:this.words[C],hi:this.words[C+1]};}
   private refresh(){
     const w=this.words,m=this.words,side=byte(m,70),x=attackers(w,byte(m,64+side),1-side,occ(w));
     w[C]=x.lo;w[C+1]=x.hi;
@@ -315,7 +362,7 @@ export class Board96 {
   get fullmove():number{return (this.words[19]&65535);}
   inCheck():boolean{return !!(this.words[C]|this.words[C+1]);}
   zobristHex():string{this.ensureHash();return this.words[H+1].toString(16).padStart(8,"0")+this.words[H].toString(16).padStart(8,"0");}
-  roleAt(s:number):number{return s>=0&&s<64?roleAt(this.words,s):-1;}
+  roleAt(s:number):number{return Number.isInteger(s)&&s>=0&&s<64?roleAt(this.words,s):-1;}
   colorAt(s:number):NativeColor|undefined{if(!Number.isInteger(s)||s<0||s>63)return undefined;const w=this.words;return (w[O]&lo[s])|(w[O+1]&hi[s])?0:(w[O+2]&lo[s])|(w[O+3]&hi[s])?1:undefined;}
   isLegal(word:number):boolean{return legal(this.words,this.words,word);}
   /** Checked transition, no mutation on illegal input. */
@@ -520,6 +567,17 @@ export class Board96 {
     return Uint16Array.from(matches);
   }
   parseSan(san:string):number|null{const candidates=this.parseSanCandidates(san);return candidates.length===1?candidates[0]:null;}
+  parseSanResult(san:string):{ok:true;moveWord:number}|{ok:false;code:"san/ambiguous"|"san/noLegalMove";candidates:Uint16Array}{
+    const candidates=this.parseSanCandidates(san);
+    return candidates.length===1?{ok:true,moveWord:candidates[0]}:{ok:false,code:candidates.length?"san/ambiguous":"san/noLegalMove",candidates};
+  }
+  /** Allocation-free iteration over a caller-owned move workspace. The
+   * caller must not reuse that workspace in a nested visitor. */
+  forEachLegalMoveInto(out:Uint16Array,fn:(word:number)=>void):number{
+    const n=this.legalMovesInto(out);
+    for(let i=0;i<n;i++)fn(out[i]);
+    return n;
+  }
   repetitionKeyHex():string{
     this.ensureHash();const w=this.words,m=this.words,ep=byte(m,72),side=this.turn;
     if(!epHashable(w,ep,side))return this.zobristHex();

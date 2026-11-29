@@ -18,8 +18,22 @@ const root=resolve(import.meta.dirname,".."),argv=process.argv.slice(2);
 const option=(key,fallback)=>{const i=argv.indexOf(key);return i<0?fallback:argv[i+1]};
 const fastMode = argv.includes("--gigachess-fast");
 const fastModule = fastMode ? await import("../dist/fast/index.js") : null;
-const Board = fastModule?.Board ?? OrdinaryBoard;
-const ensureMagicTablesLoaded = fastModule?.ensureMagicTablesLoaded ?? ordinaryMagic;
+const nativeMode=argv.includes("--gigachess-native96");
+const native=nativeMode?await import("../dist/native96.js"):null;
+const nativeBridge=nativeMode?await import("../dist/nativePositionBridge.js"):null;
+const Board = native?.Board ?? fastModule?.Board ?? OrdinaryBoard;
+const createBoard=fen=>nativeMode?Board.fromFen(fen):new Board(fen);
+function playUci(b,uci){
+ let word=b.parseUci(uci);
+ if(nativeMode&&word===null){
+  const f=(uci.charCodeAt(1)-49)*8+uci.charCodeAt(0)-97,t=(uci.charCodeAt(3)-49)*8+uci.charCodeAt(2)-97,p=uci.length===5?" nbrq".indexOf(uci[4]):0;
+  word=nativeBridge.normalizeNativeWord(b,f|(t<<6)|(p<<12));
+  if(!b.isLegal(word))word=null;
+ }
+ if(word===null)throw Error("gigachess rejected UCI "+uci);
+ if(nativeMode)b.playTrusted(word);else b.makeMove(word);
+}
+const ensureMagicTablesLoaded = native?.ensureMagicTablesLoaded ?? fastModule?.ensureMagicTablesLoaded ?? ordinaryMagic;
 const otherRoot=option("--drumevp",null),quick=argv.includes("--quick");
 if(!otherRoot)throw Error("Specify --drumevp /path/to/git/checkout");
 const out=option("--json",null),runs=Number(option("--runs",quick?3:7));
@@ -112,7 +126,7 @@ const promote=["r","n","b","q","k","p"];
 const fields=f=>f.trim().split(/\s+/);
 const normalized=f=>{const a=fields(f);return [a[0],a[1],a[2],a[4],a[5]].join(" ")};
 const failures=[];const fail=(type,detail)=>{if(failures.length<100)failures.push({type,...detail})};
-const result={node:process.version,platform:process.platform,arch:process.arch,cpu:cpus()[0]?.model,memoryGiB:+(totalmem()/1073741824).toFixed(1),date:new Date().toISOString(),runs,mode:quick?"quick":"full",drumevp:{version,revision,publishedEntry:publishedPath??null},
+const result={gigachessMode:nativeMode?"Board96":fastMode?"legacy-fast":"legacy",node:process.version,platform:process.platform,arch:process.arch,cpu:cpus()[0]?.model,memoryGiB:+(totalmem()/1073741824).toFixed(1),date:new Date().toISOString(),runs,mode:quick?"quick":"full",drumevp:{version,revision,publishedEntry:publishedPath??null},
 corpus:{perftSha256:sha(perftFile),wacSha256:sha(wacFile),positions:fens.length,seed:"0x5e1ec7e5"},correctness:{},timings:{},failures,caveats:[]};
 console.log("COMPETITIVE BENCHMARK",JSON.stringify({runs,quick,revision,positions:fens.length}));
 function moveWords(g){
@@ -122,6 +136,7 @@ function moveWords(g){
  }).sort();
 }
 console.log("1. FEN/LEGAL MOVES vs chess.js");
+let nativeErrors=0,nativeChecks=0;
 let legal=0,fenErrors=0,moveErrors=0,rejections=0,epPresentationDifferences=0,publishedMoveErrors=0,publishedFenErrors=0;
 const legalSamples=fens.slice(0,quick?900:2600);
 for(const fen of legalSamples){
@@ -131,6 +146,16 @@ for(const fen of legalSamples){
  if(fields(js.fen())[3]!==fields(d.exportFen())[3])epPresentationDifferences++;
  if(normalized(js.fen())!==normalized(d.exportFen())){fenErrors++;fail("fen",{fen,other:d.exportFen(),oracle:js.fen()})}
  const expected=js.moves({verbose:true}).map(m=>m.lan).sort(),actual=moveWords(d);
+ if(nativeMode){
+  try{
+   const g=createBoard(fen),words=[...g.legalMoves()].map(w=>{
+    const m=nativeBridge.moveFromNativeWord(g,w);
+    return m.isCastling?s2(m.from)+s2((m.from&56)+((m.to&7)>(m.from&7)?6:2)):g.toUci(w);
+   }).sort();
+   nativeChecks++;
+   if(normalized(g.toFen())!==normalized(js.fen())||JSON.stringify(words)!==JSON.stringify(expected)){nativeErrors++;fail("native96-parity",{fen,expected:expected.length,actual:words.length});}
+  }catch(e){nativeErrors++;fail("native96-rejected",{fen,error:String(e)});}
+ }
  if(JSON.stringify(expected)!==JSON.stringify(actual)){
   moveErrors++;fail("moves",{fen,expected:expected.length,actual:actual.length,missing:expected.filter(m=>!actual.includes(m)).slice(0,8),extra:actual.filter(m=>!expected.includes(m)).slice(0,8)});
  }
@@ -145,7 +170,7 @@ for(const fen of legalSamples){
   }
  }
 }
-result.correctness.legal={samples:legal,rejections,fenErrors,moveErrors,publishedMoveErrors,publishedFenErrors,epPresentationDifferences};console.log("  ",result.correctness.legal);
+result.correctness.legal={nativeChecks,nativeErrors,samples:legal,rejections,fenErrors,moveErrors,publishedMoveErrors,publishedFenErrors,epPresentationDifferences};console.log("  ",result.correctness.legal);
 console.log("2. STATEFUL UCI REPLAY AND UNDO");
 let gamesOk=0,plies=0,replayErrors=0,epReplayDifferences=0;
 for(const ucis of games.slice(0,quick?8:24)){
@@ -184,9 +209,10 @@ const invalidMoves=["e1e5","c1h6","e7e5"].map(uci=>{
 result.correctness.invalid={invalidFen,invalidMoves};console.log("  ",JSON.stringify(result.correctness.invalid));
 console.log("4. PUBLISHED PERFT COUNTS & FULL CORPUS");
 await ensureMagicTablesLoaded();
+if(nativeMode)await native.ensureZobristLoaded();
 let refChecks=0,refErrors=0,corpusChecks=0,corpusErrors=0,skips=0;
 for(const [id,fen,counts]of reference){
- const g=new Board(fen),o=parseOther(fen);
+ const g=createBoard(fen),o=parseOther(fen);
  for(let d=1;d<=(quick?3:4);d++){
   const expected=counts[d-1],gn=g.perft(d),on=perftOther(o,d),publishedCount=Published?new Published(fen).perft(d):expected,
   beforeHash=o.zobristHash,hn=hashedPerft(o,d);refChecks++;
@@ -200,7 +226,7 @@ const selected=[...perftRows.slice(0,quick?70:perftRows.length),...wacRows.slice
 const verified=[];
 for(const {fen,counts}of selected){
  let c,g,o;
- try{c=OpsChess.fromSetup(opsFen(fen).unwrap()).unwrap();g=new Board(fen);o=parseOther(fen)}
+ try{c=OpsChess.fromSetup(opsFen(fen).unwrap()).unwrap();g=createBoard(fen);o=parseOther(fen)}
  catch(e){skips++;continue}
  const d=quick?2:3,n=Number(opsPerft(c.clone(),d)),gn=g.perft(d),on=perftOther(o,d),publishedBoard=Published?new Published(fen):null,pn=publishedBoard?publishedBoard.perft(d):n;
  corpusChecks++;
@@ -249,7 +275,7 @@ function lane(name,entries,units){
 console.log("5. CORRECTNESS-GATED TIMINGS");
 if(moveErrors===0&&legal>0){
  const ff=legalSamples.filter(f=>{try{new Engine(f);return true}catch{return false}}).slice(0,quick?240:800);
- const boards=ff.map(f=>new Board(f)),engines=ff.map(f=>new Engine(f));
+ const boards=ff.map(f=>createBoard(f)),engines=ff.map(f=>new Engine(f));
  const chessjs=ff.map(f=>new JsChess(f)),ops=ff.map(f=>OpsChess.fromSetup(opsFen(f).unwrap()).unwrap()),positions=ff.map(f=>parseOther(f));
  lane("legal-movegen-positions",[
  ["gigachess-encoded",()=>{let n=0;for(const p of boards)n+=p.legalMoves().length;return n}],
@@ -260,7 +286,7 @@ if(moveErrors===0&&legal>0){
  ],ff.length);
  // Fair generation: all engines prepared outside timing, no cached move lists.
  lane("fresh-preconstructed-legal-movegen-positions",[
-  ["gigachess",ps=>{let n=0;for(const p of ps)n+=p.legalMoves().length;return n},()=>ff.map(f=>new Board(f))],
+  ["gigachess",ps=>{let n=0;for(const p of ps)n+=p.legalMoves().length;return n},()=>ff.map(f=>createBoard(f))],
   ["drumevp-no-cache-source",ps=>{let n=0;for(const p of ps)n+=generateOtherMoves(p).length;return n},()=>ff.map(f=>parseOther(f))],
   ...(Published?[["drumevp-no-cache-published",ps=>{let n=0;for(const p of ps)n+=p.generateLegalMoves().length;return n},()=>ff.map(f=>new Published(f))]]:[])
  ],ff.length);
@@ -273,7 +299,7 @@ if(moveErrors===0&&legal>0){
 if(fenErrors===0&&legal>0){
  const ff=legalSamples.filter(f=>{try{new Engine(f);return true}catch{return false}}).slice(0,quick?350:900);
  lane("fen-parse-and-write-positions",[
- ["gigachess",()=>{let n=0;for(const f of ff)n+=new Board(f).toFen().length;return n}],
+ ["gigachess",()=>{let n=0;for(const f of ff)n+=createBoard(f).toFen().length;return n}],
  ["drumevp",()=>{let n=0;for(const f of ff)n+=new Engine(f).exportFen().length;return n}],
  ...(Published?[["drumevp-published",()=>{let n=0;for(const f of ff)n+=new Published(f).exportFen().length;return n}]]:[]),
  ["chess.js",()=>{let n=0;for(const f of ff)n+=new JsChess(f).fen().length;return n}]
@@ -285,7 +311,7 @@ if(replayErrors===0&&gamesOk>0){
  ["drumevp-validated",()=>{let n=0;for(const game of gg){const p=new Engine();for(const m of game){p.makeUciMove(m);n++}}return n}],
  ...(Published?[["drumevp-published-validated",()=>{let n=0;for(const game of gg){const p=new Published();for(const m of game){p.makeUciMove(m);n++}}return n}]]:[]),
  ["chess.js-validated",()=>{let n=0;for(const game of gg){const p=new JsChess();for(const m of game){p.move(m);n++}}return n}],
- ["gigachess-validated",()=>{let n=0;for(const game of gg){const p=new Board();for(const m of game){const word=p.parseUci(m);if(word==null)throw Error("gigachess rejected UCI "+m);p.makeMove(word);n++}}return n}]
+ ["gigachess-validated",()=>{let n=0;for(const game of gg){const p=createBoard();for(const m of game){playUci(p,m);n++}}return n}]
  ],count);
 }
 if(refErrors===0&&corpusErrors===0&&verified.length){
@@ -298,7 +324,7 @@ if(refErrors===0&&corpusErrors===0&&verified.length){
  ["chessops",()=>verified.reduce((n,p)=>n+Number(opsPerft(p.c.clone(),p.d)),0)]
  ],total);
  for(const [id,fen]of reference.filter(x=>["start","kiwipete","pos3","pos5"].includes(x[0]))){
-  const d=quick?4:id==="start"||id==="pos3"?5:4,g=new Board(fen),o=parseOther(fen),
+  const d=quick?4:id==="start"||id==="pos3"?5:4,g=createBoard(fen),o=parseOther(fen),
    c=OpsChess.fromSetup(opsFen(fen).unwrap()).unwrap(),n=g.perft(d);
   const known=id==="start"?4865609:id==="kiwipete"?4085603:id==="pos3"?674624:2103487;
   if(!quick&&(n!==known||perftOther(o,d)!==known||Number(opsPerft(c.clone(),d))!==known||(Published&&new Published(fen).perft(d)!==known)))throw Error(id+" deep parity");
@@ -308,7 +334,7 @@ if(refErrors===0&&corpusErrors===0&&verified.length){
   ],n);
  }
 }
-const failed=refErrors+corpusErrors+moveErrors+fenErrors+replayErrors+publishedMoveErrors+publishedFenErrors;
+const failed=nativeErrors+refErrors+corpusErrors+moveErrors+fenErrors+replayErrors+publishedMoveErrors+publishedFenErrors;
 result.correctness.passed=failed===0;result.correctness.failures=failed;
 result.correctness.unsupportedOrRejectedCorpusFens=rejections;
 result.caveats.push("Perft/FEN/SAN EPD sources include 4-field EPD notation, converted to 6-field FEN before invoking the standard-only competitor.");

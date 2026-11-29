@@ -1,4 +1,5 @@
 // src/baseline/debug.ts — baseline-exact debug helpers (ADR-014).
+import { nativePosition } from "./nativeBridge.js";
 import type { Position } from "./chess.js";
 import type { Board } from "./board.js";
 import type { SquareSet } from "./squareSet.js";
@@ -47,6 +48,7 @@ export const dests = (d: Map<Square, SquareSet>): string =>
   [...d.entries()].map(([from, set]) => `${makeSquare(from)}: ${[...set].map(makeSquare).join(" ")}`).join("\n");
 
 export const perft = (pos: Position, depth: number, log = false): number => {
+  if(!log){const native=pos[nativePosition]();if(native)return native.perft(depth);}
   if (depth === 0) return 1;
   if (depth === 1) {
     let n = 0;

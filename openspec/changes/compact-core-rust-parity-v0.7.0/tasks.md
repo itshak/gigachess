@@ -41,3 +41,12 @@
 Direct native Board96, binary codec and direct replay implemented. The existing root and adapters remain the independent control pending layout selection and migration. Local movegen, notation and undo are implemented but measured selection and acceptance are open. See bench/results/native-board96-round1/REPORT.md.
 
 Round 2: 10/10 corrected CI, Rust 5/5, CBVault 5/5 public workspace. GigaBoard migration staged in its separate feature branch; BlindBase direct decoder and Rust pins staged locally (12/12 isolated codec tests), not full app acceptance. FEN/clone still below RC; task 2.10 remains open.
+
+Round 3: direct checked fields and caller-owned mask projection, ambiguity
+and caller-buffer visitor, chess.js/chessops/chesstree playable-state migration.
+Local pawn-count ablation selected for independent testing; boolean attack
+probe, castling-parser and clone variants did not justify replacement.
+New peer and ablation CI lanes; GigaBoard previous-source 3/3 confirmed.
+Root/core/fast still use old native Board. Adapter setup/lexical fallbacks,
+full downstream migration and exact-source acceptance remain open.
+See bench/results/native-board96-round3/REPORT.md.

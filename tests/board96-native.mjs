@@ -80,3 +80,35 @@ assert.equal(publicNative.Color.White,1);
 assert.equal(publicNative.Color.Black,0);
 assert.equal(publicNative.Role.King,5);
 assert.equal(publicNative.Board.fromFen().turn,publicNative.Color.White);
+
+// Direct typed setup projection is a checked, cache-deriving boundary.
+// This lets compatibility adapters and editors import masks without FEN.
+function fieldsOf(b){
+ const bitboards=new Uint32Array(16);b.readBitboardsInto(bitboards);
+ return {bitboards,turn:b.turn,castleRooks:[0,1,2,3].map(i=>b.castleRookSquare(i)),epSquare:b.epSquare,halfmove:b.halfmove,fullmove:b.fullmove,isChess960:b.isChess960};
+}
+for(const row of rows){
+ const [kind,fen,word]=row.split('\t'),b=Board96.fromFen(fen);
+ for(const state of [b,Board96.fromMoves2Checked(Uint16Array.of(parseInt(word,16)),fen)]){
+  const f=fieldsOf(state),result=Board96.fromFields(f);
+  assert.deepEqual(result.toBinary(),state.toBinary(),kind+' fields');
+  f.bitboards.fill(0);assert.deepEqual(result.toBinary(),state.toBinary(),kind+' ownership');
+  assert.deepEqual(result.checkersMask(),state.checkersMask());
+ }
+}
+const fields=fieldsOf(start);
+for(const change of [
+ {bitboards:new Uint32Array(15)}, {turn:2}, {halfmove:-1}, {fullmove:0},
+ {halfmove:65536}, {epSquare:64}, {isChess960:1}, {castleRooks:[7,0,63,64]},
+ {castleRooks:[7,0,63,57]}, {bitboards:new Uint32Array(16)},
+])assert.throws(()=>Board96.fromFields({...fields,...change}));
+assert.equal(start.roleAt(1.5),-1);
+assert.throws(()=>start.readBitboardsInto(new Uint32Array(17)));
+const amb=Board96.fromFen('4k3/8/8/8/8/8/8/1N1NK3 w - - 0 1');
+const ambiguous=amb.parseSanResult('Nc3');
+assert.equal(ambiguous.ok,false);assert.equal(ambiguous.code,'san/ambiguous');assert.equal(ambiguous.candidates.length,2);
+assert.equal(amb.parseSanResult('Nc8').code,'san/noLegalMove');
+assert.equal(amb.parseSanResult('Nbc3').ok,true);
+const visited=[],outer=new Uint16Array(256),inner=new Uint16Array(256);
+const n=start.forEachLegalMoveInto(outer,word=>{visited.push(word);assert.equal(start.forEachLegalMoveInto(inner,()=>{}),20);});
+assert.equal(n,20);assert.deepEqual(visited,[...start.legalMoves()]);
