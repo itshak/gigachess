@@ -71,8 +71,7 @@ Independent boards, undo and replay contexts SHALL preserve ownership and full s
 - **THEN** the first illegal move is rejected/reported with its ply, without
   exposing a corrupted board to the caller.
 - **AND** a separate explicitly documented trusted fast replay path remains
-  available for already validated stored games; the historical JS
-  `Board.fromMoves2` signature is maintained for compatibility.
+  available for already validated stored games; native API signatures may evolve under ADR-021 with migration.
 - **AND** Uint8Array little-endian transport supports odd byte *offsets*;
   the checked parser rejects odd byte *lengths*.
 
@@ -91,7 +90,7 @@ Rule-engine releases SHALL run shared reproducible fixtures, reference perft, di
 - **AND** the JavaScript library SHALL NOT require WebAssembly for its core API.
 
 ### Requirement: Shared core architecture SHALL converge without forcing physical layout
-JS and Rust SHALL share logical role/color planes, transition and cache invariants and golden fixtures, while permitting language-specific storage and kernels. JS-only API evolution before 1.0 SHALL follow the documented performance and migration gate.
+JS and Rust SHALL share logical role/color planes, transition and cache invariants and golden fixtures, while permitting language-specific storage and kernels. Native API evolution SHALL follow the shared native-first versioning and migration policy.
 
 #### Scenario: Matching Rust release vectors
 - **GIVEN** the Rust v0.2.0 replay-state vectors and shared key and moves2 corpus
