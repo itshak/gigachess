@@ -24,6 +24,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - run: npm run test:board96
       - run: npm run test:perft:extended
       - run: npm run test:movegen:extended
       - run: npm run bench:real:ci -- --quick
@@ -44,6 +45,8 @@ jobs:
           node --expose-gc bench/compact-core/replay-ab.mjs tmp/baseline/package/dist/index.js > tmp/evidence/replay.json
           node --expose-gc bench/compact-core/ordinary-ab.mjs tmp/baseline/package/dist/index.js > tmp/evidence/ordinary.json
           node --expose-gc bench/compact-core/resource-ab.mjs tmp/baseline/package/dist/fast/index.js > tmp/evidence/resources.json
+          node --expose-gc bench/compact-core/native-board96-ab.mjs tmp/baseline/package/dist/index.js > tmp/evidence/board96-v060.json
+          node --expose-gc bench/compact-core/native-board96-ab.mjs dist/index.js > tmp/evidence/board96-rc-control.json
       - name: Package dry run and clean installation
         shell: bash
         run: |

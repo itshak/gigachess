@@ -32,8 +32,10 @@ jobs:
           tmp/browser-tools/node_modules/.bin/playwright install --with-deps ${{ matrix.browser }}
           npm pack gigachess@0.6.0 --pack-destination tmp/baseline
           tar -xzf tmp/baseline/gigachess-0.6.0.tgz -C tmp/baseline
-      - name: Cold, idle and simulated UI measurements
-        run: node bench/compact-core/browser/run.mjs ${{ matrix.browser }} > tmp/evidence/browser.json
+      - name: Build native Board96 bundle for equivalent browser comparison
+        run: npx esbuild dist/native96.js --bundle --splitting --format=esm --platform=neutral --target=es2022 --minify --outdir=tmp/native96-bundle --entry-names=index --chunk-names=[name]-[hash]
+      - name: Cold, idle and simulated UI measurements (direct native Board96)
+        run: node bench/compact-core/browser/run.mjs ${{ matrix.browser }} --native96 > tmp/evidence/browser.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

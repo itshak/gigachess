@@ -5,11 +5,11 @@
 - [ ] 1.4 Inventory all native signatures, Color uses, mutable fields, aliases, functional Position users, adapters, package exports and actual downstream lockfiles; specify migration.
 
 ## 2. Native Board implementation and selection
-- [ ] 2.1 Implement directly operated Rust-shaped 96B candidate with six roles, Black/White occupancy, full metadata and caches; no legacy wrappers.
+- [x] 2.1 Implement directly operated Rust-shaped 96B candidate with six roles, Black/White occupancy, full metadata and caches; no legacy wrappers.
 - [ ] 2.2 Compare direct typed, scalar, 88/96/104B and relevant arena alternatives without compatibility overhead; measure heap, GC, copy, cold and mutation; choose 96B if comparable.
 - [ ] 2.3 Align color/square/role/sentinel conventions and audit hashes, pawns, castling, editor/empty state, FEN and Chess960; test both variants and clock limits.
-- [ ] 2.4 Implement checked/trusted direct Board96 encoding/decoding, caller buffers, owned copies and endian fallback; cross-language byte fixture and corrupted payload tests.
-- [ ] 2.5 Implement direct full-state checked/trusted move and replay, ordinary/special/null moves, hash/checkers and exact first illegal ply; no old Board fallback.
+- [x] 2.4 Implement checked/trusted direct Board96 encoding/decoding, caller buffers, owned copies and endian fallback; cross-language byte fixture and corrupted payload tests.
+- [x] 2.5 Implement direct full-state checked/trusted move and replay, ordinary/special/null moves, hash/checkers and exact first illegal ply; no old Board fallback.
 - [ ] 2.6 Benchmark full-copy vs delta undo, clone/copyInto and stack/arena scratch; preserve independent ownership and restoration.
 - [ ] 2.7 Port direct legal movegen, count, buffer/visitor, standard and 960 paths; compare fused geometry, batched pawn counts and paired emission.
 - [ ] 2.8 Integrate perft selected private kernel, compare fused child vs copy/undo, verify root/reentrancy; finish relevant hash and nearest-ray/HQ experiments.
@@ -36,3 +36,6 @@
 - [ ] 5.2 Run full exact-final-source matrix, verify package dry-run, migration and shared contract digests; owner acceptance for remaining performance exceptions, no correctness waiver.
 - [ ] 5.3 Coordinate Rust 0.3.0 candidate (if public API added), CBVault/BlindBase/GigaBoard dependency rollouts; merge validated JS and archive only completed paired changes.
 - [ ] 5.4 After release acceptance publish npm 0.7.0 through normal workflow, verify registry and GitHub release, clean main and installed downstream versions.
+
+## Initial Board96 implementation status
+Direct native Board96, binary codec and direct replay implemented. The existing root and adapters remain the independent control pending layout selection and migration. Local movegen, notation and undo are implemented but measured selection and acceptance are open. See bench/results/native-board96-round1/REPORT.md.

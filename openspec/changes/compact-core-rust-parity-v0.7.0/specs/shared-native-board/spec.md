@@ -28,10 +28,12 @@ encode their rook byte as zero irrespective of stale internal metadata.
 An active a1 rook is distinguished by the rights bit. Playable positions SHALL
 have exactly one king per color and matching king coordinates; empty/editor
 setup SHALL use an explicitly separate setup boundary, not an ambiguous
-playable payload. Fullmove SHALL be 1..65535 and halfmove 0..65535; overflow
-SHALL be reported or handled by an explicitly documented shared policy,
-never silently wrap. The same checked/trusted contract SHALL be defined for
-inconsistent FEN, EP, promotion/editor metadata and cold hash initialization.
+playable payload. Fullmove SHALL be 1..65535 and halfmove 0..65535; clock increments SHALL saturate at 65535, never wrap; undo SHALL restore
+the exact previous values. Checked Board96 accepts a structurally valid playable state (including an
+uncapturable but structurally valid EP target with the moved enemy pawn),
+rejects missing kings, back-rank pawns, opposite check and invalid rights;
+legacy permissive setup/editor metadata is outside this contract. Cold JS
+encoding/decoding requires ready hash tables; warm caches are verified.
 The canonical wire format SHALL NOT require direct native memory layout or
 JS ArrayBuffer alignment, and SHALL NOT contain history, repetition caches,
 promoted-editor sidecars, stale caches or uninitialized bytes.

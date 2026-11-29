@@ -362,6 +362,24 @@ export function compactPerft(pos: Position, depth: number): number | undefined {
     }
     if (attacked(bb, root.king[1 - root.turn], root.turn * 12, { lo: allLo, hi: allHi }))
         return undefined;
+    return visitCompact(root, depth);
+}
+
+/** Private perft adapter consumes native Board96 words directly. The
+ * compact depth workspace intentionally omits clocks/hash and uses its
+ * measured standard-only traversal. No legacy Board is constructed. */
+export function compactPerft96(w: Uint32Array, depth: number): number | undefined {
+    if ((w[19] >>> 16 & 255) || !a.magicTablesLoaded() || depth < 2) return undefined;
+    const root=state(), bb=root.bb;
+    for(let i=0;i<12;i++)bb[i]=w[i];
+    bb[12]=w[14];bb[13]=w[15];bb[14]=w[12];bb[15]=w[13];
+    root.king[0]=(w[16]>>>8)&255;root.king[1]=w[16]&255;
+    root.turn=1-((w[17]>>>16)&255);root.rights=w[17]>>>24;
+    const ep=w[18]&255;root.ep=ep===255?-1:ep;
+    return visitCompact(root, depth);
+}
+
+function visitCompact(root: State, depth: number): number {
     const states = [root, ...Array.from({ length: depth - 1 }, state)], lists = Array.from({ length: depth - 1 }, () => new Uint32Array(256));
     function visit(ply: number): number {
         const s = states[ply];
