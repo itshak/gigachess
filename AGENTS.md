@@ -56,7 +56,7 @@ node --expose-gc bench/bench-real.mjs           # Full 20-run median verificatio
 
 ### 2. Exact Parity (Non-Negotiable)
 - GigaChess maintains **100% exact parity** with `chess.js` on SAN/FEN/game state rules and `chessops` on legal movegen.
-- **NEVER** break the public API contracts or change movegen without running the complete test suite (`npm test`).
+- Preserve public APIs by default. The pre-1.0 compact-core change permits narrowly scoped, performance-proven API breaks with explicit release acceptance, migration documentation and downstream checks. Never change movegen or API without running the complete test suite (`npm test`).
 
 ### 3. License hygiene (MIT-compatible)
 - GigaChess is released under MIT. **NEVER** copy GPL-only or restrictive
@@ -92,7 +92,8 @@ No unconditional fastest claim. The user authorized 0.6.0 publication; the tag w
 ## JS performance release gate (2026-11-25)
 
 Read these in order when improving movegen/perft:
-- openspec/changes/js-movegen-competition-20261125/{proposal.md,design.md,tasks.md}
+- openspec/changes/compact-core-rust-parity-v0.7.0/{proposal.md,design.md,tasks.md}
+- docs/research/superseded-openspec/js-movegen-competition-20261125/{proposal.md,design.md,tasks.md}
 - bench/results/js-perft-phase4-unified-2026-11-25.md
 - bench/results/js-perft-phase5-promotion-2026-11-25.md
 - bench/results/js-phase3-experiments-2026-11-25.md
@@ -147,11 +148,11 @@ gigachess/
 
 ## Mirrored JS/Rust Rules Contract (MANDATORY)
 
-The current maintenance OpenSpec change lives in
-`openspec/changes/dual-engine-hardening-20261123/`. Read its proposal, design,
-research and `specs/mirrored-core-contract/spec.md` before editing chess
-rules, Chess960, FEN, SAN, repetition, hashing, or packed moves. Its peer
-spec is IDENTICAL in `itshak/gigachess-rs` and the golden fixtures are:
+The active OpenSpec change lives in
+`openspec/changes/compact-core-rust-parity-v0.7.0/`. Read its proposal, design,
+carry-forward and `specs/mirrored-core-contract/spec.md` before editing chess
+rules, Chess960, FEN, SAN, repetition, hashing, or packed moves. Compare
+its peer contract in `itshak/gigachess-rs` at v0.2.0. The golden fixtures are:
 
 - JS `tests/position-keys-v1.tsv`, `tests/moves2-v1.tsv`
 - Rust `tests/data/position-keys-v1.tsv`, `tests/data/moves2-v1.tsv`

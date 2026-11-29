@@ -238,10 +238,10 @@ The pure-TypeScript engine and [gigachess-rs](https://github.com/itshak/gigaches
 are separate implementations. JavaScript has **no WebAssembly startup or
 runtime dependency**. Both share the canonical 16-bit moves2, king-to-rook
 castling, null sentinel `0xffff`, Polyglot vectors and Chess960 rook-file hash
-seed. See the [mirrored core contract](openspec/changes/dual-engine-hardening-20261123/specs/mirrored-core-contract/spec.md)
+seed. See the [mirrored core contract](openspec/changes/compact-core-rust-parity-v0.7.0/specs/mirrored-core-contract/spec.md)
 and the shared `tests/position-keys-v1.tsv` / `tests/moves2-v1.tsv` fixtures.
 
 Benchmark numbers above describe specific workloads on specific hardware; they
 are not a universal ranking across every JavaScript/WASM chess engine. For an
 apples-to-apples pure TypeScript comparison and planned performance experiments,
-see the [maintenance research](openspec/changes/dual-engine-hardening-20261123/research.md).
+see the [maintenance research](docs/research/superseded-openspec/dual-engine-hardening-20261123/research.md).
