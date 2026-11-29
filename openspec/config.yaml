@@ -14,8 +14,8 @@ context: |
 
   Peer repository: https://github.com/itshak/gigachess-rs (native Rust).
   The two engines MUST preserve identical chess semantics and binary contracts.
-  See the live OpenSpec change dual-engine-hardening-20261123 and its mirrored
-  `specs/mirrored-core-contract/spec.md` in BOTH repositories before changes
+  See the active OpenSpec change compact-core-rust-parity-v0.7.0 and the
+  mirrored-core-contract specification in the Rust repository before changes
   to board rules, Chess960, castling, moves2, null moves, repetition or hashing.
 
 rules:
