@@ -82,3 +82,6 @@ Sliding piece attacks (Bishop, Rook, Queen) use Black Magic bitboard lookups for
 - [ADR-015: GigaChess Branding](openspec/adr/015-gigachess-rename.md)
 - [ADR-016: Engine Architecture & Bitboard Optimizations](openspec/adr/016-gigachess-engine-architecture-and-optimizations.md)
 - [ADR-017: Rust-Mirrored Native Board API & Chess960 Zobrist](openspec/adr/017-rust-mirrored-native-board-api-and-chess960-zobrist.md)
+
+
+**Policy update:** [ADR-021](openspec/adr/021-native-first-performance-versioning-and-shared-board.md) defines native-first performance, versioning and the Rust-shaped 96B Board reference. Previous compatibility-first Board selection is superseded.

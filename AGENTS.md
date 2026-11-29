@@ -56,7 +56,7 @@ node --expose-gc bench/bench-real.mjs           # Full 20-run median verificatio
 
 ### 2. Exact Parity (Non-Negotiable)
 - GigaChess maintains **100% exact parity** with `chess.js` on SAN/FEN/game state rules and `chessops` on legal movegen.
-- Preserve public APIs by default. The pre-1.0 compact-core change permits narrowly scoped, performance-proven API breaks with explicit release acceptance, migration documentation and downstream checks. Never change movegen or API without running the complete test suite (`npm test`).
+- Follow [ADR-021](openspec/adr/021-native-first-performance-versioning-and-shared-board.md): native API performance and architecture take precedence over pre-1.0 backward compatibility. Breaking native changes use a new minor before 1.0 and major afterwards; document migration for every release. Keep chess.js/chessops adapters separate. Run the complete test suite for all API or movegen changes.
 
 ### 3. License hygiene (MIT-compatible)
 - GigaChess is released under MIT. **NEVER** copy GPL-only or restrictive
@@ -167,8 +167,7 @@ Polyglot uses **pseudo-legal** en-passant reachability. FIDE repetition uses
 Neither engine may silently redefine these contracts alone.
 
 GigaChess JS must remain pure JS/TS, no required WASM import or startup wait.
-Rust maintains its own optimized native implementation; identical *semantics*
-do not require identical internal structures or perft algorithms.
+Rust maintains its own optimized native implementation. Prefer the shared logical Board and benchmark Rust-shaped 96B native JS storage first per ADR-021; specialized perft algorithms may differ. Rust native Color is Black=0, White=1; current JS is the reverse. Explicit conversion is required until a joint binary contract is adopted.
 All new rules require paired fixtures and independent parity verification.
 
 ### Phase 6 continuation
