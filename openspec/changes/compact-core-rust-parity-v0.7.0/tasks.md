@@ -1,7 +1,7 @@
 ## 1. Freeze evidence and joint contract
 - [ ] 1.1 Pin Rust v0.2.0, npm 0.6.0, RC d8a9e05 and peer builds; verify previous artifacts and baseline outputs.
 - [ ] 1.2 Reconcile prior-candidate tasks and port inventory; retain negative results and classify every outstanding hypothesis as test/reject/defer with rationale.
-- [ ] 1.3 Agree Board96 v1 offsets, LE, sentinels, absent rights, cache validity, clock overflow and editor/setup policy with Rust; assert matching fixture digest.
+- [x] 1.3 Agree Board96 v1 offsets, LE, sentinels, absent rights, cache validity, clock overflow and editor/setup policy with Rust; assert matching fixture digest.
 - [ ] 1.4 Inventory all native signatures, Color uses, mutable fields, aliases, functional Position users, adapters, package exports and actual downstream lockfiles; specify migration.
 
 ## 2. Native Board implementation and selection
@@ -25,7 +25,7 @@
 
 ## 4. Correctness and performance acceptance
 - [ ] 4.1 Run complete npm test/typecheck/build, all 24 official quick gates and extended suites; validate legal sets/order contract, caches, ownership and callback reentrancy.
-- [ ] 4.2 Run all 960 backranks/castles, six deep perft fixtures, exhaustive 65536 words per representative root, invalid binary bytes, cold/late tables and per-ply Rust comparison.
+- [x] 4.2 Run all 960 backranks/castles, six deep perft fixtures, exhaustive 65536 words per representative root, invalid binary bytes, cold/late tables and per-ply Rust comparison.
 - [ ] 4.3 Benchmark native and adapter workloads separately: short/full replay, movegen, make/unmake, notation, PGN/FEN, full/bulk perft, memory, GC and startup; compare 0.6 and prior RC.
 - [ ] 4.4 Run independent Node22/24 Linux/Windows x64/ARM64 and macOS ARM, browser Chromium/Firefox/WebKit long samples and UI simulation, Bun/Deno; investigate earlier cold and Chromium deficits.
 - [ ] 4.5 Run pinned pure-JS competitor matrix and separate WASM data; combine finalists with ablations; record all wins/losses, threshold review and explicit performance-only exceptions.
@@ -39,3 +39,5 @@
 
 ## Initial Board96 implementation status
 Direct native Board96, binary codec and direct replay implemented. The existing root and adapters remain the independent control pending layout selection and migration. Local movegen, notation and undo are implemented but measured selection and acceptance are open. See bench/results/native-board96-round1/REPORT.md.
+
+Round 2: 10/10 corrected CI, Rust 5/5, CBVault 5/5 public workspace. GigaBoard migration staged in its separate feature branch; BlindBase direct decoder and Rust pins staged locally (12/12 isolated codec tests), not full app acceptance. FEN/clone still below RC; task 2.10 remains open.
