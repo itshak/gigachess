@@ -44,7 +44,7 @@ import {
 } from "./packedMove.js";
 import { parseFen, makeFen } from "./fen.js";
 import { parseSan, parseSanCandidates, makeSan, parseUci, makeUci } from "./san.js";
-import { legalMovesInto, forEachLegalMove, countLegalMoves, analyzeCheckContext, isLegal, INITIAL_FEN } from "./chess.js";
+import { legalMovesInto, forEachLegalMove, countLegalMoves, analyzeCheckContext, isLegal, isLegalKnownRole, isNullMoveLegal, INITIAL_FEN } from "./chess.js";
 import type { CheckContext } from "./chess.js";
 
 const PERFT_ADJACENT_FILES = Int32Array.from({length: 64}, (_, square) =>
@@ -261,7 +261,7 @@ export class Board implements BoardLike {
     // Retain zero-copy for aligned words and decode only unaligned input.
     const moves = Board.moveWords(buffer);
     for (let i = 0; i < moves.length; i++) {
-      b.makeMove(moves[i]);
+      b._makeMoveCore(moves[i], true, false);
     }
     return b;
   }
@@ -286,12 +286,25 @@ export class Board implements BoardLike {
     const b = Board.fromFen(startFen, isChess960 ? { chess960: true } : undefined);
     const moves = Board.moveWords(buffer);
     for (let i = 0; i < moves.length; i++) {
-      if (!isLegal(b.pos, unpackToMove(moves[i]))) {
+      if (!b._isLegalReplayWord(moves[i])) {
         throw new Error(`moves2: illegal move at ply ${i + 1}`);
       }
-      b.makeMove(moves[i]);
+      b._makeMoveCore(moves[i], true, false);
     }
     return b;
+  }
+
+  /** Reject noncanonical promotion bits before interpreting the move. */
+  private _isLegalReplayWord(word: number): boolean {
+    if (isNull(word)) return isNullMoveLegal(this);
+    const from = word & 63, to = (word >>> 6) & 63;
+    const promo = word >>> 12;
+    if (promo > 4 || this.colorAt(from) !== this.turn) return false;
+    const role = this.roleAt(from);
+    if (role === undefined) return false;
+    const needsPromotion = role === Role.Pawn && (to >>> 3) === (this.turn === Color.White ? 7 : 0);
+    if (needsPromotion !== (promo !== 0)) return false;
+    return isLegalKnownRole(this, from, to, role);
   }
 
   get board(): Board {
@@ -583,6 +596,12 @@ export class Board implements BoardLike {
    * `Board::make_null_move`.
    */
   makeNullMove(): NullUndo {
+    return this._makeNullMoveCore(true);
+  }
+
+  private _makeNullMoveCore(captureUndo: true): NullUndo;
+  private _makeNullMoveCore(captureUndo: false): void;
+  private _makeNullMoveCore(captureUndo: boolean): NullUndo | void {
     if (zobristTablesLoaded() && this._zobristLo === 0 && this._zobristHi === 0) {
       this.refreshZobrist();
     }
@@ -593,7 +612,7 @@ export class Board implements BoardLike {
     if (ksq >= 0 && !sq.isEmpty(attackersTo(this, ksq, them, this.occupied))) {
       throw new Error("illegal null move: the side to move is in check");
     }
-    const undo: NullUndo = {
+    const undo: NullUndo | undefined = captureUndo ? {
       isNull: true,
       epSquare: this.epSquare,
       castling: this.castling,
@@ -604,7 +623,7 @@ export class Board implements BoardLike {
       checkers: this.checkers,
       zobristLo: this._zobristLo,
       zobristHi: this._zobristHi,
-    };
+    } : undefined;
     // Hash out the old en-passant contribution (relevance uses the mover's
     // pawns, which a pass does not move) before clearing it.
     if (zobristTablesLoaded() && keyLo && keyHi) {
@@ -655,7 +674,9 @@ export class Board implements BoardLike {
    * The method is PRIVATE so ordinary callers cannot corrupt their board.
    * Mirrors gigachess-rs make_move_perft without changing public semantics.
    */
-  private _makeMoveCore(moveWord: number | Move, updateHash: boolean): Undo | NullUndo {
+  private _makeMoveCore(moveWord: number | Move, updateHash: boolean, captureUndo?: true): Undo | NullUndo;
+  private _makeMoveCore(moveWord: number | Move, updateHash: boolean, captureUndo: false): void;
+  private _makeMoveCore(moveWord: number | Move, updateHash: boolean, captureUndo = true): Undo | NullUndo | void {
     // Tables can become ready after this Board was constructed; refresh the
     // pre-move state BEFORE edits, never hash the new state as the old key.
     if (updateHash && zobristTablesLoaded() && this._zobristLo === 0 && this._zobristHi === 0) {
@@ -663,7 +684,7 @@ export class Board implements BoardLike {
     }
     const word = typeof moveWord === "number" ? moveWord : packOf(moveWord);
     // The null sentinel is a first-class pass, not a from/to/promo word.
-    if (isNull(word)) return this.makeNullMove();
+    if (isNull(word)) return captureUndo ? this.makeNullMove() : this._makeNullMoveCore(false);
     const from = word & 0x3f;
     const to = (word >> 6) & 0x3f;
     const promoCode = (word >> 12) & 0x0f;
@@ -685,7 +706,7 @@ export class Board implements BoardLike {
     const prevEpSquare = this.epSquare;
     const prevHalfmoves = this.halfmoves;
     const prevFullmoves = this.fullmoves;
-    const prevKingSq: [number, number] = [this.kingSq[0], this.kingSq[1]];
+    const prevKingSq: [number, number] | undefined = captureUndo ? [this.kingSq[0], this.kingSq[1]] : undefined;
     const prevEpHashable = updateHash && prevEpSquare !== null && zobristTablesLoaded() && epIsHashable(this, prevEpSquare, us);
 
     let plan: CastlingPlan | null = null;
@@ -881,6 +902,7 @@ export class Board implements BoardLike {
       this._zobristHi = zHi;
     }
 
+    if (!captureUndo) return;
     return {
       move: word,
       movingRole,
@@ -894,7 +916,7 @@ export class Board implements BoardLike {
       castlingMask: prevCastlingMask,
       halfmoves: prevHalfmoves,
       fullmoves: prevFullmoves,
-      kingSq: prevKingSq,
+      kingSq: prevKingSq!,
       checkers: prevCheckers,
       zobristLo: prevZobristLo,
       zobristHi: prevZobristHi,
