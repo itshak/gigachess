@@ -9,8 +9,8 @@ const P = 0, N = 2, B = 4, R = 6, Q = 8, K = 10, W = 24, BLACK = 26, ALL = 28;
 const FILE_A = 0x01010101, FILE_H = 0x80808080;
 const bitLo = Int32Array.from({ length: 64 }, (_, s) => s < 32 ? 1 << s : 0);
 const bitHi = Int32Array.from({ length: 64 }, (_, s) => s >= 32 ? 1 << (s - 32) : 0);
-const rookRay = Array.from({ length: 64 }, (_, s) => a.rookAttacks(s, { lo: 0, hi: 0 }));
-const bishopRay = Array.from({ length: 64 }, (_, s) => a.bishopAttacks(s, { lo: 0, hi: 0 }));
+export const rookRay = Array.from({ length: 64 }, (_, s) => a.rookAttacks(s, { lo: 0, hi: 0 }));
+export const bishopRay = Array.from({ length: 64 }, (_, s) => a.bishopAttacks(s, { lo: 0, hi: 0 }));
 const CASTLE = 1 << 19, EP = 1 << 20;
 type State = {
     bb: Int32Array;

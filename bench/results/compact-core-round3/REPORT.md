@@ -62,3 +62,18 @@ in TypeScript behind proven eligibility, test public raw-reference
 semantics and cold path, then extend compact move generation and perft.
 Browser smoke is not a full final browser release acceptance, and Bun/
 Deno, competitors, PGN incremental parser remain outstanding.
+
+## Independent CI results
+Run 46264806196 (c98767a): 10/10 passed. Geometric means of speedup
+over existing Round 2 implementation; all shown candidates won 10/10
+except 104B delta (9/10):
+| Layout | Checked real (fast) | Checked seeded (fast) | Copy-view | Delta |
+|---|---:|---:|---:|---:|
+| 88B | 1.660 | 1.669 | 1.499 | 1.212 |
+| 96B | 1.671 | 1.699 | 1.502 | 1.187 |
+| 104B | 1.632 | 1.656 | 1.449 | 1.134 (delta 9/10) |
+Browser run 46264806205: all 3 succeeded; raw browser baselines in
+browser-ci/. Chromium 159, Firefox 159 and WebKit 27.2 on Linux.
+Browser timing is headless/simulated and not real hardware UI acceptance.
+Select 88B first, 96B retained as near-tied research fallback. Full-copy
+undo is the faster candidate; 28B delta saves private workspace memory.
