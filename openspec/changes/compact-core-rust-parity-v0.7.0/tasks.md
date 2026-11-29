@@ -7,15 +7,15 @@
 
 ## 2. Board layout experiments
 - [ ] 2.1 Implement independent object-baseline, 104B and 96B split32 typed-array candidates with lossless metadata and measured sidecar costs.
-- [ ] 2.2 Prototype 88B packed payload, derive metadata where safe, test overflow/absent rights/Chess960/permissive FEN; reject any lossy encoding.
+- [x] 2.2 Prototype 88B packed payload, derive metadata where safe, test overflow/absent rights/Chess960/permissive FEN; reject any lossy encoding.
 - [ ] 2.3 Prototype flat scalar monomorphic class and contiguous arena; compare Int32/Uint32 layouts, copy/clone, mutation, heap/external memory, JIT and GC.
 - [ ] 2.4 Evaluate derived occupancy, overlapping role planes and compressed role decoding separately; preserve promoted state and cold behavior.
 - [ ] 2.5 Compare compatible live views/setters with potential breaking APIs; test independent ownership, subclasses, copyFrom/loadFen and compatibility adapters.
-- [ ] 2.6 Select and document measured board layout finalists; record rejected layouts and actual payload versus retained heap.
+- [x] 2.6 Select and document measured board layout finalists; record rejected layouts and actual payload versus retained heap.
 
 ## 3. Mutation and replay
 - [ ] 3.1 Port role-known XOR mutation and compare quiet/capture and color/role specialization with current clear/put.
-- [ ] 3.2 Implement special-move fallback, compact castling rights/rook metadata, EP relevance, promotion, null and correct incremental checkers/hash.
+- [x] 3.2 Implement special-move fallback, compact castling rights/rook metadata, EP relevance, promotion, null and correct incremental checkers/hash.
 - [x] 3.3 Separate transition from undo capture, test reversible compact undo and reusable private scratch without public aliasing.
 - [x] 3.4 Implement and benchmark full-state undo-free trusted replay and checked packed-word validation/replay, including unaligned LE bytes, odd-length rejection and first illegal ply.
 - [ ] 3.5 Test hash-delta and side/role indexing, pawn-home/fixed deltas, castle deltas and guarded checkers refresh; retain only measured wins.

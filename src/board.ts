@@ -1,4 +1,5 @@
 import { compactPerft } from "./perftCompact.js";
+import { tryCompactReplay, COMPACT_TRUSTED_MIN_PLIES, COMPACT_CHECKED_MIN_PLIES } from "./compactReplay.js";
 // src/board.ts — stateful high-performance Board class and bitboard operations
 // Mirrors gigachess::Board in Rust (ADR-001, ADR-003).
 
@@ -46,6 +47,8 @@ import { parseFen, makeFen } from "./fen.js";
 import { parseSan, parseSanCandidates, makeSan, parseUci, makeUci } from "./san.js";
 import { legalMovesInto, forEachLegalMove, countLegalMoves, analyzeCheckContext, isLegal, isLegalKnownRole, isNullMoveLegal, INITIAL_FEN } from "./chess.js";
 import type { CheckContext } from "./chess.js";
+
+const MOVES2_NATIVE_LE = new Uint8Array(new Uint16Array([1]).buffer)[0] === 1;
 
 const PERFT_ADJACENT_FILES = Int32Array.from({length: 64}, (_, square) =>
   ((square & 7) !== 0 ? 1 << ((square - 1) & 31) : 0) |
@@ -260,10 +263,8 @@ export class Board implements BoardLike {
     // moves2 is little-endian; a Uint8Array slice may have an odd byte offset.
     // Retain zero-copy for aligned words and decode only unaligned input.
     const moves = Board.moveWords(buffer);
-    for (let i = 0; i < moves.length; i++) {
-      b._makeMoveCore(moves[i], true, false);
-    }
-    return b;
+    if (moves.length >= COMPACT_TRUSTED_MIN_PLIES && tryCompactReplay(b, moves, false)) return b;
+    return Board._replayReference(b, moves, false);
   }
 
   /** Decode a moves2 byte stream, including unaligned Uint8Array views. */
@@ -271,7 +272,7 @@ export class Board implements BoardLike {
     if (buffer instanceof Uint16Array) return buffer;
     if (buffer.byteLength & 1) throw new Error("moves2: truncated 16-bit word");
     const length = buffer.byteLength >>> 1;
-    if ((buffer.byteOffset & 1) === 0) {
+    if (MOVES2_NATIVE_LE && (buffer.byteOffset & 1) === 0) {
       return new Uint16Array(buffer.buffer, buffer.byteOffset, length);
     }
     const words = new Uint16Array(length);
@@ -283,8 +284,14 @@ export class Board implements BoardLike {
   static fromMoves2Checked(buffer: Uint16Array | Uint8Array, startFen: string = INITIAL_FEN, isChess960 = false): Board {
     const b = Board.fromFen(startFen, isChess960 ? { chess960: true } : undefined);
     const moves = Board.moveWords(buffer);
+    if (moves.length >= COMPACT_CHECKED_MIN_PLIES && tryCompactReplay(b, moves, true)) return b;
+    return Board._replayReference(b, moves, true);
+  }
+
+  /** Reference transition for unsupported or permissive positions. */
+  private static _replayReference(b: Board, moves: Uint16Array, checked: boolean): Board {
     for (let i = 0; i < moves.length; i++) {
-      if (!b._isLegalReplayWord(moves[i])) {
+      if (checked && !b._isLegalReplayWord(moves[i])) {
         throw new Error(`moves2: illegal move at ply ${i + 1}`);
       }
       b._makeMoveCore(moves[i], true, false);
