@@ -44,21 +44,21 @@ Perft measures legal move-tree traversal, not AI search strength.
 - **Compact and correct:** independent packed 16-bit moves, checked replay, incremental Polyglot hashes, FIDE repetition keys and reversible moves.
 - **MIT licensed:** use in open-source or commercial projects.
 
-### GigaChess 0.7.0 release candidate
+### GigaChess 0.7.0 — shared native Board96
 
-The 0.7.0 candidate replaces the old native API with a single directly
+Version 0.7.0 replaces the old native API with a single directly
 operated **96-byte Board96** payload matching GigaChess Rust 0.3.0's
 little-endian interchange format. JavaScript object overhead is additional.
 There is no legacy playable fallback. The chess.js and chessops-style
 interfaces also use Board96 for play.
 
 Across ten independently tested Node 22/24 configurations (Linux and
-Windows x64/ARM64, macOS ARM64), the candidate improves median throughput
+Windows x64/ARM64, macOS ARM64), 0.7.0 improves median throughput
 versus npm 0.6.0 by 1.84× for checked replay, 1.67× for trusted replay,
 2.08× for SAN and 1.29× for make/undo. FEN parsing and some clone/perft
 lanes remain slower; see the full ranges, not just the wins.
 
-[Candidate evidence](bench/results/native-board96-round4/REPORT.md) ·
+[0.7.0 benchmark and correctness evidence](bench/results/native-board96-round4/REPORT.md) ·
 [Migration guide](docs/MIGRATION-v0.7.0.md)
 
 ### Optimized pure-JavaScript Board

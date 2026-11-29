@@ -60,3 +60,5 @@ See bench/results/native-board96-round4/REPORT.md. Final acceptance remains
 open; the round-3 full matrix is green but not the round-4 source.
 
 Round 4 final: 10/10 Node matrix on 8af790a, browser and peer lanes green on e83d169 (test-only changes afterwards); direct Board96 package smoke and legacy export rejection passed. Documentation and raw evidence updated. Performance exception review and downstream full native acceptance remain open.
+
+Library release requested after disclosure of performance tradeoffs. 991b449 exact Node matrix 10/10; e83d169 browser 3/3 and release evidence 8/8 (same production source). GigaBoard integration/benchmark 3/3 on 5d48aa4. BlindBase frontend 3046/3046, native compile passed, full native app qualification remains separate. No downstream gate or specific performance exception is falsely marked accepted.

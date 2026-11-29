@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [0.7.0] - Unreleased (release candidate)
+## [0.7.0] - 2026-11-29
 
 ### Added
 - Rust-compatible 96-byte Board96 v1 state, explicit checked little-endian codec, direct field import and caller-owned projections.
@@ -22,7 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Performance and acceptance
 - [Round 4 evidence](bench/results/native-board96-round4/REPORT.md) and [migration](docs/MIGRATION-v0.7.0.md).
-- The exact-source ten-configuration matrix passed; FEN parsing and isolated clone/perft deficits remain documented. Coordinated release remains pending.
+- The exact-source ten-configuration matrix passed; FEN parsing and isolated clone/perft deficits remain documented. Library release proceeds with documented performance tradeoffs; downstream application qualification remains separate.
 
 ## [0.6.0] - 2026-11-26
 
