@@ -6,6 +6,7 @@ import { writeFileSync, mkdirSync, existsSync, readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  Board,
   parseFen,
   makeFen,
   allDests,
@@ -13,6 +14,7 @@ import {
   perft as gigaPerft,
   calculateZobrist,
   ensureZobristLoaded,
+  ensureMagicTablesLoaded,
   makeMove,
 } from "../dist/index.js";
 
@@ -58,6 +60,7 @@ async function loadUltrachess() {
     await u.init();
     return u;
   } catch (e) {
+    console.warn("UltraChess initialization:", String(e));
     return null;
   }
 }
@@ -66,7 +69,7 @@ export async function runVsUltrachess(opts = {}) {
   const iters = opts.iters || 20000;
   const runs = opts.runs || 3;
 
-  await ensureZobristLoaded();
+  await Promise.all([ensureZobristLoaded(), ensureMagicTablesLoaded()]);
   const u = await loadUltrachess();
   if (!u) {
     console.warn("ultrachess not installed or failed to initialize WASM");
@@ -78,6 +81,8 @@ export async function runVsUltrachess(opts = {}) {
   const FEN_IN_CHECK = "rnbqkbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3";
 
   const gigaStart = parseFen(FEN_STARTPOS).value;
+  const gigaStartBoard = new Board(FEN_STARTPOS);
+  const gigaKiwiBoard = new Board(FEN_KIWIPETE);
   const gigaKiwi = parseFen(FEN_KIWIPETE).value;
   const gigaInCheck = parseFen(FEN_IN_CHECK).value;
 
@@ -86,6 +91,9 @@ export async function runVsUltrachess(opts = {}) {
   const uInCheck = await u.Chess.create(FEN_IN_CHECK);
 
   const report = {};
+  // Distinguish setup-only FEN parsing vs in-place WASM load; this is
+  // a diagnostic rather than an identical state-creation contract.
+  if (gigaStartBoard.legalMoves().length !== uStart.moves({raw:true}).length || gigaKiwiBoard.legalMoves().length !== uKiwi.moves({raw:true}).length) throw Error("move count mismatch");
 
   // 1. FEN write
   const gigaFenWrite = timeBenchmark((n) => {
@@ -127,13 +135,13 @@ export async function runVsUltrachess(opts = {}) {
   const mgIters = Math.max(2000, Math.floor(iters / 2));
   const gigaMgStart = timeBenchmark((n) => {
     let d = null;
-    for (let i = 0; i < n; i++) d = allDests(gigaStart);
+    for (let i = 0; i < n; i++) d = gigaStartBoard.legalMoves();
     return d;
   }, mgIters, runs);
 
   const uMgStart = timeBenchmark((n) => {
     let m = null;
-    for (let i = 0; i < n; i++) m = uStart.moves();
+    for (let i = 0; i < n; i++) m = uStart.moves({raw:true});
     return m;
   }, mgIters, runs);
 
@@ -146,13 +154,13 @@ export async function runVsUltrachess(opts = {}) {
   // 4. Movegen Kiwipete
   const gigaMgKiwi = timeBenchmark((n) => {
     let d = null;
-    for (let i = 0; i < n; i++) d = allDests(gigaKiwi);
+    for (let i = 0; i < n; i++) d = gigaKiwiBoard.legalMoves();
     return d;
   }, mgIters, runs);
 
   const uMgKiwi = timeBenchmark((n) => {
     let m = null;
-    for (let i = 0; i < n; i++) m = uKiwi.moves();
+    for (let i = 0; i < n; i++) m = uKiwi.moves({raw:true});
     return m;
   }, mgIters, runs);
 
@@ -189,7 +197,7 @@ export async function runVsUltrachess(opts = {}) {
   for (let r = 0; r < pRuns; r++) {
     if (typeof global.gc === "function") global.gc();
     const t0 = performance.now();
-    gigaNodes = gigaPerft(gigaStart, perftDepth);
+    gigaNodes = gigaStartBoard.perft(perftDepth);
     gigaPerftSamples.push(performance.now() - t0);
   }
   const gigaPerftMs = median(gigaPerftSamples);
@@ -263,15 +271,7 @@ async function main() {
     console.log("\n" + JSON.stringify(report, null, 2));
   }
 
-  const savePath = opts.save || join(ROOT_DIR, "bench-results", "gigachess-baseline.json");
-  if (existsSync(savePath)) {
-    try {
-      const data = JSON.parse(readFileSync(savePath, "utf8"));
-      data.ultrachess_comparison = report;
-      writeFileSync(savePath, JSON.stringify(data, null, 2) + "\n");
-      console.log(`\nUpdated ${savePath} with vs-ultrachess metrics.`);
-    } catch {}
-  }
+  if (opts.save) writeFileSync(opts.save, JSON.stringify({node:process.version,platform:process.platform,arch:process.arch,...report},null,2)+"\n");
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

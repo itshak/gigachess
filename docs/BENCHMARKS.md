@@ -1,3 +1,13 @@
+# v0.7.0 candidate evidence
+
+The historical v0.6.0 figures below remain pinned historical evidence.
+The exact integrated Round 4 replay benchmark passed all ten Node
+configurations (1.568x trusted / 1.887x checked full-game geometric mean).
+The final combined candidate adds SAN, attack and perft optimization;
+its local 13-lane geometric mean is 1.269x, not yet a release claim.
+See [candidate report](../bench/results/compact-core-release-candidate/REPORT.md)
+for raw evidence, negative results and pending gates.
+
 # GigaChess 0.6.0 benchmark report
 
 ## Pure-JS comparison

@@ -76,3 +76,20 @@ object layout for general mutation and movegen. The 88-byte core is
 used internally only during eligible static replay. The PGN incremental
 parser, competitors, Bun/Deno and full release gates remain outstanding.
 No merge, version bump or publish yet.
+
+## Independent production CI
+Run 46268179635 (feef919): all ten Node configurations passed the complete
+and extended suites, 24 quick gates and public-API A/B. Geometric means vs
+published 0.6.0 root: trusted full 1.568x, checked full 1.887x, trusted 32-ply
+1.378x, checked 32-ply 1.726x, checked 16-ply 1.495x. Each won 10/10.
+Trusted single-ply 0.967x (min 0.797x, 5/10 wins); other short lanes
+mostly improved. Do not hide outliers. Round 5 restores inline reference
+loops, improves generic attacks and tests a fresh combined build.
+
+Browser run 46268179619: 3/3 correctness passed. Pilot median ratios
+for full checked replay Firefox 1.60x, WebKit 3.00x, Chromium 3.86x.
+Movegen Firefox 1.00x, WebKit 0.875x, Chromium 0.717x. Short samples
+were subject to coarse browser clocks and JIT effects; these are
+unresolved performance observations, not proof of final regressions or
+permission to discard them. Repeat with longer samples and warmup.
+Raw artifacts archived in ci/ and browser-ci/.

@@ -12,7 +12,12 @@ function snap(b){
     clocks:[b.halfmoves,b.fullmoves],turn:b.turn,ep:b.epSquare,isChess960:b.isChess960};
 }
 function reference(words,fen,checked=false,chess960=false){
-  return Board._replayReference(Board.fromFen(fen??new Board().toFen(),chess960?{chess960:true}:undefined),words,checked);
+  const b=Board.fromFen(fen??new Board().toFen(),chess960?{chess960:true}:undefined);
+  for(let i=0;i<words.length;i++){
+    if(checked&&!b._isLegalReplayWord(words[i]))throw new Error('moves2: illegal move at ply '+(i+1));
+    b._makeMoveCore(words[i],true,false);
+  }
+  return b;
 }
 function equal(words,fen,checked=false,chess960=false){
   const expected=reference(words,fen,checked,chess960);

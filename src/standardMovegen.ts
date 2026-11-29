@@ -6,8 +6,8 @@ import * as a from "./attacks.js";
 import { getCastlingMask } from "./castling.js";
 const bitLo = Int32Array.from({ length: 64 }, (_, s) => s < 32 ? 1 << s : 0);
 const bitHi = Int32Array.from({ length: 64 }, (_, s) => s >= 32 ? 1 << (s - 32) : 0);
-const rr = Array.from({ length: 64 }, (_, s) => a.rookAttacks(s, { lo: 0, hi: 0 }));
-const br = Array.from({ length: 64 }, (_, s) => a.bishopAttacks(s, { lo: 0, hi: 0 }));
+const rr = a.emptyRookRays;
+const br = a.emptyBishopRays;
 const KLO=new Int32Array(64),KHI=new Int32Array(64),NLO=new Int32Array(64),NHI=new Int32Array(64),PLO=new Int32Array(128),PHI=new Int32Array(128);
 for(let i=0;i<64;i++){
  const k=a.kingAttacks(i),n=a.knightAttacks(i);

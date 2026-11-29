@@ -27,8 +27,11 @@ export async function runBrowser(apiURL){
   };
   const samples={};
   for(const [name,fn] of Object.entries(workloads)){
-    fn();fn();const raw=[];
-    for(let r=0;r<8;r++){const t=performance.now();for(let i=0;i<10;i++)fn();raw.push(performance.now()-t);}
+    for(let i=0;i<60;i++)fn();const raw=[];
+    // Fixed repetitions give >100ms samples for fast operations on most
+    // runners and eliminate 1ms timer quantization from the pilot.
+    const reps=name==="movegen"?400:name==="san"?200:name==="fen"?120:200;
+    for(let r=0;r<8;r++){const t=performance.now();for(let i=0;i<reps;i++)fn();raw.push((performance.now()-t)/reps);}
     samples[name]=raw;
   }
   // Use identical fixed units of chess work per frame with a small DOM
@@ -45,7 +48,7 @@ export async function runBrowser(apiURL){
     el.textContent='position '+frames.length;el.style.width=(320+frames.length%10)+'px';sink+=el.offsetWidth;
     workloads.movegen();workloads.san();workloads.checked();
     cpu.push(performance.now()-t);
-    if(frames.length<40)requestAnimationFrame(tick);else resolve();
+    if(frames.length<90)requestAnimationFrame(tick);else resolve();
   }requestAnimationFrame(tick);});
   await new Promise(r=>setTimeout(r,0));obs?.disconnect();el.remove();
   return {importMs,firstMs,readyMs,first,nodes,boards:boards.length,plies:games.reduce((n,g)=>n+g.words.length,0),digest:games.map(g=>g.hash).join(','),samples,frames,cpu,longTasks:obs?tasks:null,sink};

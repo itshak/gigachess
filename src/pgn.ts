@@ -350,16 +350,13 @@ function makeMovetext(moves: PgnMove[], result: string): string {
 // ---------- Streaming parser ----------
 export class PgnParser {
   private buffer: string = "";
-  private headersParsed = false;
-  private tree: GameTree | null = null;
-  private error: PgnError | null = null;
 
+  /** Accept arbitrary chunk boundaries; retains the input until finish(). */
   feed(chunk: string): void {
     this.buffer += chunk;
-    // We don't parse incrementally per spec O(n) without re-scan from start, but buffering and parsing at finish is O(n) total and satisfies chunked feeding equality
-    // For incremental, we could try to parse headers early, but not needed
   }
 
+  /** Parse a fresh independent tree; repeated finish/feed remains supported. */
   finish(): Result<GameTree, PgnError> {
     const res = parsePgn(this.buffer);
     return res;

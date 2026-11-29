@@ -1,42 +1,41 @@
-// Independent perft-only prototype. No public position mutation.
-// Each ply owns a compact color/role bitboard state and move list.
+// Compact standard-chess perft (MIT GigaChess).
+// Six shared role masks, two color masks; 64B bitboard payload per depth.
+// Private depth-scoped scratch, never exposes hashless positions.
 import type { Position } from "./types.js";
+import type { SquareSet } from "./squareSet.js";
 import { Color } from "./types.js";
 import * as a from "./attacks.js";
 import { popcountParts } from "./squareSet.js";
 import { CASTLE_CLEAR_STD, getCastlingMask } from "./castling.js";
-const P = 0, N = 2, B = 4, R = 6, Q = 8, K = 10, W = 24, BLACK = 26, ALL = 28;
+const P = 0, N = 2, B = 4, R = 6, Q = 8, K = 10, W = 12, BLACK = 14;
 const FILE_A = 0x01010101, FILE_H = 0x80808080;
 const bitLo = Int32Array.from({ length: 64 }, (_, s) => s < 32 ? 1 << s : 0);
 const bitHi = Int32Array.from({ length: 64 }, (_, s) => s >= 32 ? 1 << (s - 32) : 0);
-export const rookRay = Array.from({ length: 64 }, (_, s) => a.rookAttacks(s, { lo: 0, hi: 0 }));
-export const bishopRay = Array.from({ length: 64 }, (_, s) => a.bishopAttacks(s, { lo: 0, hi: 0 }));
+export const rookRay = a.emptyRookRays;
+export const bishopRay = a.emptyBishopRays;
 const CASTLE = 1 << 19, EP = 1 << 20;
-type State = {
-    bb: Int32Array;
-    king: Int8Array;
-    turn: number;
-    ep: number;
-    rights: number;
-};
-function state(): State { return { bb: new Int32Array(30), king: new Int8Array(2), turn: 0, ep: -1, rights: 0 }; }
+type State = { bb: Int32Array; king: Int8Array; turn: number; ep: number; rights: number };
+type AttackMasks = {pLo:number;pHi:number;nLo:number;nHi:number;kLo:number;kHi:number;bLo:number;bHi:number;rLo:number;rHi:number;qLo:number;qHi:number};
+function state(): State { return { bb: new Int32Array(16), king: new Int8Array(2), turn: 0, ep: -1, rights: 0 }; }
 function first(lo: number, hi: number) { return lo !== 0 ? 31 - Math.clz32(lo & -lo) : hi !== 0 ? 63 - Math.clz32(hi & -hi) : -1; }
-function attacked(bb: Int32Array, target: number, enemy: number, occ: {
-    lo: number;
-    hi: number;
-}, removedPawnLo = 0, removedPawnHi = 0): boolean {
+// Six shared role masks plus two color masks; no combined occupancy stored.
+function roleWord(bb: Int32Array, colorOffset: number, index: number) {
+    return bb[index] & bb[W + colorOffset / 6 + (index & 1)];
+}
+function attacked(bb: Int32Array, target: number, enemy: number, occ: SquareSet, removedPawnLo = 0, removedPawnHi = 0) {
+    const enemyLo = bb[W + enemy / 6], enemyHi = bb[W + enemy / 6 + 1];
     const p = a.pawnAttacks((1 - enemy / 12) as Color, target), n = a.knightAttacks(target), k = a.kingAttacks(target);
-    if (((p.lo & bb[enemy + P] & ~removedPawnLo) | (p.hi & bb[enemy + P + 1] & ~removedPawnHi) |
-        (n.lo & bb[enemy + N]) | (n.hi & bb[enemy + N + 1]) | (k.lo & bb[enemy + K]) | (k.hi & bb[enemy + K + 1])) !== 0)
+    if (((p.lo & (bb[P] & enemyLo) & ~removedPawnLo) | (p.hi & (bb[P + 1] & enemyHi) & ~removedPawnHi) |
+        (n.lo & (bb[N] & enemyLo)) | (n.hi & (bb[N + 1] & enemyHi)) | (k.lo & (bb[K] & enemyLo)) | (k.hi & (bb[K + 1] & enemyHi))) !== 0)
         return true;
-    const bLo = bb[enemy + B] | bb[enemy + Q], bHi = bb[enemy + B + 1] | bb[enemy + Q + 1];
+    const bLo = (bb[B] & enemyLo) | (bb[Q] & enemyLo), bHi = (bb[B + 1] & enemyHi) | (bb[Q + 1] & enemyHi);
     const br = bishopRay[target];
     if (((br.lo & bLo) | (br.hi & bHi)) !== 0) {
         const d = a.bishopAttacks(target, occ);
         if (((d.lo & bLo) | (d.hi & bHi)) !== 0)
             return true;
     }
-    const rLo = bb[enemy + R] | bb[enemy + Q], rHi = bb[enemy + R + 1] | bb[enemy + Q + 1];
+    const rLo = (bb[R] & enemyLo) | (bb[Q] & enemyLo), rHi = (bb[R + 1] & enemyHi) | (bb[Q + 1] & enemyHi);
     const rr = rookRay[target];
     if (((rr.lo & rLo) | (rr.hi & rHi)) !== 0) {
         const d = a.rookAttacks(target, occ);
@@ -45,16 +44,38 @@ function attacked(bb: Int32Array, target: number, enemy: number, occ: {
     }
     return false;
 }
-function generate(s: State, out: Uint32Array | null): number {
+function attackedMasks(m: AttackMasks, target: number, us: number, occ: SquareSet, removedPawnLo = 0, removedPawnHi = 0) {
+    const p = a.pawnAttacks(us as Color, target), n = a.knightAttacks(target), k = a.kingAttacks(target);
+    if (((p.lo & m.pLo & ~removedPawnLo) | (p.hi & m.pHi & ~removedPawnHi) |
+        (n.lo & m.nLo) | (n.hi & m.nHi) | (k.lo & m.kLo) | (k.hi & m.kHi)) !== 0)
+        return true;
+    const bLo = m.bLo | m.qLo, bHi = m.bHi | m.qHi;
+    const br = bishopRay[target];
+    if (((br.lo & bLo) | (br.hi & bHi)) !== 0) {
+        const d = a.bishopAttacks(target, occ);
+        if (((d.lo & bLo) | (d.hi & bHi)) !== 0)
+            return true;
+    }
+    const rLo = m.rLo | m.qLo, rHi = m.rHi | m.qHi;
+    const rr = rookRay[target];
+    if (((rr.lo & rLo) | (rr.hi & rHi)) !== 0) {
+        const d = a.rookAttacks(target, occ);
+        if (((d.lo & rLo) | (d.hi & rHi)) !== 0)
+            return true;
+    }
+    return false;
+}
+function generate(s: State, out: Uint32Array | null) {
     const bb = s.bb, us = s.turn, own = us * 12, enemy = 12 - own, ownOcc = W + us * 2, enemyOcc = W + (1 - us) * 2;
     const ownLo = bb[ownOcc], ownHi = bb[ownOcc + 1], enemyLo = bb[enemyOcc], enemyHi = bb[enemyOcc + 1];
-    const occ = { lo: bb[ALL], hi: bb[ALL + 1] }, ks = s.king[us];
+    const occ = { lo: ownLo | enemyLo, hi: ownHi | enemyHi }, ks = s.king[us];
+    const masks={pLo:bb[P]&enemyLo,pHi:bb[P+1]&enemyHi,nLo:bb[N]&enemyLo,nHi:bb[N+1]&enemyHi,kLo:bb[K]&enemyLo,kHi:bb[K+1]&enemyHi,bLo:bb[B]&enemyLo,bHi:bb[B+1]&enemyHi,rLo:bb[R]&enemyLo,rHi:bb[R+1]&enemyHi,qLo:bb[Q]&enemyLo,qHi:bb[Q+1]&enemyHi};
     const pa = a.pawnAttacks(us as Color, ks), na = a.knightAttacks(ks), ka = a.kingAttacks(ks);
-    let checkLo = (pa.lo & bb[enemy + P]) | (na.lo & bb[enemy + N]) | (ka.lo & bb[enemy + K]);
-    let checkHi = (pa.hi & bb[enemy + P + 1]) | (na.hi & bb[enemy + N + 1]) | (ka.hi & bb[enemy + K + 1]);
+    let checkLo = (pa.lo & (bb[P] & enemyLo)) | (na.lo & (bb[N] & enemyLo)) | (ka.lo & (bb[K] & enemyLo));
+    let checkHi = (pa.hi & (bb[P + 1] & enemyHi)) | (na.hi & (bb[N + 1] & enemyHi)) | (ka.hi & (bb[K + 1] & enemyHi));
     // One empty-ray traversal simultaneously finds direct sliding checks and absolute pins.
-    let candLo = (rookRay[ks].lo & (bb[enemy + R] | bb[enemy + Q])) | (bishopRay[ks].lo & (bb[enemy + B] | bb[enemy + Q]));
-    let candHi = (rookRay[ks].hi & (bb[enemy + R + 1] | bb[enemy + Q + 1])) | (bishopRay[ks].hi & (bb[enemy + B + 1] | bb[enemy + Q + 1]));
+    let candLo = (rookRay[ks].lo & ((bb[R] & enemyLo) | (bb[Q] & enemyLo))) | (bishopRay[ks].lo & ((bb[B] & enemyLo) | (bb[Q] & enemyLo)));
+    let candHi = (rookRay[ks].hi & ((bb[R + 1] & enemyHi) | (bb[Q + 1] & enemyHi))) | (bishopRay[ks].hi & ((bb[B + 1] & enemyHi) | (bb[Q + 1] & enemyHi)));
     let pinLo = 0, pinHi = 0;
     for (let half = 0; half < 2; half++) {
         let bits = half === 0 ? candLo : candHi;
@@ -82,7 +103,7 @@ function generate(s: State, out: Uint32Array | null): number {
         while (bits !== 0) {
             const to = half * 32 + 31 - Math.clz32(bits & -bits);
             bits &= bits - 1;
-            if (!attacked(bb, to, enemy, ko)) {
+            if (!attackedMasks(masks, to, us, ko)) {
                 if (out)
                     out[count] = ks | (to << 6) | (5 << 16);
                 count++;
@@ -92,15 +113,15 @@ function generate(s: State, out: Uint32Array | null): number {
     // Standard castling only. With king not in check, the removed-king
     // occupancy safely tests transit and destination; rook is still on edge.
     if ((checkLo | checkHi) === 0 && ks === (us ? 60 : 4)) {
-        const offset = us ? 56 : 0, rights = s.rights >> (us * 2), occupied = us ? occ.hi : occ.lo, rooks = bb[own + R + us];
+        const offset = us ? 56 : 0, rights = s.rights >> (us * 2), occupied = us ? occ.hi : occ.lo, rooks = (bb[R + us] & (us ? ownHi : ownLo));
         if ((rights & 1) && (rooks & (1 << ((offset + 7) & 31))) && !(occupied & (0x60 << (us ? 24 : 0))) &&
-            !attacked(bb, offset + 5, enemy, ko) && !attacked(bb, offset + 6, enemy, ko)) {
+            !attackedMasks(masks, offset + 5, us, ko) && !attackedMasks(masks, offset + 6, us, ko)) {
             if (out)
                 out[count] = ks | ((offset + 6) << 6) | (5 << 16) | CASTLE;
             count++;
         }
         if ((rights & 2) && (rooks & (1 << (offset & 31))) && !(occupied & (0x0e << (us ? 24 : 0))) &&
-            !attacked(bb, offset + 3, enemy, ko) && !attacked(bb, offset + 2, enemy, ko)) {
+            !attackedMasks(masks, offset + 3, us, ko) && !attackedMasks(masks, offset + 2, us, ko)) {
             if (out)
                 out[count] = ks | ((offset + 2) << 6) | (5 << 16) | CASTLE;
             count++;
@@ -116,7 +137,7 @@ function generate(s: State, out: Uint32Array | null): number {
     }
     // Parallel pawn counting for unpinned ordinary moves. Check mask applies
     // after calculating both push steps. Pinned pawns handled individually.
-    let pl = bb[own + P], ph = bb[own + P + 1];
+    let pl = (bb[P] & ownLo), ph = (bb[P + 1] & ownHi);
     if (!out) {
         const l = pl & ~pinLo, h = ph & ~pinHi;
         let oneLo, oneHi, twoLo, twoHi, leftLo, leftHi, rightLo, rightHi;
@@ -208,14 +229,14 @@ function generate(s: State, out: Uint32Array | null): number {
     // their origin squares, excluding the removed enemy pawn from attack tests.
     if (s.ep >= 0) {
         const ep = s.ep, cap = ep - step, orig = a.pawnAttacks((1 - us) as Color, ep);
-        let el = orig.lo & bb[own + P], eh = orig.hi & bb[own + P + 1];
+        let el = orig.lo & (bb[P] & ownLo), eh = orig.hi & (bb[P + 1] & ownHi);
         for (let half = 0; half < 2; half++) {
             let bits = half === 0 ? el : eh;
             while (bits) {
                 const from = half * 32 + 31 - Math.clz32(bits & -bits);
                 bits &= bits - 1;
                 const eo = { lo: (occ.lo & ~(bitLo[from] | bitLo[cap])) | bitLo[ep], hi: (occ.hi & ~(bitHi[from] | bitHi[cap])) | bitHi[ep] };
-                if (!attacked(bb, ks, enemy, eo, bitLo[cap], bitHi[cap])) {
+                if (!attackedMasks(masks, ks, us, eo, bitLo[cap], bitHi[cap])) {
                     if (out)
                         out[count] = from | (ep << 6) | EP;
                     count++;
@@ -224,9 +245,9 @@ function generate(s: State, out: Uint32Array | null): number {
         }
     }
     for (let role = 1; role <= 4; role++) {
-        const idx = own + role * 2;
+        const idx = role * 2;
         for (let half = 0; half < 2; half++) {
-            let bits = bb[idx + half];
+            let bits = (bb[idx + half] & (half ? ownHi : ownLo));
             while (bits) {
                 const lsb = bits & -bits, from = half * 32 + 31 - Math.clz32(lsb);
                 bits &= bits - 1;
@@ -242,10 +263,11 @@ function generate(s: State, out: Uint32Array | null): number {
                 else
                     for (let h = 0; h < 2; h++) {
                         let ts = h === 0 ? dl : dh;
-                        while (ts) {
-                            const to = h * 32 + 31 - Math.clz32(ts & -ts);
-                            ts &= ts - 1;
-                            out[count++] = from | (to << 6) | (role << 16);
+                        const base=from|(role<<16),off=h*32+31;
+                        while(ts){
+                            const first=off-Math.clz32(ts&-ts);ts&=ts-1;
+                            out[count++]=base|(first<<6);
+                            if(ts){const second=off-Math.clz32(ts&-ts);ts&=ts-1;out[count++]=base|(second<<6);}
                         }
                     }
             }
@@ -255,50 +277,37 @@ function generate(s: State, out: Uint32Array | null): number {
 }
 function play(s: State, t: State, m: number) {
     const bb = t.bb;
-    bb.set(s.bb);
-    t.king.set(s.king);
-    const us = s.turn, own = us * 12, enemy = 12 - own, ownOcc = W + us * 2, enemyOcc = W + (1 - us) * 2;
+    for(let i=0;i<16;i++)bb[i]=s.bb[i];
+    t.king[0]=s.king[0];t.king[1]=s.king[1];
+    const us = s.turn, ownOcc = W + us * 2, enemyOcc = W + (1 - us) * 2;
     const from = m & 63, to = (m >> 6) & 63, role = (m >> 16) & 7, promo = (m >> 12) & 15;
     const fl = bitLo[from], fh = bitHi[from], tl = bitLo[to], th = bitHi[to];
-    const idx = own + role * 2, final = own + (promo || role) * 2;
-    bb[idx] &= ~fl;
-    bb[idx + 1] &= ~fh;
-    bb[final] |= tl;
-    bb[final + 1] |= th;
-    bb[ownOcc] = (bb[ownOcc] & ~fl) | tl;
-    bb[ownOcc + 1] = (bb[ownOcc + 1] & ~fh) | th;
-    if (role === 5)
-        t.king[us] = to;
-    if (m & CASTLE) {
-        const rf = to > from ? from + 3 : from - 4, rt = to > from ? from + 1 : from - 1;
-        const rl = bitLo[rf] | bitLo[rt], rh = bitHi[rf] | bitHi[rt];
-        bb[own + R] ^= rl;
-        bb[own + R + 1] ^= rh;
-        bb[ownOcc] ^= rl;
-        bb[ownOcc + 1] ^= rh;
-    }
-    else {
+    if (!(m & CASTLE)) {
         const cap = m & EP ? to + (us ? 8 : -8) : to, cl = bitLo[cap], ch = bitHi[cap];
         if (((bb[enemyOcc] & cl) | (bb[enemyOcc + 1] & ch)) !== 0) {
             bb[enemyOcc] &= ~cl;
             bb[enemyOcc + 1] &= ~ch;
-            for (let r = enemy; r < enemy + 12; r += 2)
-                if (((bb[r] & cl) | (bb[r + 1] & ch)) !== 0) {
-                    bb[r] &= ~cl;
-                    bb[r + 1] &= ~ch;
-                    break;
-                }
+            const half=cap>>>5,bit=1<<(cap&31);
+            for(let r=half;r<12;r+=2)if(bb[r]&bit){bb[r]&=~bit;break;}
         }
     }
-    bb[ALL] = bb[W] | bb[BLACK];
-    bb[ALL + 1] = bb[W + 1] | bb[BLACK + 1];
+    const idx = role * 2, final = (promo || role) * 2;
+    if(promo){bb[idx]&=~fl;bb[idx+1]&=~fh;bb[final]|=tl;bb[final+1]|=th;}
+    else{bb[idx]^=fl|tl;bb[idx+1]^=fh|th;}
+    bb[ownOcc]^=fl|tl;bb[ownOcc+1]^=fh|th;
+    if (role === 5) t.king[us] = to;
+    if (m & CASTLE) {
+        const rf = to > from ? from + 3 : from - 4, rt = to > from ? from + 1 : from - 1;
+        const rl = bitLo[rf] | bitLo[rt], rh = bitHi[rf] | bitHi[rt];
+        bb[R] ^= rl; bb[R+1] ^= rh;
+        bb[ownOcc] ^= rl; bb[ownOcc+1] ^= rh;
+    }
     t.rights = s.rights & CASTLE_CLEAR_STD[from] & CASTLE_CLEAR_STD[to];
     t.turn = 1 - us;
     t.ep = -1;
     if (role === 0 && Math.abs(to - from) === 16) {
         const adjL = ((to & 7) > 0 ? bitLo[to - 1] : 0) | ((to & 7) < 7 ? bitLo[to + 1] : 0), adjH = ((to & 7) > 0 ? bitHi[to - 1] : 0) | ((to & 7) < 7 ? bitHi[to + 1] : 0);
-        if (((adjL & bb[enemy + P]) | (adjH & bb[enemy + P + 1])) !== 0)
-            t.ep = (from + to) >> 1;
+        if (((adjL & bb[P] & bb[enemyOcc]) | (adjH & bb[P+1] & bb[enemyOcc+1])) !== 0) t.ep = (from + to) >> 1;
     }
 }
 export function compactPerft(pos: Position, depth: number): number | undefined {
@@ -327,18 +336,17 @@ export function compactPerft(pos: Position, depth: number): number | undefined {
         bb[W + c * 2] = occ.lo;
         bb[W + c * 2 + 1] = occ.hi;
         for (let r = 0; r < 6; r++) {
-            bb[c * 12 + r * 2] = roles[r].lo & occ.lo;
-            bb[c * 12 + r * 2 + 1] = roles[r].hi & occ.hi;
+            bb[r * 2] = roles[r].lo;
+            bb[r * 2 + 1] = roles[r].hi;
         }
-        const ki = c * 12 + K;
-        if (popcountParts(bb[ki], bb[ki + 1]) !== 1)
+        const ki = K;
+        if (popcountParts(bb[ki] & occ.lo, bb[ki + 1] & occ.hi) !== 1)
             return undefined;
-        root.king[c] = first(bb[ki], bb[ki + 1]);
+        root.king[c] = first(bb[ki] & occ.lo, bb[ki + 1] & occ.hi);
         if (b.kingSq && b.kingSq[c] >= 0 && b.kingSq[c] !== root.king[c])
             return undefined;
     }
-    bb[ALL] = b.occupied.lo;
-    bb[ALL + 1] = b.occupied.hi;
+    const allLo = b.occupied.lo, allHi = b.occupied.hi;
     if ((b.pawn.lo & 255) || (b.pawn.hi & 0xff000000))
         return undefined;
     root.turn = pos.turn;
@@ -348,11 +356,11 @@ export function compactPerft(pos: Position, depth: number): number | undefined {
         if (!Number.isInteger(root.ep) || root.ep > 63)
             return undefined;
         const cap = root.ep + (root.turn ? 8 : -8), enemy = (1 - root.turn) * 12;
-        if ((root.ep >> 3) !== (root.turn ? 2 : 5) || ((bitLo[root.ep] & bb[ALL]) | (bitHi[root.ep] & bb[ALL + 1])) !== 0 ||
-            ((bitLo[cap] & bb[enemy + P]) | (bitHi[cap] & bb[enemy + P + 1])) === 0)
+        if ((root.ep >> 3) !== (root.turn ? 2 : 5) || ((bitLo[root.ep] & allLo) | (bitHi[root.ep] & allHi)) !== 0 ||
+            ((bitLo[cap] & roleWord(bb, enemy, P)) | (bitHi[cap] & roleWord(bb, enemy, P + 1))) === 0)
             return undefined;
     }
-    if (attacked(bb, root.king[1 - root.turn], root.turn * 12, { lo: bb[ALL], hi: bb[ALL + 1] }))
+    if (attacked(bb, root.king[1 - root.turn], root.turn * 12, { lo: allLo, hi: allHi }))
         return undefined;
     const states = [root, ...Array.from({ length: depth - 1 }, state)], lists = Array.from({ length: depth - 1 }, () => new Uint32Array(256));
     function visit(ply: number): number {

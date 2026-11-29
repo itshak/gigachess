@@ -1,0 +1,118 @@
+name: compact-core release evidence
+on:
+  push:
+    branches: ['perf/compact-core-rust-parity-v0.7.0']
+    paths:
+      - 'src/**'
+      - 'bench/compact-core/**'
+      - 'package.json'
+      - '.github/workflows/compact-core-release-evidence.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  competitors:
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, windows-11-arm, macos-15]
+    runs-on: ${{ matrix.os }}
+    env:
+      GIT_LFS_SKIP_SMUDGE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/checkout@v4
+        with:
+          repository: drumevp/chess-engine
+          ref: 0bfd032c197dde4dddfcf0810f036cdf78bb8b45
+          path: tmp/drumevp
+          lfs: false
+          persist-credentials: false
+      - name: Pin peer tools and registry package
+        shell: bash
+        run: |
+          mkdir -p tmp/peer-tools tmp/peer-package tmp/evidence
+          npm install --prefix tmp/peer-tools --ignore-scripts --no-audit --no-fund tsx@4.20.6
+          npm pack @drumevp/chess-engine@1.3.2 --pack-destination tmp/peer-package
+          tar -xzf tmp/peer-package/drumevp-chess-engine-1.3.2.tgz -C tmp/peer-package
+      - name: Correctness-gated native peer comparisons
+        shell: bash
+        run: |
+          git rev-parse HEAD > tmp/evidence/commit.txt
+          node --expose-gc --import ./tmp/peer-tools/node_modules/tsx/dist/loader.mjs bench/bench-competitive.mjs --drumevp tmp/drumevp --published tmp/peer-package/package/dist/index.js --gigachess-fast --quick --runs 5 --json tmp/evidence/competitive.json
+          node --expose-gc bench/vs-ultrachess.mjs --iters 20000 --runs 7 --save tmp/evidence/wasm-warm.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compact-core-peers-${{ matrix.os }}
+          path: tmp/evidence/
+  deep-perft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: |
+          mkdir -p tmp/evidence
+          node bench/compact-core/deep-perft.mjs > tmp/evidence/deep-perft.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compact-core-deep-perft
+          path: tmp/evidence/
+  rust-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: itshak/gigachess-rs
+          ref: e95637db2fa7981a3e094c806b36b954278705a1
+          path: tmp/rust-contract
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Verify pinned cross-language fixtures
+        run: |
+          cmp tests/data/replay-state-v1.tsv tmp/rust-contract/tests/data/replay-state-v1.tsv
+          cd tmp/rust-contract
+          cargo test --locked --release --test release_contract --test chess960 --test repetition_parity
+  runtimes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.10
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.6.0
+      - run: npm ci
+      - run: npm run build
+      - run: |
+          mkdir -p tmp/rc-package tmp/rc-installed
+          npm pack --pack-destination tmp/rc-package
+          npm install --prefix tmp/rc-installed --ignore-scripts --no-audit --no-fund ./tmp/rc-package/gigachess-0.7.0.tgz
+          cp bench/compact-core/release-smoke.mjs tmp/rc-installed/smoke.mjs
+          cd tmp/rc-installed
+          bun --version
+          bun smoke.mjs
+          deno --version
+          deno run --allow-read --allow-env --node-modules-dir=manual smoke.mjs
