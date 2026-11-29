@@ -24,3 +24,29 @@ identical, 804/804 perft parity. One deliberately malformed Chess960 FEN
 with a nonexistent rook right is rejected strictly (1201/1202 agreement).
 Release gates, complete downstream app acceptance and performance review
 remain outstanding.
+
+## Completed Node matrix — 8af790a, run 46294458362
+10/10 jobs passed, including npm test, Board96, extended perft/movegen,
+official quick gates, clean package installation and benchmarks.
+Randomized chess.js differential: 118,380 plies, zero mismatches.
+All ratios below are candidate/baseline throughput; higher is better.
+
+| Workload | npm 0.6 median | min–max | previous optimized control median |
+|---|---:|---:|---:|
+| Checked replay | 1.835 | 1.727–2.327 | 1.041 |
+| Trusted replay | 1.674 | 1.494–1.928 | 1.079 |
+| SAN | 2.077 | 1.850–2.454 | 1.136 |
+| Make/undo | 1.294 | 1.176–1.433 | 1.197 |
+| Movegen | 1.055 | 1.000–1.102 | 1.034 |
+| FEN output | 1.037 | 0.994–1.184 | 1.027 |
+| Perft | 1.008 | 0.846–1.063 | 0.958 |
+| Owned list | 0.982 | 0.848–1.033 | 0.979 |
+| Clone | 0.957 | 0.317–1.098 | 0.909 |
+| FEN parse | 0.865 | 0.840–1.150 | 0.843 |
+| Parse boundary | 0.753 | 0.686–1.092 | 0.735 |
+
+The scanner improved the median parse lane relative to round 3, but these
+are different CI runs, not an isolated scanner ablation. The regressions
+are release exceptions requiring explicit disposition, not correctness waivers.
+Browser and release evidence jobs on e83d169 passed; 8af790a changed only
+regression tests. GigaBoard c360e5c integration passed on Linux, macOS and Windows.
