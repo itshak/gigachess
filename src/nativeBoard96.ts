@@ -13,6 +13,8 @@ export const BOARD96_SIZE=96;
 export const BOARD96_VERSION=1;
 export const enum NativeColor { Black=0, White=1 }
 const P=0,N=2,B=4,R=6,Q=8,K=10,O=12,H=20,C=22;
+const rightsClear=new Uint8Array(64).fill(15);
+rightsClear[0]=13;rightsClear[4]=12;rightsClear[7]=14;rightsClear[56]=7;rightsClear[60]=3;rightsClear[63]=11;
 const lo=Int32Array.from({length:64},(_,s)=>s<32?1<<s:0);
 const hi=Int32Array.from({length:64},(_,s)=>s>=32?1<<(s-32):0);
 const alg=(s:number)=>String.fromCharCode(97+(s&7),49+(s>>>3));
@@ -28,8 +30,7 @@ const hit=(bb:SquareSet,s:number)=>!!((bb.lo&lo[s])|(bb.hi&hi[s]));
 function roleAt(w:Uint32Array,s:number):number {
   const h=s>>>5,b=1<<(s&31);
   if(!((w[O+h]|w[O+2+h])&b))return -1;
-  for(let r=0;r<12;r+=2)if(w[r+h]&b)return r>>>1;
-  return -1;
+  return w[P+h]&b?0:w[N+h]&b?1:w[B+h]&b?2:w[R+h]&b?3:w[Q+h]&b?4:5;
 }
 function clear(w:Uint32Array,i:number,s:number){w[i]&=~lo[s];w[i+1]&=~hi[s];}
 function put(w:Uint32Array,i:number,s:number){w[i]|=lo[s];w[i+1]|=hi[s];}
@@ -84,12 +85,12 @@ export function castleLegal(w:Uint32Array,m:Uint32Array,side:number,from:number,
   const final={lo:(o.lo&~(lo[from]|lo[to]))|lo[rt]|lo[kt],hi:(o.hi&~(hi[from]|hi[to]))|hi[rt]|hi[kt]};
   return !attacked(w,kt,1-side,final);
 }
-function legal(w:Uint32Array,m:Uint32Array,word:number):boolean{
+function legal(w:Uint32Array,m:Uint32Array,word:number,knownRole=-1):boolean{
   if(!Number.isInteger(word)||word<0||word>65535)return false;
   if(word===65535)return !(w[C]|w[C+1]);
   const side=byte(m,70),enemy=1-side,own=O+2*side,opp=O+2*enemy,from=word&63,to=(word>>>6)&63,promo=word>>>12;
   if(from===to||promo>4||!((w[own]&lo[from])|(w[own+1]&hi[from])))return false;
-  const role=roleAt(w,from),ks=byte(m,64+side);
+  const role=knownRole<0?roleAt(w,from):knownRole,ks=byte(m,64+side);
   if(role<0||(promo!==0)!==(role===0&&(to>>>3)===(side?7:0)))return false;
   if(role===5){const i=castleIndex(m,side,from,to);if(i>=0)return castleLegal(w,m,side,from,to,i);}
   if((w[own]&lo[to])|(w[own+1]&hi[to])|(w[opp]&w[K]&lo[to])|(w[opp+1]&w[K+1]&hi[to]))return false;
@@ -119,9 +120,8 @@ const ownedMoveScratch96=new Uint16Array(256);
 export class Board96 {
   private readonly words: Uint32Array;
   private hashReady=false;
-  private constructor(){
-    this.words=new Uint32Array(24);
-
+  private constructor(source?:Uint32Array){
+    this.words=source?new Uint32Array(source):new Uint32Array(24);
   }
   static fromFen(fen=START_FEN):Board96{
     const b=new Board96(),w=b.words;
@@ -131,17 +131,38 @@ export class Board96 {
     const [placement,turn,castling,ep,half="0",full="1"]=fields;
     if(turn!=="w"&&turn!=="b")throw Error("Board96 Turn");
     if(!/^\d+$/.test(half)||!/^\d+$/.test(full)||+half>65535||+full<1||+full>65535)throw Error("Board96 clocks");
-    let rank=7,file=0;
+    let rank=7,file=0,hashLo=0,hashHi=0;
+    const hashing=z.zobristTablesLoaded(),kl=z.keyLo!,kh=z.keyHi!;
+    let wl=0,wh=0,bl=0,bh=0,pl=0,ph=0,nl=0,nh=0,il=0,ih=0,rl=0,rh=0,ql=0,qh=0,kll=0,khi=0,bk=255,wk=255;
     for(let i=0;i<placement.length;i++){
       const ch=placement.charCodeAt(i);
       if(ch===47){if(file!==8||rank===0)throw Error("Board96 FEN rank");rank--;file=0;continue;}
       if(ch>=49&&ch<=56){file+=ch-48;if(file>8)throw Error("Board96 FEN rank");continue;}
-      const role="pnbrqk".indexOf(String.fromCharCode(ch|32));
-      if(role<0||file>=8)throw Error("Board96 FEN piece");
-      const sq=rank*8+file++,c=ch<97?1:0;put(w,role*2,sq);put(w,O+2*c,sq);
-      if(role===5)setByte(w,64+c,sq);
+      if(file>=8)throw Error("Board96 FEN piece");
+      const sq=rank*8+file++,c=ch<97?1:0,bit=1<<(sq&31);
+      let role:number;
+      if(sq>=32){
+        switch(ch|32){
+          case 112:ph|=bit;role=0;break;case 110:nh|=bit;role=1;break;
+          case 98:ih|=bit;role=2;break;case 114:rh|=bit;role=3;break;
+          case 113:qh|=bit;role=4;break;case 107:khi|=bit;role=5;if(c)wk=sq;else bk=sq;break;
+          default:throw Error("Board96 FEN piece");
+        }
+        if(c)wh|=bit;else bh|=bit;
+      }else{
+        switch(ch|32){
+          case 112:pl|=bit;role=0;break;case 110:nl|=bit;role=1;break;
+          case 98:il|=bit;role=2;break;case 114:rl|=bit;role=3;break;
+          case 113:ql|=bit;role=4;break;case 107:kll|=bit;role=5;if(c)wk=sq;else bk=sq;break;
+          default:throw Error("Board96 FEN piece");
+        }
+        if(c)wl|=bit;else bl|=bit;
+      }
+      if(hashing){const idx=(2*role+c)*64+sq;hashLo^=kl[idx];hashHi^=kh[idx];}
     }
     if(rank!==0||file!==8)throw Error("Board96 FEN rank");
+    w[P]=pl;w[P+1]=ph;w[N]=nl;w[N+1]=nh;w[B]=il;w[B+1]=ih;w[R]=rl;w[R+1]=rh;w[Q]=ql;w[Q+1]=qh;w[K]=kll;w[K+1]=khi;
+    w[O]=bl;w[O+1]=bh;w[O+2]=wl;w[O+3]=wh;w[16]=bk|(wk<<8);
     setByte(w,70,turn==="w"?1:0);
     let rights=0,variant=false;
     if(castling!=="-")for(const ch of castling){
@@ -164,13 +185,24 @@ export class Board96 {
       const i=(c?0:2)+((rook&7)>(k&7)?0:1);
       if(rights&(1<<i))throw Error("Board96 Castling duplicate");
       rights|=1<<i;setByte(w,66+i,rook);
+      if(hashing){const idx=(c?8:0)|(rook&7);hashLo^=z.castleKeyLo![idx];hashHi^=z.castleKeyHi![idx];}
       if(rook!==[7,0,63,56][i]||k!==base+4)variant=true;
     }
     if(rights&&(byte(w,64)!==60||byte(w,65)!==4))variant=true;
     let epsq=255;
     if(ep!=="-"){if(!/^[a-h][1-8]$/.test(ep))throw Error("Board96 EnPassant");epsq=(ep.charCodeAt(1)-49)*8+ep.charCodeAt(0)-97;}
     setByte(w,71,rights);w[18]=epsq|(+half<<16);w[19]=+full|(+variant<<16);
-    b.validate(false);b.refresh();return b;
+    // The scanner proves a disjoint complete partition, but all playable
+    // metadata, king cardinality, pawn and reachability checks still apply.
+    b.validate(false,true);
+    const side=byte(w,70),x=attackers(w,byte(w,64+side),1-side,occ(w));
+    w[C]=x.lo;w[C+1]=x.hi;
+    if(hashing){
+      if(epHashable(w,epsq,side)){hashLo^=kl[z.IDX_EP+(epsq&7)];hashHi^=kh[z.IDX_EP+(epsq&7)];}
+      if(side){hashLo^=kl[z.IDX_SIDE];hashHi^=kh[z.IDX_SIDE];}
+      w[H]=hashLo;w[H+1]=hashHi;b.hashReady=true;
+    }
+    return b;
   }
   private refresh(){
     const w=this.words,m=this.words,side=byte(m,70),x=attackers(w,byte(m,64+side),1-side,occ(w));
@@ -181,13 +213,15 @@ export class Board96 {
     if(!this.hashReady&&!z.zobristTablesLoaded())throw Error("Board96 hash tables not loaded");
     if(!this.hashReady){const h=computeHash(this.words,this.words);this.words[H]=h.lo;this.words[H+1]=h.hi;this.hashReady=true;}
   }
-  private validate(cache:boolean){
+  private validate(cache:boolean,partitionKnown=false){
     const w=this.words,m=this.words;let l=0,h=0;
     if(byte(m,73)||byte(m,79))throw Error("Board96 Reserved");
     const side=byte(m,70),rights=byte(m,71),ep=byte(m,72),variant=byte(m,78);
     if(side>1||variant>1||rights>15||(m[19]&65535)===0)throw Error("Board96 metadata");
+    if(!partitionKnown){
     for(let r=0;r<12;r+=2){if((l&w[r])|(h&w[r+1]))throw Error("Board96 Masks");l|=w[r];h|=w[r+1];}
     if((w[O]&w[O+2])||(w[O+1]&w[O+3])||l!==(w[O]|w[O+2])||h!==(w[O+1]|w[O+3]))throw Error("Board96 Masks");
+    }
     for(let c=0;c<2;c++){
       const k=byte(m,64+c),o=O+2*c;
       if(k>=64||(w[K]&w[o])!==lo[k]||(w[K+1]&w[o+1])!==hi[k])throw Error("Board96 Kings");
@@ -224,7 +258,7 @@ export class Board96 {
     this.ensureHash();this.validate(true);if(nativeLE)out.set(new Uint8Array(this.words.buffer));else{const view=new DataView(out.buffer,out.byteOffset,96);for(let i=0;i<24;i++)view.setUint32(i*4,this.words[i],true);}
   }
   toBinary():Uint8Array{const b=new Uint8Array(96);this.encodeInto(b);return b;}
-  clone():Board96{const b=new Board96();b.words.set(this.words);b.hashReady=this.hashReady;return b;}
+  clone():Board96{const b=new Board96(this.words);b.hashReady=this.hashReady;return b;}
   copyInto(target:Board96):void{target.words.set(this.words);target.hashReady=this.hashReady;}
   get turn():NativeColor{return byte(this.words,70);}
   get castlingRights():number{return this.words[17]>>>24;}
@@ -286,15 +320,16 @@ export class Board96 {
   /** Checked transition, no mutation on illegal input. */
   play(word:number):boolean{if(!this.isLegal(word))return false;this.playTrusted(word);return true;}
   /** Only for canonical legal moves2 words from trusted sources. */
-  playTrusted(word:number):void{
+  playTrusted(word:number):void{this.transition(word,-1);}
+  private transition(word:number,knownRole:number):void{
     const w=this.words,m=this.words,side=byte(m,70),enemy=1-side,own=O+side*2,opp=O+enemy*2,rights=byte(m,71),ep=byte(m,72),hash=z.zobristTablesLoaded();
     if(hash&&!this.hashReady)this.ensureHash();
     if(!hash)this.hashReady=false;
-    if(hash&&epHashable(w,ep,side))xorKey(w,z.IDX_EP+(ep&7));
+    if(hash&&ep!==255&&epHashable(w,ep,side))xorKey(w,z.IDX_EP+(ep&7));
     let nextRights=rights,newEp=255,half=minClock(this.halfmove+1),full=this.fullmove;
     if(word===65535){full=minClock(full+1);}
     else{
-      const from=word&63,to=(word>>>6)&63,promo=word>>>12,role=roleAt(w,from),i=role===5?castleIndex(m,side,from,to):-1;
+      const from=word&63,to=(word>>>6)&63,promo=word>>>12,role=knownRole<0?roleAt(w,from):knownRole,i=role===5?castleIndex(m,side,from,to):-1;
       if(hash)xorPiece(w,side,role,from);
       if(i>=0){
         const rank=side?0:56,kt=rank+(i%2?2:6),rt=rank+(i%2?3:5);
@@ -315,12 +350,18 @@ export class Board96 {
         if(role===5)setByte(m,64+side,to);
       }
       if(role===5)nextRights&=side?12:3;
-      for(let j=0;j<4;j++)if((nextRights&(1<<j))&&(byte(m,66+j)===from||byte(m,66+j)===to))nextRights&=~(1<<j);
+      if(nextRights){
+        if(!(w[19]&0x10000)){
+          // Standard rights geometry is fixed; any live right always
+          // belongs to the original corner rook and king.
+          nextRights&=rightsClear[from]&rightsClear[to];
+        }else for(let j=0;j<4;j++)if((nextRights&(1<<j))&&(byte(m,66+j)===from||byte(m,66+j)===to))nextRights&=~(1<<j);
+      }
       if(!side)full=minClock(full+1);
     }
-    for(let i=0;i<4;i++)if((rights^nextRights)&(1<<i)){if(hash)xorCastle(w,i,byte(m,66+i));setByte(m,66+i,0);}
-    setByte(m,70,enemy);setByte(m,71,nextRights);setByte(m,72,newEp);m[18]=(m[18]&65535)|(half<<16);m[19]=(m[19]&0xffff0000)|full;
-    if(hash){if(epHashable(w,newEp,enemy))xorKey(w,z.IDX_EP+(newEp&7));xorKey(w,z.IDX_SIDE);}
+    if(rights!==nextRights)for(let i=0;i<4;i++)if((rights^nextRights)&(1<<i)){if(hash)xorCastle(w,i,byte(m,66+i));setByte(m,66+i,0);}
+    m[17]=(m[17]&65535)|(enemy<<16)|(nextRights<<24);m[18]=newEp|(half<<16);m[19]=(m[19]&0xffff0000)|full;
+    if(hash){if(newEp!==255&&epHashable(w,newEp,enemy))xorKey(w,z.IDX_EP+(newEp&7));xorKey(w,z.IDX_SIDE);}
     const x=attackers(w,byte(m,64+enemy),side,occ(w));w[C]=x.lo;w[C+1]=x.hi;
   }
   static fromMoves2Checked(input:Uint16Array|Uint8Array,fen?:string):Board96{return Board96.fromMoves2(input,fen,true);}
@@ -334,7 +375,14 @@ export class Board96 {
       else {words=new Uint16Array(input.byteLength>>>1);const view=new DataView(input.buffer,input.byteOffset,input.byteLength);for(let i=0;i<words.length;i++)words[i]=view.getUint16(i*2,true);}
     }
     const b=Board96.fromFen(fen);
-    for(let i=0;i<words.length;i++){if(checked&&!b.isLegal(words[i]))throw Error("moves2: illegal move at ply "+(i+1));b.playTrusted(words[i]);}
+    const w=b.words;
+    if(checked){
+      for(let i=0;i<words.length;i++){
+        const word=words[i],role=word===65535?-1:roleAt(w,word&63);
+        if(!legal(w,w,word,role))throw Error("moves2: illegal move at ply "+(i+1));
+        b.transition(word,role);
+      }
+    }else for(let i=0;i<words.length;i++)b.transition(words[i],-1);
     return b;
   }
   /** Initial direct generator: piece targets followed by exact targeted

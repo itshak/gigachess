@@ -81,7 +81,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: itshak/gigachess-rs
-          ref: f9dceeaf9f60b6fcf4a8f0f787655dc89ea3a0e2
+          ref: 3464fa39125f37e3d874d2146d749eccc7918eaa
           path: tmp/rust-contract
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@stable
