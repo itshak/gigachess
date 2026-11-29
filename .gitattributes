@@ -7,3 +7,7 @@ tests/*.tsv -text
 
 # Generated TypeScript blobs must remain byte-reproducible across OSes.
 src/*Split32Blob.ts text eol=lf
+
+# Canonical binary golden vectors and pinned PGN corpus.
+tests/data/*.tsv text eol=lf
+bench/compact-core/real-256.pgn -text

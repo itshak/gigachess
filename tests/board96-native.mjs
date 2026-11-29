@@ -10,7 +10,7 @@ assert.equal(cold.legalMoves().length,20);
 assert.equal(cold.perft(3),8902);
 await Promise.all([ensureMagicTablesLoaded(),ensureZobristLoaded()]);
 assert.equal(cold.zobristHex(),'463b96181691fc9c');
-const rows=readFileSync(new URL('./data/board96-v1.tsv',import.meta.url),'utf8').trim().split('\n').filter(x=>!x.startsWith('#'));
+const rows=readFileSync(new URL('./data/board96-v1.tsv',import.meta.url),'utf8').trim().split(/\r?\n/).filter(x=>!x.startsWith('#'));
 for(const row of rows){
  const [kind,fen,word,before,after]=row.split('\t'),b=Board96.fromFen(fen),m=parseInt(word,16),old=b.clone();
  assert.equal(hex(b.toBinary()),before,kind+' before');
@@ -56,3 +56,22 @@ const raw=new Uint8Array(3);new DataView(raw.buffer).setUint16(1,replayWords[0],
 assert.equal(Board96.fromMoves2Checked(raw.subarray(1)).toFen(),Board96.fromMoves2Checked(replayWords).toFen());
 assert.throws(()=>Board96.fromMoves2Checked(raw));
 const owned=start.toBinary();owned.fill(0);assert.equal(hex(start.toBinary()),hex(bytes));
+// Public checked replay reports the first illegal ply, not merely failure.
+assert.throws(()=>Board96.fromMoves2Checked(Uint16Array.of(0x070c,0x070c)),/ply 2/);
+const pass=Board96.fromFen(),beforePass=pass.toBinary(),passUndo=pass.clone();
+pass.makeMove(65535,passUndo);
+assert.equal(pass.toFen(),'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 1 2');
+pass.unmakeMove(passUndo);assert.deepEqual(pass.toBinary(),beforePass);
+for(const fen of [
+ '4k3/8/8/8/8/8/8/4K3 w K - 0 1',
+ '4k3/8/8/8/8/8/8/4K3 w - e6 0 1',
+ '4k3/8/8/8/8/8/8/4K2K w - - 0 1',
+ '4k3/8/8/8/8/8/8/P3K3 w - - 0 1',
+ '4k3/8/8/8/8/8/4R3/4K3 w - - 0 1',
+ '4k3/8/8/8/8/8/8/4K3 w - - 65536 1',
+])assert.throws(()=>Board96.fromFen(fen),fen);
+const repeat=Board96.fromFen(),prior=repeat.clone();
+for(const uci of ['g1f3','g8f6','f3g1','f6g8'])assert(repeat.play(repeat.parseUci(uci)));
+assert(repeat.equalsForRepetition(prior));
+const pinned=Board96.fromFen('k3r3/8/8/3pP3/8/8/8/4K3 w - d6 0 1');
+assert(pinned.equalsForRepetition(Board96.fromFen('k3r3/8/8/3pP3/8/8/8/4K3 w - - 0 1')));
