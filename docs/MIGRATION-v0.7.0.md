@@ -1,4 +1,4 @@
-# GigaChess 0.7.0 — native Board96 migration (candidate)
+# GigaChess 0.7.0 — native Board96 migration
 This is a deliberately breaking pre-1.0 release: no legacy native API or
 alternate playable engine is shipped. The development reference engine is
 excluded from the package and exists solely for differential testing.
@@ -32,5 +32,4 @@ objects; there is no legacy pos/_pos or old native field API. PGN tree
 replay uses Board96, invalid start positions yield no tree. PgnParser.feed
 buffers one complete game until finish, not constant-memory streaming.
 GigaBoard and BlindBase must upgrade their native calls, not depend on
-older package versions; staged dependency pins and exact-source CI are
-required before publication.
+older package versions; downstream candidate pins and application-level qualification remain separate from the library release.

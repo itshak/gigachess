@@ -50,3 +50,43 @@ are different CI runs, not an isolated scanner ablation. The regressions
 are release exceptions requiring explicit disposition, not correctness waivers.
 Browser and release evidence jobs on e83d169 passed; 8af790a changed only
 regression tests. GigaBoard c360e5c integration passed on Linux, macOS and Windows.
+
+## 0.7.0 competitor matrix (run 46294090629)
+
+Five Node 24 OS/architecture configurations; all correctness gates passed. Ratios are peer/candidate elapsed time for the named workload (higher favors GigaChess). Cached retrieval is a distinct workload, not fresh generation. WASM measurements are stored separately.
+
+| Workload | Peer | Min–max |
+|---|---|---:|
+| legal-movegen-positions | drumevp-raw-movegen | 2.19–3.17× |
+| legal-movegen-positions | drumevp-published-fresh-engine | 6.06–11.96× |
+| legal-movegen-positions | chessops-dests | 2.30–5.74× |
+| legal-movegen-positions | chess.js-SAN | 82.44–168.89× |
+| fresh-preconstructed-legal-movegen-positions | drumevp-no-cache-source | 2.42–3.96× |
+| fresh-preconstructed-legal-movegen-positions | drumevp-no-cache-published | 2.45–3.06× |
+| cached-move-list-positions | drumevp-cached | 0.05–0.09× |
+| fen-parse-and-write-positions | drumevp | 2.83–6.55× |
+| fen-parse-and-write-positions | drumevp-published | 2.50–5.04× |
+| fen-parse-and-write-positions | chess.js | 4.00–11.58× |
+| uci-game-replay-plies | drumevp-validated | 7.48–9.75× |
+| uci-game-replay-plies | drumevp-published-validated | 8.35–12.56× |
+| uci-game-replay-plies | chess.js-validated | 321.02–811.78× |
+| mixed-perft-nodes | drumevp-no-hash | 0.81–1.93× |
+| mixed-perft-nodes | drumevp-full-hash | 1.52–2.37× |
+| mixed-perft-nodes | drumevp-published | 1.47–1.92× |
+| mixed-perft-nodes | chessops | 5.06–7.24× |
+| deep-perft-start-d4-nodes | drumevp-no-hash | 1.44–2.10× |
+| deep-perft-start-d4-nodes | drumevp-full-hash | 2.24–2.94× |
+| deep-perft-start-d4-nodes | drumevp-published | 2.01–2.15× |
+| deep-perft-start-d4-nodes | chessops | 8.25–13.34× |
+| deep-perft-kiwipete-d4-nodes | drumevp-no-hash | 2.01–2.61× |
+| deep-perft-kiwipete-d4-nodes | drumevp-full-hash | 2.38–3.01× |
+| deep-perft-kiwipete-d4-nodes | drumevp-published | 1.84–2.50× |
+| deep-perft-kiwipete-d4-nodes | chessops | 10.24–12.42× |
+| deep-perft-pos3-d4-nodes | drumevp-no-hash | 1.59–2.79× |
+| deep-perft-pos3-d4-nodes | drumevp-full-hash | 1.93–3.03× |
+| deep-perft-pos3-d4-nodes | drumevp-published | 1.70–4.19× |
+| deep-perft-pos3-d4-nodes | chessops | 5.98–10.79× |
+| deep-perft-pos5-d4-nodes | drumevp-no-hash | 1.23–1.47× |
+| deep-perft-pos5-d4-nodes | drumevp-full-hash | 1.43–1.66× |
+| deep-perft-pos5-d4-nodes | drumevp-published | 1.16–1.27× |
+| deep-perft-pos5-d4-nodes | chessops | 5.69–7.53× |
