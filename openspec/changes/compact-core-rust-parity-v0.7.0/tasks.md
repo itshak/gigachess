@@ -34,7 +34,7 @@
 ## 5. Release
 - [ ] 5.1 Update README, benchmark report, repo About, changelog, exact native spec, ADRs, version 0.7.0 and migration (old/new API, binary version, color, editor/Undo, adapters); no unverified performance claims.
 - [ ] 5.2 Run full exact-final-source matrix, verify package dry-run, migration and shared contract digests; owner acceptance for remaining performance exceptions, no correctness waiver.
-- [ ] 5.3 Coordinate Rust 0.3.0 candidate (if public API added), CBVault/BlindBase/GigaBoard dependency rollouts; merge validated JS and archive only completed paired changes.
+- [ ] 5.3 Coordinate Rust 0.2.1 (if public API added), CBVault/BlindBase/GigaBoard dependency rollouts; merge validated JS and archive only completed paired changes.
 - [ ] 5.4 After release acceptance publish npm 0.7.0 through normal workflow, verify registry and GitHub release, clean main and installed downstream versions.
 
 ## Initial Board96 implementation status
