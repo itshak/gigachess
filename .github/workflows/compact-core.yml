@@ -43,6 +43,19 @@ jobs:
           node --expose-gc bench/compact-core/replay-ab.mjs tmp/baseline/package/dist/index.js > tmp/evidence/replay.json
           node bench/compact-core/perft-ab.mjs > tmp/evidence/perft.json
           node --expose-gc bench/compact-core/layout-ab.mjs > tmp/evidence/layout.json
+      - name: Round 2 mutation variants
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p tmp/evidence
+          node --expose-gc bench/compact-core/mutation-ab.mjs > tmp/evidence/mutation.json
+      - name: Mutable compatibility and direct compact kernels
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p tmp/evidence
+          node --expose-gc bench/compact-core/mutable-layout-ab.mjs > tmp/evidence/mutable-layout.json
+          node --expose-gc bench/compact-core/direct-core-ab.mjs > tmp/evidence/direct-core.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

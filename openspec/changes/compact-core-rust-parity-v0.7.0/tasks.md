@@ -17,7 +17,7 @@
 - [ ] 3.1 Port role-known XOR mutation and compare quiet/capture and color/role specialization with current clear/put.
 - [ ] 3.2 Implement special-move fallback, compact castling rights/rook metadata, EP relevance, promotion, null and correct incremental checkers/hash.
 - [ ] 3.3 Separate transition from undo capture, test reversible compact undo and reusable private scratch without public aliasing.
-- [ ] 3.4 Implement and benchmark full-state undo-free trusted replay and checked packed-word validation/replay, including unaligned LE bytes, odd-length rejection and first illegal ply.
+- [x] 3.4 Implement and benchmark full-state undo-free trusted replay and checked packed-word validation/replay, including unaligned LE bytes, odd-length rejection and first illegal ply.
 - [ ] 3.5 Test hash-delta and side/role indexing, pawn-home/fixed deltas, castle deltas and guarded checkers refresh; retain only measured wins.
 - [ ] 3.6 Compare full apply/undo, clone+apply, checked/trusted replay and matched cache outputs on seeded and real-game corpora.
 
@@ -45,7 +45,7 @@
 - [ ] 6.7 Run Rust shared contract checks on pinned v0.2.0; coordinate any necessary wire/rules change in a separate joint ADR, not unilateral JS edits.
 
 ## 7. CI experiments and combined candidate
-- [ ] 7.1 Add bounded GitHub CI experiment matrix and immutable artifacts; run independent Node22/24 Linux x64/ARM64, Windows x64/ARM64 where available and macOS Apple Silicon.
+- [x] 7.1 Add bounded GitHub CI experiment matrix and immutable artifacts; run independent Node22/24 Linux x64/ARM64, Windows x64/ARM64 where available and macOS Apple Silicon.
 - [ ] 7.2 Run cold import, warm/UI operations, realistic PGN/replay, full/bulk perft, snapshot, allocation, retained heap, GC and bundle benchmarks; separate setup-inclusive and kernel-only lanes.
 - [ ] 7.3 Run Chromium/Firefox/WebKit under idle and simulated UI load, recording long tasks/frame latency and correctness; Bun/Deno smoke.
 - [ ] 7.4 Compare pinned previous npm/source, drumevp published/source, chessops, chess.js and other eligible pure JS peers; WASM UltraChess reported separately warm/cold.
