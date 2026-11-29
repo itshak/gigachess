@@ -75,3 +75,8 @@ for(const uci of ['g1f3','g8f6','f3g1','f6g8'])assert(repeat.play(repeat.parseUc
 assert(repeat.equalsForRepetition(prior));
 const pinned=Board96.fromFen('k3r3/8/8/3pP3/8/8/8/4K3 w - d6 0 1');
 assert(pinned.equalsForRepetition(Board96.fromFen('k3r3/8/8/3pP3/8/8/8/4K3 w - - 0 1')));
+const publicNative=await import('gigachess/native96');
+assert.equal(publicNative.Color.White,1);
+assert.equal(publicNative.Color.Black,0);
+assert.equal(publicNative.Role.King,5);
+assert.equal(publicNative.Board.fromFen().turn,publicNative.Color.White);
