@@ -84,16 +84,11 @@ Sliding piece attacks (Bishop, Rook, Queen) use Black Magic bitboard lookups for
 - [ADR-017: Rust-Mirrored Native Board API & Chess960 Zobrist](openspec/adr/017-rust-mirrored-native-board-api-and-chess960-zobrist.md)
 
 
-## v0.7.0 candidate: private compact kernels
-
-The ordinary public Board still owns mutable split32 bitboard objects.
-Long canonical standard replay can run on a private 22-word typed array
-(88 bytes including clocks, rights, checkers and Polyglot hash), with
-transient write-mask scalar and lossless reference fallback. Private
-perft workspaces share six role and two color masks (64-byte payload),
-derive occupancy and own each depth's child/list; they never expose
-hash-free states. Public Board/Undo, mutable references and Chess960
-remain on the full representation. See [ADR-020](openspec/adr/020-compact-replay-boundary.md).
-
-
 **Policy update:** [ADR-021](openspec/adr/021-native-first-performance-versioning-and-shared-board.md) defines native-first performance, versioning and the Rust-shaped 96B Board reference. Previous compatibility-first Board selection is superseded.
+
+## Native Board96 in 0.7.0
+
+The public root/core/fast APIs operate directly on the 96-byte
+Rust-compatible payload. Setup/editor state is separate from playable
+state. The former native implementation is retained only as a development
+differential oracle and is excluded from the package.
