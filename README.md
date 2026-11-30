@@ -47,8 +47,8 @@ Perft measures legal move-tree traversal, not AI search strength.
 ### GigaChess 0.7.0 — shared native Board96
 
 Version 0.7.0 replaces the old native API with a single directly
-operated **96-byte Board96** payload matching GigaChess Rust 0.2.1's
-little-endian interchange format. JavaScript object overhead is additional.
+operated **96-byte Board96** payload matching the GigaChess Rust
+Board96 v1 little-endian interchange format. JavaScript object overhead is additional.
 There is no legacy playable fallback. The chess.js and chessops-style
 interfaces also use Board96 for play.
 
@@ -244,6 +244,21 @@ const safeBoard = Board.fromMoves2Checked(moves);
 6. **Reusable canonical initial position**: Independent mutable state per board, plus less allocation in FEN and SAN hot paths.
 
 ---
+
+## Related chess libraries
+
+Building a full-stack chess application? Run GigaChess locally in the browser for responsive interaction, use the Rust implementation for backend replay and processing, and add the React board or native database reader when needed.
+
+| Project | Use it for |
+|---|---|
+| **GigaChess JS/TS (this library)** | Pure JavaScript/TypeScript chess rules, move generation and game replay in browsers or Node.js |
+| [GigaChess Rust](https://github.com/itshak/gigachess-rs) | Native chess rules, legal move generation and high-throughput game replay |
+| [GigaBoard](https://github.com/itshak/gigaboard) | Accessible, high-performance React chessboard UI |
+| [CBVault](https://github.com/itshak/cbvault) | Read ChessBase databases and opening books, search games and export PGN |
+
+Board96 v1 is a canonical 96-byte little-endian position format shared by GigaChess JS/TS and Rust, alongside the 16-bit `moves2` encoding. A web or desktop frontend and a Rust backend can exchange compatible positions using the checked binary codecs instead of repeatedly formatting and parsing FEN. This is a wire-format contract, not a guarantee about JavaScript object size, native memory layout, network latency or compatibility with older releases.
+
+All four projects are MIT-licensed and can be used independently; choose only the components your application needs.
 
 ## 📜 License
 
