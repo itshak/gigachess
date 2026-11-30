@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Benchmark-leading pure JavaScript/TypeScript chess library.</strong>
-  <br>Published 0.6.0: up to 164× the perft throughput of chess.js and 13× that of chessops.<br>
+  <br>Board96 in 0.7.0; versioned 0.6.0 benchmarks reached up to 164× chess.js and 13× chessops perft throughput.<br>
   Full chess rules. Zero runtime dependencies. No WebAssembly.
 </p>
 
@@ -258,7 +258,11 @@ Building a full-stack chess application? Run GigaChess locally in the browser fo
 
 Board96 v1 is a canonical 96-byte little-endian position format shared by GigaChess JS/TS and Rust, alongside the 16-bit `moves2` encoding. A web or desktop frontend and a Rust backend can exchange compatible positions using the checked binary codecs instead of repeatedly formatting and parsing FEN. This is a wire-format contract, not a guarantee about JavaScript object size, native memory layout, network latency or compatibility with older releases.
 
-All four projects are MIT-licensed and can be used independently; choose only the components your application needs.
+All four projects are MIT-licensed and separately distributed. You do not need to adopt the entire stack; each package brings only its own dependencies.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for development and testing. Bug reports with a FEN, move sequence, expected result and package version are particularly useful. For performance changes, include reproducible benchmark evidence.
 
 ## 📜 License
 
