@@ -390,7 +390,7 @@ export class Board96 {
     if(!hash)this.hashReady=false;
     if(hash&&ep!==255&&epHashable(w,ep,side))xorKey(w,z.IDX_EP+(ep&7));
     let nextRights=rights,newEp=255,half=minClock(this.halfmove+1),full=this.fullmove;
-    if(word===65535){full=minClock(full+1);}
+    if(word===65535){if(!side)full=minClock(full+1);}
     else{
       const from=word&63,to=(word>>>6)&63,promo=word>>>12,role=knownRole<0?roleAt(w,from):knownRole,i=role===5?castleIndex(m,side,from,to):-1;
       if(hash)xorPiece(w,side,role,from);

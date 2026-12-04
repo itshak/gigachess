@@ -316,9 +316,8 @@ function applyBoardEdits(
  *
  * Semantics mirror an ordinary move's state transition: castling rights are
  * untouched, the en-passant square clears (any pending double push lapses), the
- * halfmove clock advances and the move always completes a full move (a pass is
- * a move, not a half-move: after the pass White is to move with the number
- * advanced, whoever passed). The incremental Polyglot hash and the cached
+ * halfmove clock advances and the fullmove number advances only after Black
+ * passes. The incremental Polyglot hash and the cached
  * `checkers` are maintained, so `zobrist()` still equals a full recompute and
  * `isCheck` stays branch-free.
  *
@@ -335,10 +334,8 @@ export function makeNullMove(pos: Position): Position {
   const us = pos.turn;
   const newTurn = opposite(us);
   const newHalf = (pos.halfmoves ?? pos.halfmove ?? 0) + 1;
-  // A pass is a move, not a half-move: the number advances whoever passed
-  // (this is what keeps FEN's "White to move" and number incremented
-  // consistent).
-  const newFull = (pos.fullmoves ?? pos.fullmove ?? 1) + 1;
+  // A pass consumes one ply, just like an ordinary move.
+  const newFull = (pos.fullmoves ?? pos.fullmove ?? 1) + (us === Color.Black ? 1 : 0);
   const nextKingSq: [number, number] = pos.kingSq
     ? [pos.kingSq[0], pos.kingSq[1]]
     : [board.kingSquare(pos.board, Color.White) ?? -1, board.kingSquare(pos.board, Color.Black) ?? -1];
