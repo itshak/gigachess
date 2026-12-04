@@ -4,7 +4,7 @@
 // `Move(0xffff)`, board.rs make_null_move). This suite pins the whole
 // contract: the word sentinel, the `0000` UCI round-trip, SAN `--`/`Z0` in
 // and `--` out, rejection of `null`/`pass`, the pass state transition
-// (ep cleared, halfmove+1, fullmove+1 whoever passed, turn flipped), refusal
+// (ep cleared, halfmove+1, fullmove+1 only after Black, turn flipped), refusal
 // while in check (judged fresh from the attack tables, never from the cached
 // `checkers` bitboard), legalMoves never yielding a pass, and the chesstree
 // regression — ply/path/FEN must stay in step across a pass.
@@ -122,7 +122,7 @@ const boardFen = (fen) => fen.split(" ")[0];
   const after = makeMove(pos, nullMove());
   check("pass clears the ep square", after.epSquare === null);
   check("pass advances the halfmove clock", after.halfmoves === 1, `halfmoves=${after.halfmoves}`);
-  check("pass advances the fullmove number (a pass is a FULL move)", after.fullmoves === 2, `fullmoves=${after.fullmoves}`);
+  check("pass advances the fullmove number (Black completes a fullmove)", after.fullmoves === 2, `fullmoves=${after.fullmoves}`);
   check("pass flips the turn", after.turn !== pos.turn);
   check("pass leaves the pieces untouched", boardFen(makeFen(after)) === boardFen(AFTER_E4), boardFen(makeFen(after)));
   check("pass preserves castling rights",
@@ -131,17 +131,17 @@ const boardFen = (fen) => fen.split(" ")[0];
   check("pass FEN is exactly the canonical result",
     makeFen(after) === "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 1 2", makeFen(after));
 
-  // fullmove+1 regardless of which side passed: White passes too
+  // White passes without advancing fullmove
   const w = startPos();
   const wAfter = makeMove(w, nullMove());
-  check("a White pass also advances the fullmove number", wAfter.fullmoves === 2, `fullmoves=${wAfter.fullmoves}`);
+  check("a White pass preserves the fullmove number", wAfter.fullmoves === 1, `fullmoves=${wAfter.fullmoves}`);
   check("a White pass flips the turn to Black", wAfter.turn === 1);
-  check("a White pass FEN is 'b ... 1 2'",
-    makeFen(wAfter) === "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 1 2", makeFen(wAfter));
+  check("a White pass FEN is 'b ... 1 1'",
+    makeFen(wAfter) === "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 1 1", makeFen(wAfter));
   // and the halfmove clock keeps climbing across consecutive passes
   const twice = makeMove(makeMove(w, nullMove()), nullMove());
-  check("two passes: halfmove 2, fullmove 3, White to move",
-    twice.halfmoves === 2 && twice.fullmoves === 3 && twice.turn === 0,
+  check("two passes: halfmove 2, fullmove 2, White to move",
+    twice.halfmoves === 2 && twice.fullmoves === 2 && twice.turn === 0,
     `h=${twice.halfmoves} f=${twice.fullmoves} turn=${twice.turn}`);
 
   // makeNullMove and the makeMove dispatch agree
@@ -287,7 +287,7 @@ const boardFen = (fen) => fen.split(" ")[0];
     afterPass?.san === "Nf3" && commentId === `pgn-comment-comment-${path}-0`, commentId);
 
   // the exporter emits `--` instead of dropping the ply, and the numbering
-  // stays consistent with the FENs (the pass completes a full move)
+  // stays consistent with the FENs (each pass consumes one ply)
   const exported = tree.export();
   const movetext = exported.trim().split("\n").pop();
   check("exporter emits the pass as '--'", movetext === "1. e4 -- 2. Nf3 *", movetext);
@@ -335,5 +335,35 @@ const boardFen = (fen) => fen.split(" ")[0];
     `plies=${lpPlies.join(",")} passFen=${lpPassFen}`);
 }
 
+// Independent expected FEN and PGN for a White null followed by Black's move.
+{
+  const text = "1. -- e5 2. Nf3 *";
+  // Exercise the public native core via the shared replay vectors in compact-replay tests.
+  const parsed = pgnImport('[Result "*"]\n\n' + text).treeParts[0];
+  check("White null preserves move 1 before Black replies", parsed.children[0].fen === "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 1 1");
+  check("White null PGN numbering", buildTree(parsed).export().trim().split("\n").pop() === text);
+  for (const entry of ["../dist/index.js", "../dist/fast/index.js"]) {
+    const {Board: Native} = await import(entry);
+    const native = Native.fromFen(START);
+    const saved = native.clone();
+    native.makeMove(0xffff, saved);
+    check(entry + " White null FEN", native.toFen() === "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 1 1");
+    const second = native.clone();
+    native.makeMove(0xffff, second);
+    check(entry + " Black null FEN", native.toFen() === "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 2 2");
+    native.unmakeMove(second);
+    check(entry + " Black null undo", native.toFen() === "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 1 1");
+    native.unmakeMove(saved);
+    check(entry + " White null undo", native.toFen() === START);
+    for (const side of ["w", "b"]) {
+      const b = Native.fromFen("4k3/8/8/8/8/8/8/4K3 " + side + " - - 65534 65534");
+      const prior = b.clone();
+      b.makeMove(0xffff, prior);
+      check(entry + " saturation " + side, b.fullmove === (side === "w" ? 65534 : 65535) && b.halfmove === 65535);
+      b.unmakeMove(prior);
+      check(entry + " exact saturated undo", b.fullmove === 65534 && b.halfmove === 65534);
+    }
+  }
+}
 console.log(`\n==== RESULT: ${pass} passed, ${fail} failed ====`);
 process.exit(fail > 0 ? 1 : 0);

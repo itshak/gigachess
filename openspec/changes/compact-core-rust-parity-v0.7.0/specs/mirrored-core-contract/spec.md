@@ -97,3 +97,7 @@ JS and Rust SHALL share logical role/color planes, transition and cache invarian
 - **WHEN** both engines replay equivalent legal positions
 - **THEN** FEN, clocks, SAN, UCI, hashes, checkers and legal repetition match
 - **AND** platform-specific layouts do not change the wire contract.
+
+#### Scenario: Null-move clocks
+- **WHEN** either side plays the null word
+- **THEN** turn flips, en passant clears, halfmove increments, and fullmove increments only after Black, with u16 saturation. Undo restores the previous state.

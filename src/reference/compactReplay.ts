@@ -251,7 +251,7 @@ function playStandard(w: Uint32Array, word: number, touched: number): number {
     if (w[C] | w[C + 1]) return -1;
     if (epHashable(w, ep, us)) xorKey(w, z.IDX_EP + (ep & 7));
     xorKey(w, z.IDX_SIDE);
-    w[HALF] = (half + 1) | ((full + 1) << 16);
+    w[HALF] = (half + 1) | ((full + us) << 16);
     w[META] = meta(them, rights, -1, wk, bk);
     refreshCheckers(w);
     return touched;

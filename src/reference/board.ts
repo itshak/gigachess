@@ -585,8 +585,8 @@ export class Board implements BoardLike {
    * Plays a null move (pass): the position stays, the side to move flips.
    *
    * Castling rights are untouched, the en-passant square clears, the halfmove
-   * clock advances and the move always completes a full move (the number
-   * advances whoever passed). The Polyglot key and the cached `checkers` are
+   * clock advances and the fullmove counter advances only after Black passes.
+   * The Polyglot key and the cached `checkers` are
    * both maintained.
    *
    * Throws when the side to move is in check: a pass answers no check. The test
@@ -632,13 +632,13 @@ export class Board implements BoardLike {
         this._zobristLo = (this._zobristLo ^ keyLo[kEp]) >>> 0;
         this._zobristHi = (this._zobristHi ^ keyHi[kEp]) >>> 0;
       }
-      // a pass is a full move — the side key always flips
+      // A pass consumes one ply — the side key always flips.
       this._zobristLo = (this._zobristLo ^ keyLo[IDX_SIDE]) >>> 0;
       this._zobristHi = (this._zobristHi ^ keyHi[IDX_SIDE]) >>> 0;
     }
     this.epSquare = null;
     this.halfmoves = this.halfmoves + 1;
-    this.fullmoves = this.fullmoves + 1;
+    this.fullmoves = this.fullmoves + (us === Color.Black ? 1 : 0);
     this.turn = them;
     this.checkers = kingAttackers(this, them);
     return undo;
