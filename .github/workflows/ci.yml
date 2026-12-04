@@ -33,7 +33,9 @@ jobs:
         run: npm run build
 
       - name: Run tests
-        run: npm test
+        run: |
+          npm test
+          npm run test:board96
 
       - name: Run quick benchmark validation
         run: BENCH_ALLOW_NODE=1 node --expose-gc bench/bench-real.mjs --quick

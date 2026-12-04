@@ -60,7 +60,7 @@ const owned=start.toBinary();owned.fill(0);assert.equal(hex(start.toBinary()),he
 assert.throws(()=>Board96.fromMoves2Checked(Uint16Array.of(0x070c,0x070c)),/ply 2/);
 const pass=Board96.fromFen(),beforePass=pass.toBinary(),passUndo=pass.clone();
 pass.makeMove(65535,passUndo);
-assert.equal(pass.toFen(),'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 1 2');
+assert.equal(pass.toFen(),'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 1 1');
 pass.unmakeMove(passUndo);assert.deepEqual(pass.toBinary(),beforePass);
 for(const fen of [
  '4k3/8/8/8/8/8/8/4K3 w K - 0 1',

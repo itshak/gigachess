@@ -581,18 +581,14 @@ interface NumberingState {
   needNumber: boolean;
 }
 
-function advanceState(state: NumberingState, isPass: boolean): void {
-  // A pass is a FULL move: the number advances whoever passed, exactly as the
-  // null-move FEN transition does (fullmove+1 regardless of side). A normal
-  // move only advances the number when Black just moved.
-  if (isPass || state.turn === "b") {
+function advanceState(state: NumberingState): void {
+  // Every token, including a null move, consumes exactly one ply.
+  if (state.turn === "b") {
     state.moveNo += 1;
     state.turn = "w";
   } else {
     state.turn = "b";
   }
-  // A pass always completes a move, so the next token must carry its number.
-  if (isPass) state.needNumber = true;
 }
 
 /** Emits the tree from `list[idx]`: the node, then the paren groups for its
@@ -603,7 +599,6 @@ function emitFrom(list: TreeNode[], idx: number, state: NumberingState, tokens: 
   const stateBefore = { ...state };
   const node = list[idx];
   const san = node.san;
-  const isNull = san !== undefined && isNullMoveSan(san);
   // A pass is emitted as `--` — it is a real ply, so dropping it (the old
   // behavior) desynchronized the numbering of every following token.
   for (const c of node.startingComments ?? []) tokens.push("{" + c.text + "}");
@@ -618,7 +613,7 @@ function emitFrom(list: TreeNode[], idx: number, state: NumberingState, tokens: 
     }
   }
   for (const c of node.comments ?? []) tokens.push("{" + c.text + "}");
-  if (san !== undefined) advanceState(state, isNull);
+  if (san !== undefined) advanceState(state);
   for (let j = idx + 1; j < list.length; j++) {
     const inner: NumberingState = { ...stateBefore, needNumber: true };
     const sub: string[] = [];
@@ -678,13 +673,12 @@ export const pgnExport = {
     for (const node of nodes) {
       const san = node.san;
       if (san === undefined) continue;
-      const isNull = isNullMoveSan(san);
-      // A pass is emitted as `--` and advances the numbering as a full move.
+      // A pass is emitted as `--` and consumes one ply.
       if (state.turn === "w") tokens.push(`${state.moveNo}.`);
       else if (state.needNumber) tokens.push(`${state.moveNo}...`);
       tokens.push(san);
       state.needNumber = false;
-      advanceState(state, isNull);
+      advanceState(state);
       for (const c of node.comments ?? []) tokens.push(`{${c.text}}`);
     }
     return `${headers.join("\n")}\n\n${tokens.join(" ")}`;
