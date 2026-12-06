@@ -1,0 +1,8 @@
+# FEN<TAB>explicit variant<TAB>expected acceptance (1/0)<TAB>legacy inference (0/1)
+4k3/8/8/8/8/8/8/4K3 w - - 0 1	standard	1	0
+4k3/8/8/8/8/8/8/4K3 w - - 0 1	chess960	1	0
+5k2/8/8/8/8/8/8/4K2R w K - 0 1	standard	1	1
+5k2/8/8/8/8/8/8/4K2R w K - 0 1	chess960	1	1
+7k/8/8/8/8/8/8/2RKR3 w Q - 0 1	standard	0	1
+7k/8/8/8/8/8/8/2RKR3 w Q - 0 1	chess960	1	1
+rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1	chess960	1	0

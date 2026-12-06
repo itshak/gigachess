@@ -131,6 +131,9 @@ function legal(w:Uint32Array,m:Uint32Array,word:number,knownRole=-1):boolean{
 }
 
 const ownedMoveScratch96=new Uint16Array(256);
+/** Explicit ruleset identity, independent of castling rights. */
+export type Variant = "standard" | "chess960";
+
 export class Board96 {
   private readonly words: Uint32Array;
   private hashReady=false;
@@ -226,6 +229,25 @@ export class Board96 {
     }
     return b;
   }
+  /** Parse a playable FEN with authoritative variant identity.
+   * Legacy fromFen(fen, chess960?) continues to infer nonstandard geometry.
+   * FEN alone cannot retain a castling-free Chess960 identity.
+   */
+  static fromFenWithVariant(fen:string, variant:Variant):Board96{
+    return Board96.fromFen(fen).withVariant(variant);
+  }
+  /** Return an independently owned, validated board with explicit variant.
+   * No hash, moves2 or Board96 layout changes. Standard rejects incompatible
+   * active rights, but does not require the inactive king to be on e1/e8.
+   */
+  withVariant(variant:Variant):Board96{
+    if(variant!=="standard"&&variant!=="chess960")throw Error("Board96 Variant");
+    const b=this.clone();
+    setByte(b.words,78,variant==="chess960"?1:0);
+    b.validate(false);
+    return b;
+  }
+  get variant():Variant{return this.isChess960?"chess960":"standard";}
   /** Construct from owned logical setup values without FEN or wire serialization.
    * Checks the complete playable-position contract and derives kings/caches.
    * Empty and invalid editor setups must remain outside the playable Board.
