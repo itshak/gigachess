@@ -1,0 +1,4 @@
+- [x] Implement explicit native construction without changing legacy APIs.
+- [x] Import shared Rust conformance vectors.
+- [ ] Complete public CI and review.
+- [ ] Obtain separate release approval.

@@ -7,4 +7,4 @@ export { ensureZobristLoaded, zobristTablesLoaded } from "./zobrist.js";
 export { ensureMagicTablesLoaded, magicTablesLoaded } from "./attacks.js";
 export { packMove, NULL_MOVE_WORD } from "./packedMove.js";
 
-export type { Board96Fields } from "./nativeBoard96.js";
+export type { Board96Fields, Variant } from "./nativeBoard96.js";
