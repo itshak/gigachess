@@ -5,7 +5,7 @@
 <h1 align="center">GigaChess</h1>
 
 <p align="center">
-  <strong>Benchmark-leading pure JavaScript/TypeScript chess library.</strong>
+  <strong>High-performance pure JavaScript/TypeScript chess library.</strong>
   <br>Board96 in 0.7.0; versioned 0.6.0 benchmarks reached up to 164× chess.js and 13× chessops perft throughput.<br>
   Full chess rules. Zero runtime dependencies. No WebAssembly.
 </p>
@@ -20,9 +20,9 @@
 
 ---
 
-## Built to be the fastest
+## Measured performance
 
-The published GigaChess 0.6.0 leads every supported pure-JS workload in our independent
+In the historical 0.6.0 measurements, GigaChess leads every supported pure-JS workload in our independent
 Linux and Windows benchmark matrix, including move generation, notation,
 FEN, game replay and perft. It is built for chess applications, interactive
 boards, analysis tools and high-throughput game databases.
@@ -80,6 +80,10 @@ still fully maintain Zobrist, castling, clocks, and move validation.
 Both entry points work without awaiting attack tables; the synchronous fallback is exact. Await hash readiness before using Polyglot keys.
 
 ## 📦 Installation
+
+The current npm release is **0.7.1**. The historical 0.6.0 comparisons and
+0.7.0 Board96 qualification below are version-specific, not new measurements
+of 0.7.1.
 
 ```bash
 npm install gigachess
@@ -283,3 +287,15 @@ Benchmark numbers above describe specific workloads on specific hardware; they
 are not a universal ranking across every JavaScript/WASM chess engine. For an
 apples-to-apples pure TypeScript comparison and planned performance experiments,
 see the [maintenance research](docs/research/superseded-openspec/dual-engine-hardening-20261123/research.md).
+
+## ForcePly ecosystem
+
+[ForcePly](https://github.com/forceply) develops interoperable chess infrastructure:
+[GigaChess Rust](https://github.com/itshak/gigachess-rs) and
+[TypeScript](https://github.com/itshak/gigachess) provide chess rules and compact board representations;
+[ChessDB](https://github.com/forceply/chessdb) defines shared database contracts;
+[CBVault](https://github.com/itshak/cbvault), [PlyByte](https://github.com/forceply/plybyte)
+and [ScidVault](https://github.com/forceply/scidvault) provide native database implementations
+at their respective published or development stages.
+[PlyBridge](https://github.com/itshak/plybridge) is a conversion application in development.
+Each project has independent release and qualification criteria.
