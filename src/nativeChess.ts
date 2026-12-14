@@ -134,6 +134,6 @@ export class Chess {
   for(let i=0;i<this.#history.length;i++){if(white)text+=n+". ";else if(i===0)text+=n+"... ";text+=this.#history[i].san+" ";if(!white)n++;white=!white;}
   return tags.map(([k,v])=>'['+k+' "'+v+'"]').join("\n")+"\n\n"+text+"*";
  }
- toTree():TreeWrapper{const root:TreeNode={id:"",ply:0,fen:this.#startFen,uci:"",children:[]};let node=root,ply=0;for(const h of this.#history){const child:TreeNode={id:"AA",ply:++ply,fen:h.after.toFen(),san:h.san,uci:h.before.toUci(h.word),children:[]};node.children.push(child);node=child;}return buildTreeWrapper(root);}
+ toTree():TreeWrapper{const root:TreeNode={id:"",ply:0,fen:this.#startFen,uci:"",children:[],...(this.#board.isChess960?{variant:this.#board.variant}:{})};let node=root,ply=0;for(const h of this.#history){const child:TreeNode={id:"AA",ply:++ply,fen:h.after.toFen(),san:h.san,uci:h.before.toUci(h.word),children:[]};node.children.push(child);node=child;}return buildTreeWrapper(root);}
  loadTree(pgn:string):TreeWrapper{const data=pgnImportData(pgn),root=data.treeParts[0];this.load(root?.fen??INITIAL_FEN,root&&data.game.variant.key==="chess960"?"chess960":undefined);let node=root?.children[0];while(node){if(node.san)this.move(node.san);node=node.children[0];}return buildTreeWrapper(root??{id:"",ply:0,fen:INITIAL_FEN,uci:"",children:[]});}
 }

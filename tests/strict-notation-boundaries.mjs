@@ -1,0 +1,32 @@
+import assert from "node:assert/strict";
+import {Board96, INITIAL_FEN, packMove, moves2ToSanMovetext, parseMovetextToMoves2, Moves2SanError, parsePgn, pgnImport, build} from "../dist/index.js";
+import {Chess} from "../dist/chessjs.js";
+const fen="4k3/8/8/8/8/8/8/4K2R w K - 0 1";
+assert.equal(parsePgn("1. 0-0 0-0-0 *").value.moves[0].san,"0-0");
+assert.equal(pgnImport('[FEN "'+fen+'"]\n\n1. 0-0 *').treeParts[0].children[0].san,"0-0");
+assert.equal(moves2ToSanMovetext(fen,Uint16Array.of(packMove(4,7))),"1. O-O *");
+const game=pgnImport('[Variant "Chess960"]\n\n1. e4 *');
+assert.equal(pgnImport(build(game.treeParts[0]).pgn()).game.variant.key,"chess960");
+const c=new Chess(INITIAL_FEN,"chess960");c.move("e4");
+assert.equal(pgnImport(c.toTree().pgn()).game.variant.key,"chess960");
+const words=Uint16Array.of(packMove(12,28),packMove(52,36),packMove(6,21));
+assert.equal(moves2ToSanMovetext(INITIAL_FEN,words,"1-0"),"1. e4 e5 2. Nf3 1-0");
+const bytes=new Uint8Array(8).subarray(1,7);const view=new DataView(bytes.buffer,1,6);
+words.forEach((w,i)=>view.setUint16(2*i,w,true));
+assert.equal(moves2ToSanMovetext(INITIAL_FEN,bytes,""),"1. e4 e5 2. Nf3");
+const checkError=(input,ply,token)=>assert.throws(()=>moves2ToSanMovetext(INITIAL_FEN,input),e=>e instanceof Moves2SanError&&e.ply===ply&&e.token===token);
+checkError(Uint8Array.of(1),0,"incomplete moves2 word");
+checkError(Uint8Array.of(12,7,1),1,"incomplete moves2 word");
+checkError(Uint8Array.of(12,9,1),0,"e2e5");
+checkError(Uint16Array.of(0x5000),0,"a1a1");
+const blackFen="4k3/8/8/8/8/8/8/4K3 b - - 65535 65535";
+assert.equal(moves2ToSanMovetext(blackFen,Uint16Array.of(65535,65535)),"65535... -- 65535. -- *");
+assert.throws(()=>moves2ToSanMovetext("4k3/8/8/8/8/8/4r3/4K3 w - - 0 1",Uint16Array.of(65535)),e=>e instanceof Moves2SanError&&e.ply===0);
+const b=Board96.fromFen();b.loadFen(INITIAL_FEN,"chess960");assert.equal(b.variant,"chess960");
+assert.deepEqual(parseMovetextToMoves2(INITIAL_FEN,"1.e4{hello}$1(e3 (d3))e5; ignored\n2.Nf3!?*"),bytes);
+assert.deepEqual(parseMovetextToMoves2(INITIAL_FEN,"1.Pe2e4 e7e5 2.Ng1f3"),bytes);
+for(const token of ["O-O","0-0","00","OO"])assert.deepEqual(parseMovetextToMoves2(fen,token),Uint8Array.of(196,1));
+for(const [text,ply,token] of [["1.e4}",1,"}"],["1.e4 )",1,")"],["1.e4{unclosed",1,"{unclosed"],["1.e4 (e3",1,"unclosed variation"],["1.e4$",1,"$"],["1.e4 e6 2.e5 h9",3,"h9"],["ZO",0,"ZO"]]){
+ assert.throws(()=>parseMovetextToMoves2(INITIAL_FEN,text),e=>e instanceof Moves2SanError&&e.ply===ply&&e.token===token);
+}
+console.log("strict SAN import/export framing/precedence, zero castling and variant-tree round trips passed");

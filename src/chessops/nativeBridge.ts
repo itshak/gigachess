@@ -21,6 +21,7 @@ const standardRooks=[7,0,63,56] as const;
  * the playable Board96 contract. Never silently discard such metadata. */
 export function nativeFromSetup(setup:Setup):Board96|null {
  if(setup.pockets!==undefined||setup.remainingChecks!==undefined)return null;
+ if(setup.variant!==undefined&&setup.variant!=="standard"&&setup.variant!=="chess960")return null;
  const b=setup.board._b;
  if(b.promoted.lo||b.promoted.hi)return null;
  if((b.occupied.lo>>>0)!==((b.black.lo|b.white.lo)>>>0)||(b.occupied.hi>>>0)!==((b.black.hi|b.white.hi)>>>0))return null;
@@ -40,7 +41,7 @@ export function nativeFromSetup(setup:Setup):Board96|null {
   rooks[i]=square;
   if(square!==standardRooks[i]||k!==(side?4:60))variant=true;
  }
- try{return Board96.fromFields({bitboards:words,turn:setup.turn==="white"?1:0,castleRooks:rooks,epSquare:setup.epSquare??null,halfmove:setup.halfmoves,fullmove:setup.fullmoves,isChess960:variant});}
+ try{return Board96.fromFields({bitboards:words,turn:setup.turn==="white"?1:0,castleRooks:rooks,epSquare:setup.epSquare??null,halfmove:setup.halfmoves,fullmove:setup.fullmoves,isChess960:setup.variant===undefined?variant:setup.variant==="chess960"});}
  catch{return null;}
 }
 

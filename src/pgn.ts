@@ -3,6 +3,8 @@
 
 import type { Result, PgnError } from "./types.js";
 import { Err, Ok } from "./types.js";
+import { Board96, type Variant } from "./nativeBoard96.js";
+import { assertStableMoves2 } from "./packedMove.js";
 
 export type PgnMove = {
   san: string;
@@ -220,7 +222,7 @@ function parseMovetext(text: string): Result<{ moves: PgnMove[]; result: string 
     }
 
     // Move number: digits followed by '.' one or more
-    if (ch >= "0" && ch <= "9") {
+    if (ch >= "0" && ch <= "9" && !text.startsWith("0-0", i)) {
       let j = i;
       while (j < n && text[j] >= "0" && text[j] <= "9") j++;
       if (j < n && text[j] === ".") {
@@ -371,3 +373,132 @@ export class PgnParser {
 
 // Convenience
 export const parsePgnStreaming = (pgn: string) => parsePgn(pgn);
+
+/** A zero-based ply index, matching the Rust database SAN codec. */
+export class Moves2SanError extends Error {
+  constructor(readonly ply: number, readonly token: string) {
+    super("moves2 SAN at ply " + ply + ": " + token);
+    this.name = "Moves2SanError";
+  }
+}
+
+/** Strict mainline export. Validate before calling the trusted SAN renderer.
+ * The first illegal complete word wins over a trailing incomplete word.
+ * No partial movetext is returned. Numeric Uint16Array words are host-independent.
+ */
+export function moves2ToSanMovetext(
+  startFen: string, input: Uint8Array | Uint16Array, result = "*", variant?: Variant,
+): string {
+  let board: Board96;
+  try { board = variant === undefined ? Board96.fromFen(startFen) : Board96.fromFenWithVariant(startFen, variant); }
+  catch (error) { throw new Moves2SanError(0, "bad start FEN: " + String(error)); }
+  assertStableMoves2(input, false);
+  const view = input instanceof Uint8Array ? new DataView(input.buffer, input.byteOffset, input.byteLength) : undefined;
+  const count = view ? Math.floor(view.byteLength / 2) : input.length;
+  const tokens: string[] = [];
+  for (let i = 0; i < count; i++) {
+    const word = view ? view.getUint16(i * 2, true) : input[i];
+    if (!board.isLegal(word)) throw new Moves2SanError(i, board.toUci(word));
+    if (board.turn === 1) tokens.push(board.fullmove + ".");
+    else if (i === 0) tokens.push(board.fullmove + "...");
+    tokens.push(board.toSan(word));
+    board.playTrusted(word);
+  }
+  if (view && view.byteLength % 2) throw new Moves2SanError(count, "incomplete moves2 word");
+  if (result) tokens.push(result);
+  return tokens.join(" ");
+}
+
+/** Checked Rust-compatible database movetext admission. Variations and
+ * annotations are deliberately omitted, but their framing is checked. This
+ * is separate from the annotation-preserving/tolerant parsePgn interface. */
+export function parseMovetextToMoves2(startFen: string, text: string, variant?: Variant): Uint8Array {
+  let board: Board96;
+  try { board = variant === undefined ? Board96.fromFen(startFen) : Board96.fromFenWithVariant(startFen, variant); }
+  catch (error) { throw new Moves2SanError(0, "bad start FEN: " + String(error)); }
+  const words: number[] = [];
+  let i = 0, depth = 0;
+  const ws = (c: string) => c === " " || c === "\t" || c === "\r" || c === "\n" || c === "\v" || c === "\f";
+  const digit = (c: string | undefined) => c !== undefined && c >= "0" && c <= "9";
+  const fail = (token: string): never => { throw new Moves2SanError(words.length, token); };
+  while (i < text.length) {
+    const ch = text[i];
+    if (ws(ch)) { i++; continue; }
+    if (ch === "{") {
+      const end = text.indexOf("}", i + 1);
+      if (end < 0) fail(text.slice(i));
+      i = end + 1; continue;
+    }
+    if (ch === ";") {
+      while (i < text.length && text[i] !== "\n" && text[i] !== "\r") i++;
+      continue;
+    }
+    if (ch === "(") { depth++; i++; continue; }
+    if (ch === ")") { if (!depth) fail(")"); depth--; i++; continue; }
+    if (ch === "}") fail("}");
+    if (ch === "$") {
+      const first = ++i;
+      while (digit(text[i])) i++;
+      if (i === first) fail("$");
+      continue;
+    }
+    if (depth || ch === "." || ch === "*") { i++; continue; }
+    const start = i;
+    let end = i;
+    while (digit(text[end])) end++;
+    if (end > i && text[end] === ".") { i = end + 1; continue; }
+    while (i < text.length && !ws(text[i]) && !"{}();$*.".includes(text[i])) i++;
+    const token = text.slice(start, i);
+    if (token === "1-0" || token === "0-1" || token === "1/2-1/2") continue;
+    const word = databaseSanWord(board, token);
+    if (word === null) throw new Moves2SanError(words.length, token);
+    board.playTrusted(word);
+    words.push(word);
+  }
+  if (depth) fail("unclosed variation");
+  const out = new Uint8Array(words.length * 2);
+  for (let n = 0; n < words.length; n++) {
+    out[n * 2] = words[n] & 255; out[n * 2 + 1] = words[n] >>> 8;
+  }
+  return out;
+}
+
+// The Rust database SAN grammar ignores capture markers for non-pawns and
+// supports optional P, full origin hints, and undashed zero/O castling.
+// Use the existing native SAN admission for ordinary forms; unusual forms
+// fall back to a targeted checked word search, not an alternate rules engine.
+function databaseSanWord(board: Board96, token: string): number | null {
+  const san = token.trim().replace(/[+#!?]+$/, "");
+  if (san === "--" || san === "Z0") return board.parseSan(san);
+  if (/^[O0-]+$/.test(san)) {
+    const count = san.replace(/-/g, "").length;
+    return count === 2 ? board.parseSan("O-O") : count === 3 ? board.parseSan("O-O-O") : null;
+  }
+  const parts = /^([PNBRQK])?([a-h1-8xX]*)([a-h][1-8])(?:=?([NBRQ]))?$/.exec(san);
+  if (!parts) return null;
+  const direct = board.parseSan(san);
+  if (direct !== null) return direct;
+  const [, letter, prefix, dest, promotion] = parts;
+  const role = letter ? "PNBRQK".indexOf(letter) : 0;
+  const to = (dest.charCodeAt(1) - 49) * 8 + dest.charCodeAt(0) - 97;
+  const promo = promotion ? " NBRQ".indexOf(promotion) : 0;
+  let file = -1, rank = -1;
+  for (const c of prefix) {
+    if (c >= "a" && c <= "h") file = c.charCodeAt(0) - 97;
+    else if (c >= "1" && c <= "8") rank = c.charCodeAt(0) - 49;
+  }
+  const capture = board.pieceAt(to) !== undefined || board.epSquare === to || /[xX]/.test(prefix) || (file >= 0 && file !== (to & 7));
+  let result: number | null = null;
+  for (let from = 0; from < 64; from++) {
+    if (board.roleAt(from) !== role || board.colorAt(from) !== board.turn) continue;
+    if (file >= 0 && (from & 7) !== file || rank >= 0 && (from >>> 3) !== rank) continue;
+    if (role === 0 && capture === ((from & 7) === (to & 7))) continue;
+    if (role === 5 && (Math.abs((from & 7) - (to & 7)) > 1 || Math.abs((from >>> 3) - (to >>> 3)) > 1)) continue;
+    const word = from | (to << 6) | (promo << 12);
+    if (board.isLegal(word)) {
+      if (result !== null) return null;
+      result = word;
+    }
+  }
+  return result;
+}

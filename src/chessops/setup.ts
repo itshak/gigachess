@@ -2,6 +2,7 @@
 // Pockets/remainingChecks are always undefined: gigachess implements standard
 // chess only (no Crazyhouse/3check — variants are out of project scope).
 import { Board } from "./board.js";
+import type { Variant } from "../nativeBoard96.js";
 import { SquareSet } from "./squareSet.js";
 import type { ByColor, ByRole, Color, Role, Square } from "./types.js";
 
@@ -123,6 +124,8 @@ export class RemainingChecks implements ByColor<number> {
 
 /** A not necessarily legal standard-chess position (baseline-exact shape). */
 export interface Setup {
+  /** Optional authoritative ruleset; plain FEN cannot preserve it. */
+  variant?: Variant;
   board: Board;
   pockets: Material | undefined;
   turn: Color;
@@ -156,6 +159,7 @@ export const emptySetup = (): Setup => ({
 });
 
 export const setupClone = (setup: Setup): Setup => ({
+  ...(setup.variant === undefined ? {} : { variant: setup.variant }),
   board: setup.board.clone(),
   pockets: setup.pockets?.clone(),
   turn: setup.turn,

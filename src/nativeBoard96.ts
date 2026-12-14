@@ -338,7 +338,7 @@ export class Board96 {
   }
   toBinary():Uint8Array{const b=new Uint8Array(96);this.encodeInto(b);return b;}
   /** Checked, transactional replacement; a failed parse leaves this board unchanged. */
-  loadFen(fen:string):void{Board96.fromFen(fen).copyInto(this);}
+  loadFen(fen:string,variant?:Variant):void{(variant===undefined?Board96.fromFen(fen):Board96.fromFenWithVariant(fen,variant)).copyInto(this);}
   pieceAt(square:number):{role:0|1|2|3|4|5;color:NativeColor}|undefined{
     const color=this.colorAt(square);return color===undefined?undefined:{role:this.roleAt(square) as 0|1|2|3|4|5,color};
   }

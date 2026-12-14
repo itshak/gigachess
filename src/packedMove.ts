@@ -150,13 +150,13 @@ export function movesToPacked(moves: readonly Move[]): Uint16Array {
 
 /** Validate framing and stable backing memory for synchronous checked reads.
  * This is not a durable admission certificate or a legality check. */
-export function assertStableMoves2(input: Uint16Array | Uint8Array): void {
+export function assertStableMoves2(input: Uint16Array | Uint8Array, checkFraming = true): void {
   const buffer = input.buffer;
   if (!(buffer instanceof ArrayBuffer) ||
       (buffer as ArrayBuffer & { resizable?: boolean }).resizable)
     throw Error("moves2: unstable buffer");
   new DataView(buffer, 0, 0); // reject detached buffers, even zero-length views
-  if (input instanceof Uint8Array && input.byteLength % 2)
+  if (checkFraming && input instanceof Uint8Array && input.byteLength % 2)
     throw Error("moves2: truncated 16-bit word");
 }
 

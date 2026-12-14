@@ -12,7 +12,7 @@ import { isDrop } from "./types.js";
 import type { ByCastlingSide, ByColor, CastlingSide, Color, Move, Rules, Square } from "./types.js";
 import { makeFen as makeFenInternal, parseFen as parseFenInternal } from "./fen.js";
 import { INITIAL_FEN } from "./fenInternal.js";
-import type { Board96 } from "../nativeBoard96.js";
+import type { Board96, Variant } from "../nativeBoard96.js";
 import { nativeFromSetup, nativeBoardProjection, nativeRights, nativeWord, nativePosition } from "./nativeBridge.js";
 
 export enum IllegalSetup {
@@ -129,6 +129,7 @@ export abstract class Position {
   halfmoves: number;
   fullmoves: number;
 
+  private variantIdentity?: Variant;
   private _native: { board: Board["_b"]; rights: SquareSet; turn: Color; ep: Square|undefined; half: number; full: number; position: Board96|null }|undefined;
 
   protected constructor(rules: Rules) {
@@ -145,6 +146,7 @@ export abstract class Position {
 
   reset(): void {
     const d = Chess.default();
+    this.variantIdentity = undefined;
     this.board = d.board.clone();
     this.turn = d.turn;
     this.castles = d.castles.clone();
@@ -155,6 +157,7 @@ export abstract class Position {
   }
 
   protected setupUnchecked(setup: Setup): void {
+    this.variantIdentity = setup.variant;
     this.board = setup.board.clone();
     this.turn = setup.turn;
     this.castles = Castles.fromSetup(setup);
@@ -168,6 +171,7 @@ export abstract class Position {
    * legalEpSquare filter); this internal view mirrors that. */
   private toSetupRaw(): Setup {
     return {
+      ...(this.variantIdentity === undefined ? {} : { variant: this.variantIdentity }),
       board: this.board,
       pockets: undefined,
       turn: this.turn,
@@ -189,12 +193,14 @@ export abstract class Position {
     const board=this.board._b,rights=this.castles.castlingRights;
     if(prev&&prev.board===board&&prev.rights===rights&&prev.turn===this.turn&&prev.ep===this.epSquare&&prev.half===this.halfmoves&&prev.full===this.fullmoves)return prev.position;
     const position=nativeFromSetup(this.toSetupRaw());
+    if(position?.isChess960)this.variantIdentity="chess960";
     this._native={board,rights,turn:this.turn,ep:this.epSquare,half:this.halfmoves,full:this.fullmoves,position};
     return position;
   }
 
   toSetup(): Setup {
     return {
+      ...(this.variantIdentity === undefined ? {} : { variant: this.variantIdentity }),
       board: this.board.clone(),
       pockets: undefined,
       turn: this.turn,
@@ -258,6 +264,7 @@ export abstract class Position {
   }
 
   protected copyInto(target: Position): void {
+    target.variantIdentity=this.variantIdentity;
     target.board = this.board.clone();
     target.turn = this.turn;
     target.castles = this.castles.clone();

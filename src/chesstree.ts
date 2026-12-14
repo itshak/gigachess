@@ -81,6 +81,8 @@ export interface Eval {
 }
 
 export interface TreeNode {
+  /** Authoritative variant on the root, when not inferable from FEN. */
+  variant?: Variant;
   id: string;
   ply: number;
   san?: string;
@@ -292,6 +294,9 @@ function normalizedHeaders(headers: Map<string, string>, fen?: string): Map<stri
   return out;
 }
 
+function inferredTreeVariant(fen: string): Variant {
+  try { return Board96.fromFen(fen).variant; } catch { return "standard"; }
+}
 function declaredVariant(headers: Map<string, string>): Variant | undefined {
   const tag = headers.get("Variant")?.trim().toLowerCase();
   if (tag === "chess960" || tag === "fischerandom" || tag === "fischer random") return "chess960";
@@ -347,7 +352,7 @@ export function pgnImport(pgn: string): AnalyseData {
   try{const variant=declaredVariant(headers);start=variant?Board96.fromFenWithVariant(rootFen,variant):Board96.fromFen(rootFen);}catch{
     return {game:defaultGame(rootFen,headers),player:{color:"white"},opponent:{color:"black"},treeParts:[],sidelines:[],userAnalysis:true};
   }
-  const root: TreeNode = { id: "", ply: 0, fen: rootFen, uci: "", children: [] };
+  const root: TreeNode = { id: "", ply: 0, fen: rootFen, uci: "", children: [], ...(start.isChess960 ? {variant: start.variant} : {}) };
   const ctx: ReplayCtx = { pos: start, ply: 0, path: "", moveNo: 1 };
   replaySection(parsed.value.moves, ctx, root.children, root);
   const game = defaultGame(rootFen, headers, start.variant);
@@ -527,7 +532,7 @@ export class TreeWrapperImpl implements TreeWrapper {
 
   export(): string {
     return pgnExport.renderFullTxt({
-      data: { game: defaultGame(this.root.fen, new Map()) },
+      data: { game: defaultGame(this.root.fen, new Map(), this.root.variant ?? inferredTreeVariant(this.root.fen)) },
       tree: this,
     });
   }
