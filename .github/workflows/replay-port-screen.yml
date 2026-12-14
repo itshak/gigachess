@@ -1,0 +1,43 @@
+name: Replay port paired screen
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  screen:
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm]
+        node: [22, 24]
+    runs-on: ${{ matrix.os }}
+    env:
+      REPLAY_BLOCKS: '30'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: node tests/owned-replay.mjs
+      - name: Published baseline and independent A/A2 module instances
+        shell: bash
+        run: |
+          mkdir -p tmp/replay-screen/npm tmp/replay-screen/evidence
+          npm pack gigachess@0.7.1 --pack-destination tmp/replay-screen/npm --json > tmp/replay-screen/evidence/npm-pack.json
+          node -e 'const fs=require("node:fs"),crypto=require("node:crypto"); const actual="sha512-"+crypto.createHash("sha512").update(fs.readFileSync("tmp/replay-screen/npm/gigachess-0.7.1.tgz")).digest("base64");if(actual!=="sha512-18du0WSMd/ADA6lPM+Of6xsDlkUSIzCy52Y//fpHB9fQVXpHl8r4lRPmAa50YndSXL05rQmoCZpbiUWQGvJpyA==")throw Error(actual)'
+          tar -xzf tmp/replay-screen/npm/gigachess-0.7.1.tgz -C tmp/replay-screen/npm
+          cp -a tmp/replay-screen/npm/package tmp/replay-screen/npm/a2
+          git rev-parse HEAD > tmp/replay-screen/evidence/commit.txt
+      - name: Existing replay lanes against published npm
+        run: node --expose-gc bench/compact-core/replay-port-screen.mjs A=tmp/replay-screen/npm/package/dist A2=tmp/replay-screen/npm/a2/dist B=dist > tmp/replay-screen/evidence/published.json
+      - name: Certified end-position and full hash/checker lanes
+        run: node --expose-gc bench/compact-core/owned-replay-screen.mjs > tmp/replay-screen/evidence/admitted.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: replay-port-${{ matrix.os }}-node${{ matrix.node }}
+          path: tmp/replay-screen/evidence/

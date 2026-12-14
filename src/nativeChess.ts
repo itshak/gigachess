@@ -120,8 +120,9 @@ export class Chess {
  loadMoves2(input:Uint16Array|Uint8Array,fen=INITIAL_FEN,variant?:Variant):void{
   const candidate=new Chess(fen,variant);
   assertStableMoves2(input);
-  const words=input instanceof Uint16Array?input:Uint16Array.from({length:input.byteLength/2},(_,i)=>new DataView(input.buffer,input.byteOffset,input.byteLength).getUint16(i*2,true));
-  for(let i=0;i<words.length;i++){const w=words[i];if(!candidate.#board.isLegal(w))throw Error("moves2: illegal ply "+(i+1));candidate.#apply(w);}
+  const view=input instanceof Uint8Array?new DataView(input.buffer,input.byteOffset,input.byteLength):undefined;
+  const count=input.byteLength/2;
+  for(let i=0;i<count;i++){const w=view?view.getUint16(i*2,true):input[i];if(!candidate.#board.isLegal(w))throw Error("moves2: illegal ply "+(i+1));candidate.#apply(w);}
   this.#board=candidate.#board;this.#history=candidate.#history;this.#startFen=candidate.#startFen;
  }
  static fromMoves2(input:Uint16Array|Uint8Array,fen=INITIAL_FEN,variant?:Variant):Chess{const c=new Chess(fen,variant);c.loadMoves2(input,fen,variant);return c;}

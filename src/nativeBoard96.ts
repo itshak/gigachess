@@ -1,4 +1,5 @@
 import { assertStableMoves2 } from "./packedMove.js";
+import { moveEventTrusted, type MoveEvent } from "./moveEvent.js";
 // MIT GigaChess. Direct full-state Board96 candidate; Rust v0.2.0 wire order.
 // Direct native FEN, moves, legal generation and notation; no legacy Board
 // materialization. Shared helpers operate on primitive split32 bitboards.
@@ -45,7 +46,10 @@ const hit=(bb:SquareSet,s:number)=>!!((bb.lo&lo[s])|(bb.hi&hi[s]));
 function roleAt(w:Uint32Array,s:number):number {
   const h=s>>>5,b=1<<(s&31);
   if(!((w[O+h]|w[O+2+h])&b))return -1;
-  return w[P+h]&b?0:w[N+h]&b?1:w[B+h]&b?2:w[R+h]&b?3:w[Q+h]&b?4:5;
+  const shift=s&31;
+  return (((w[N+h]|w[R+h]|w[K+h])>>>shift)&1)|
+         ((((w[B+h]|w[R+h])>>>shift)&1)<<1)|
+         ((((w[Q+h]|w[K+h])>>>shift)&1)<<2);
 }
 function clear(w:Uint32Array,i:number,s:number){w[i]&=~lo[s];w[i+1]&=~hi[s];}
 function put(w:Uint32Array,i:number,s:number){w[i]|=lo[s];w[i+1]|=hi[s];}
@@ -134,6 +138,23 @@ function legal(w:Uint32Array,m:Uint32Array,word:number,knownRole=-1):boolean{
 const ownedMoveScratch96=new Uint16Array(256);
 /** Explicit ruleset identity, independent of castling rights. */
 export type Variant = "standard" | "chess960";
+/** A validated, privately owned start/stream pair. No live internal views. */
+export interface ValidatedReplay {
+  readonly length: number;
+  endPosition(): Board96;
+  scan(observer: (position: Board96, event: MoveEvent | undefined, ply: number) => boolean | void,
+       signal?: AbortSignal): ReplayScanResult;
+  scanKeys(observer: (ply: number, word: number | undefined, hashLo: number, hashHi: number, checkersLo: number, checkersHi: number) => boolean | void,
+           signal?: AbortSignal): ReplayScanResult;
+}
+export interface ReplayScanResult {
+  readonly completed: boolean;
+  readonly visitedPlies: number;
+  readonly board: Board96;
+}
+function checkCancelled(signal?: AbortSignal): void {
+  if(signal?.aborted)throw signal.reason ?? Error("Replay aborted");
+}
 
 export class Board96 {
   private readonly words: Uint32Array;
@@ -421,8 +442,8 @@ export class Board96 {
   play(word:number):boolean{if(!this.isLegal(word))return false;this.playTrusted(word);return true;}
   /** Only for canonical legal moves2 words from trusted sources. */
   playTrusted(word:number):void{this.transition(word,-1);}
-  private transition(word:number,knownRole:number):void{
-    const w=this.words,m=this.words,side=byte(m,70),enemy=1-side,own=O+side*2,opp=O+enemy*2,rights=byte(m,71),ep=byte(m,72),hash=z.zobristTablesLoaded();
+  private transition(word:number,knownRole:number,maintainCaches=true,maintainHash=maintainCaches):void{
+    const w=this.words,m=this.words,side=byte(m,70),enemy=1-side,own=O+side*2,opp=O+enemy*2,rights=byte(m,71),ep=byte(m,72),hash=maintainHash&&z.zobristTablesLoaded();
     if(hash&&!this.hashReady)this.ensureHash();
     if(!hash)this.hashReady=false;
     if(hash&&ep!==255&&epHashable(w,ep,side))xorKey(w,z.IDX_EP+(ep&7));
@@ -462,28 +483,83 @@ export class Board96 {
     if(rights!==nextRights)for(let i=0;i<4;i++)if((rights^nextRights)&(1<<i)){if(hash)xorCastle(w,i,byte(m,66+i));setByte(m,66+i,0);}
     m[17]=(m[17]&65535)|(enemy<<16)|(nextRights<<24);m[18]=newEp|(half<<16);m[19]=(m[19]&0xffff0000)|full;
     if(hash){if(newEp!==255&&epHashable(w,newEp,enemy))xorKey(w,z.IDX_EP+(newEp&7));xorKey(w,z.IDX_SIDE);}
-    const x=attackers(w,byte(m,64+enemy),side,occ(w));w[C]=x.lo;w[C+1]=x.hi;
+    if(maintainCaches){const x=attackers(w,byte(m,64+enemy),side,occ(w));w[C]=x.lo;w[C+1]=x.hi;}
+  }
+  /** Own and check the exact stream against this exact start once. No
+   * external input, observer or returned board can mutate the proof. */
+  static admitReplay(input:Uint16Array|Uint8Array,fen=INITIAL_FEN,variant?:Variant):ValidatedReplay{
+    assertStableMoves2(input);
+    const words=new Uint16Array(input.byteLength/2);
+    if(input instanceof Uint16Array)words.set(input);
+    else{const view=new DataView(input.buffer,input.byteOffset,input.byteLength);for(let i=0;i<words.length;i++)words[i]=view.getUint16(i*2,true);}
+    const start=variant===undefined?Board96.fromFen(fen):Board96.fromFenWithVariant(fen,variant);
+    const validation=start.clone();
+    for(let i=0;i<words.length;i++){
+      const word=words[i],role=word===65535?-1:roleAt(validation.words,word&63);
+      if(!legal(validation.words,validation.words,word,role))throw Error("moves2: illegal move at ply "+(i+1));
+      // Legality needs fresh checkers, but validation never observes hashes.
+      validation.transition(word,role,true,false);
+    }
+    // A fresh private board per scan permits reentrancy and exception safety.
+    // Intermediate cache-free boards are never observable.
+    const endPosition=():Board96=>{
+      const b=start.clone();
+      for(let i=0;i<words.length;i++)b.transition(words[i],-1,false);
+      if(words.length)b.refresh();
+      return b;
+    };
+    const scan=(observer: (position:Board96,event:MoveEvent|undefined,ply:number)=>boolean|void,signal?:AbortSignal):ReplayScanResult=>{
+      const b=start.clone();let ply=0;
+      checkCancelled(signal);
+      let stop=observer(b.clone(),undefined,0)===false;
+      checkCancelled(signal);
+      for(;ply<words.length&&!stop;){
+        const word=words[ply],event=moveEventTrusted(b,word);
+        if(!event)throw Error("Certified replay event invariant");
+        b.transition(word,-1);ply++;
+        stop=observer(b.clone(),event,ply)===false;checkCancelled(signal);
+      }
+      return {completed:ply===words.length,visitedPlies:ply,board:b};
+    };
+    const scanKeys=(observer:(ply:number,word:number|undefined,hashLo:number,hashHi:number,checkersLo:number,checkersHi:number)=>boolean|void,signal?:AbortSignal):ReplayScanResult=>{
+      const b=start.clone();let ply=0;
+      const observe=(word:number|undefined)=>{b.ensureHash();return observer(ply,word,b.words[H],b.words[H+1],b.words[C],b.words[C+1])===false;};
+      checkCancelled(signal);
+      if(!z.zobristTablesLoaded())throw Error("Board96 hash tables not loaded");
+      let stop=observe(undefined);checkCancelled(signal);
+      for(;ply<words.length&&!stop;){
+        const word=words[ply];b.transition(word,-1);ply++;stop=observe(word);checkCancelled(signal);
+      }
+      return {completed:ply===words.length,visitedPlies:ply,board:b};
+    };
+    return Object.freeze({length:words.length,endPosition,scan,scanKeys});
   }
   static fromMoves2Checked(input:Uint16Array|Uint8Array,fen?:string,chess960=false):Board96{return Board96.fromMoves2(input,fen,true,chess960);}
   static fromMoves2Trusted(input:Uint16Array|Uint8Array,fen?:string,chess960=false):Board96{return Board96.fromMoves2(input,fen,false,chess960);}
   static fromMoves2(input:Uint16Array|Uint8Array,fen?:string,checked=true,chess960=false):Board96{
     if(checked)assertStableMoves2(input);
-    let words:Uint16Array;
-    if(input instanceof Uint16Array)words=input;
-    else{
-      if(input.byteLength&1)throw Error("moves2: truncated 16-bit word");
-      if(nativeLE&&!(input.byteOffset&1))words=new Uint16Array(input.buffer,input.byteOffset,input.byteLength/2);
-      else {words=new Uint16Array(input.byteLength/2);const view=new DataView(input.buffer,input.byteOffset,input.byteLength);for(let i=0;i<words.length;i++)words[i]=view.getUint16(i*2,true);}
+    if(input.byteLength&1)throw Error("moves2: truncated 16-bit word");
+    const b=Board96.fromFen(fen,chess960),w=b.words;
+    // Numeric words and aligned LE views retain their original hot loop.
+    if(input instanceof Uint16Array||(nativeLE&&!(input.byteOffset&1))){
+      const words=input instanceof Uint16Array?input:new Uint16Array(input.buffer,input.byteOffset,input.byteLength/2);
+      if(checked){
+        for(let i=0;i<words.length;i++){
+          const word=words[i],role=word===65535?-1:roleAt(w,word&63);
+          if(!legal(w,w,word,role))throw Error("moves2: illegal move at ply "+(i+1));
+          b.transition(word,role);
+        }
+      }else for(let i=0;i<words.length;i++)b.transition(words[i],-1);
+    }else{
+      const view=new DataView(input.buffer,input.byteOffset,input.byteLength);
+      if(checked){
+        for(let i=0;i<view.byteLength;i+=2){
+          const word=view.getUint16(i,true),role=word===65535?-1:roleAt(w,word&63);
+          if(!legal(w,w,word,role))throw Error("moves2: illegal move at ply "+(i/2+1));
+          b.transition(word,role);
+        }
+      }else for(let i=0;i<view.byteLength;i+=2)b.transition(view.getUint16(i,true),-1);
     }
-    const b=Board96.fromFen(fen,chess960);
-    const w=b.words;
-    if(checked){
-      for(let i=0;i<words.length;i++){
-        const word=words[i],role=word===65535?-1:roleAt(w,word&63);
-        if(!legal(w,w,word,role))throw Error("moves2: illegal move at ply "+(i+1));
-        b.transition(word,role);
-      }
-    }else for(let i=0;i<words.length;i++)b.transition(words[i],-1);
     return b;
   }
   /** Initial direct generator: piece targets followed by exact targeted
