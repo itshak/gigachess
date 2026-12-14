@@ -10,3 +10,15 @@ Registry package downloaded with matching SHA-512 integrity and gitHead 7be5db30
 - Build succeeded after each patch. No performance claim or release authorization. No version bump. Worktree-local backups excluded from commits.
 
 Open: strict SAN export, full correctness ledger and independent oracles; tree-only wrapper variant retention, chessops/setup and actual downstream metadata propagation; all primitive and replay work and paired cross-platform qualification. Do not mark composite OpenSpec tasks complete from partial evidence. No npm publish or merge.
+
+## Round 2 — 2026-12-14
+
+- Prior checkpoint beec564 completed GitHub Actions run 49363016796 successfully: both Node 22 and 24, build/typecheck/full configured tests/Board96/quick benchmark validation. Not a paired benchmark result.
+- Source checkpoint f67338456653933d1f328eaf473bb94fe915fec3. Reproduced and fixed loss of the leading zero in PGN 0-0, and standalone tree export losing Chess960 identity. Tree root now optionally carries variant, native adapter emits it, and explicit/inferred Chess960 survives chessops setup/clone/play/reset with optional setup variant. Existing valid standard adapter outputs preserved by tests.
+- Added strict database-only parseMovetextToMoves2 and moves2ToSanMovetext APIs, separate from the tolerant full-tree parser. Zero-based error index, framing, illegal complete word before incomplete tail, validation before SAN, result/numbering, nested-variation/comment/NAG handling, zero/undashed castling and Rust-tolerated origin hints covered. No full cross-language codec differential yet; Rust 76dab009 source was inspected. No optimization claim (new exporter still may render a suffix via a temporary board).
+- GC050-001: white original and mirrored black from-check castling witnesses rejected by checked play, generator, SAN, replay, strict export and independent chessops; native logic already correct.
+- GC050-002/003: seven malformed FEN witnesses rejected, valid noncapturable EP retained, pinned EP excluded from repetition; native logic already correct.
+- GC050-004/005/006/007: raw framing fixed earlier, strict notation APIs and attached-token/malformed-delimiter tests now pass; shared corpus and full strict grammar differential outstanding.
+- GC050-010 and 018: exhaustive 65,536 word comparisons at each of seven representative starts (458,752 total), matching independent chessops legal sets plus analysis pass policy. Full range/ownership/caches review still open.
+- Local build and new strict-notation, variant-chessops, review-boundary tests passed; existing chessops Board96 differential 16,113 plies / 1,833 positions, chesstree parity 59/59, incremental PGN 3,678 chunk comparisons. Tests wired into npm test.
+- Remaining: full independent review ledger closure, actual downstream app tests, Rust oracle 68K+ qualification, all new geometry/event/SEE/reachability primitives, native replay ablations and paired benchmarks. No merge, publication or task-box closure.
