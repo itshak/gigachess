@@ -39,3 +39,24 @@ jobs:
 
       - name: Run quick benchmark validation
         run: BENCH_ALLOW_NODE=1 node --expose-gc bench/bench-real.mjs --quick
+
+      - name: Replay port paired benchmark screen
+        if: github.ref == 'refs/heads/implementation/port-rust-native-replay-performance'
+        shell: bash
+        env:
+          REPLAY_BLOCKS: '30'
+        run: |
+          mkdir -p tmp/replay-screen/npm tmp/replay-screen/evidence
+          npm pack gigachess@0.7.1 --pack-destination tmp/replay-screen/npm --json > tmp/replay-screen/evidence/npm-pack.json
+          node -e 'const fs=require("node:fs"),crypto=require("node:crypto"); const actual="sha512-"+crypto.createHash("sha512").update(fs.readFileSync("tmp/replay-screen/npm/gigachess-0.7.1.tgz")).digest("base64");if(actual!=="sha512-18du0WSMd/ADA6lPM+Of6xsDlkUSIzCy52Y//fpHB9fQVXpHl8r4lRPmAa50YndSXL05rQmoCZpbiUWQGvJpyA==")throw Error(actual)'
+          tar -xzf tmp/replay-screen/npm/gigachess-0.7.1.tgz -C tmp/replay-screen/npm
+          cp -a tmp/replay-screen/npm/package tmp/replay-screen/npm/a2
+          git rev-parse HEAD > tmp/replay-screen/evidence/commit.txt
+          node --expose-gc bench/compact-core/replay-port-screen.mjs A=tmp/replay-screen/npm/package/dist A2=tmp/replay-screen/npm/a2/dist B=dist > tmp/replay-screen/evidence/published.json
+          node --expose-gc bench/compact-core/owned-replay-screen.mjs > tmp/replay-screen/evidence/admitted.json
+
+      - uses: actions/upload-artifact@v4
+        if: always() && github.ref == 'refs/heads/implementation/port-rust-native-replay-performance'
+        with:
+          name: replay-port-node-${{ matrix.node-version }}
+          path: tmp/replay-screen/evidence/
