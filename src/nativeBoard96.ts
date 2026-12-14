@@ -152,6 +152,23 @@ export interface ReplayScanResult {
   readonly visitedPlies: number;
   readonly board: Board96;
 }
+export interface CheckedReplayOptions {
+  readonly fen?: string;
+  readonly variant?: Variant;
+  /** Full validates even an unobserved suffix; prefix does not. */
+  readonly scope?: "full" | "prefix";
+  readonly signal?: AbortSignal;
+}
+export interface CheckedReplayResult extends ReplayScanResult {
+  readonly validatedPlies: number;
+}
+function copyReplayWords(input:Uint16Array|Uint8Array):Uint16Array{
+  assertStableMoves2(input);
+  const words=new Uint16Array(input.byteLength/2);
+  if(input instanceof Uint16Array)words.set(input);
+  else{const view=new DataView(input.buffer,input.byteOffset,input.byteLength);for(let i=0;i<words.length;i++)words[i]=view.getUint16(i*2,true);}
+  return words;
+}
 function checkCancelled(signal?: AbortSignal): void {
   if(signal?.aborted)throw signal.reason ?? Error("Replay aborted");
 }
@@ -501,13 +518,29 @@ export class Board96 {
       }else{const x=attackers(w,king,side,occ(w));w[C]=x.lo;w[C+1]=x.hi;}
     }
   }
+  /** Restricted certified endpoint kernel. No intermediate caches escape.
+   * Only ordinary moves with no remaining rights use the narrow path. */
+  private positionTransition(word:number):void{
+    const w=this.words,from=word&63,to=(word>>>6)&63,side=byte(w,70);
+    if(word>=4096||(w[17]>>>24)!==0){this.transition(word,-1,false);return;}
+    const role=roleAt(w,from);
+    if(role===0&&to===(w[18]&255)&&(from&7)!==(to&7)){this.transition(word,role,false);return;}
+    const own=O+side*2,opp=O+(1-side)*2;
+    let half=minClock((w[18]>>>16)+1),ep=255;
+    if((w[opp]&lo[to])|(w[opp+1]&hi[to])){
+      const captured=roleAt(w,to);
+      clear(w,captured*2,to);clear(w,opp,to);half=0;
+    }
+    move(w,role*2,from,to);move(w,own,from,to);
+    if(role===0){half=0;if(Math.abs(to-from)===16)ep=(to+from)>>>1;}
+    else if(role===5)setByte(w,64+side,to);
+    w[17]=(1-side)<<16;w[18]=ep|(half<<16);
+    if(!side)w[19]=(w[19]&0xffff0000)|minClock((w[19]&65535)+1);
+  }
   /** Own and check the exact stream against this exact start once. No
    * external input, observer or returned board can mutate the proof. */
   static admitReplay(input:Uint16Array|Uint8Array,fen=INITIAL_FEN,variant?:Variant):ValidatedReplay{
-    assertStableMoves2(input);
-    const words=new Uint16Array(input.byteLength/2);
-    if(input instanceof Uint16Array)words.set(input);
-    else{const view=new DataView(input.buffer,input.byteOffset,input.byteLength);for(let i=0;i<words.length;i++)words[i]=view.getUint16(i*2,true);}
+    const words=copyReplayWords(input);
     const start=variant===undefined?Board96.fromFen(fen):Board96.fromFenWithVariant(fen,variant);
     const validation=start.clone();
     for(let i=0;i<words.length;i++){
@@ -520,8 +553,7 @@ export class Board96 {
     // Intermediate cache-free boards are never observable.
     const endPosition=():Board96=>{
       const b=start.clone();
-      for(let i=0;i<words.length;i++)b.transition(words[i],-1,false);
-      if(words.length)b.refresh();
+      if(words.length){b.hashReady=false;for(let i=0;i<words.length;i++)b.positionTransition(words[i]);b.refresh();}
       return b;
     };
     const scan=(observer: (position:Board96,event:MoveEvent|undefined,ply:number)=>boolean|void,signal?:AbortSignal):ReplayScanResult=>{
@@ -532,7 +564,7 @@ export class Board96 {
       for(;ply<words.length&&!stop;){
         const word=words[ply],event=moveEventTrusted(b,word);
         if(!event)throw Error("Certified replay event invariant");
-        b.transition(word,-1);ply++;
+        b.transition(word,event.action.kind==="piece"?event.action.mover.role:-1);ply++;
         stop=observer(b.clone(),event,ply)===false;checkCancelled(signal);
       }
       return {completed:ply===words.length,visitedPlies:ply,board:b};
@@ -549,6 +581,41 @@ export class Board96 {
       return {completed:ply===words.length,visitedPlies:ply,board:b};
     };
     return Object.freeze({length:words.length,endPosition,scan,scanKeys});
+  }
+  /** One checked traversal with owned callbacks and explicit validation scope.
+   * Returning false stops observation. Full scope still checks the suffix.
+   * A later error cannot undo effects of callbacks already invoked. The
+   * result board is always the last observed position, not the tail endpoint.
+   * Exact byte framing is checked before any callback, even in prefix scope. */
+  static scanChecked(input:Uint16Array|Uint8Array,
+    observer:(position:Board96,event:MoveEvent|undefined,ply:number)=>boolean|void,
+    options:CheckedReplayOptions={}):CheckedReplayResult{
+    const {fen=INITIAL_FEN,variant,scope="full",signal}=options;
+    if(scope!=="full"&&scope!=="prefix")throw Error("Replay validation scope");
+    checkCancelled(signal);
+    const words=copyReplayWords(input);
+    const b=variant===undefined?Board96.fromFen(fen):Board96.fromFenWithVariant(fen,variant);
+    let ply=0,stop=observer(b.clone(),undefined,0)===false;
+    checkCancelled(signal);
+    for(;ply<words.length&&!stop;){
+      const word=words[ply],role=word===65535?-1:roleAt(b.words,word&63);
+      if(!legal(b.words,b.words,word,role))throw Error("moves2: illegal move at ply "+(ply+1));
+      const event=moveEventTrusted(b,word);
+      b.transition(word,role);ply++;
+      stop=observer(b.clone(),event,ply)===false;checkCancelled(signal);
+    }
+    let validated=ply;
+    if(scope==="full"&&ply<words.length){
+      const tail=b.clone();
+      for(;validated<words.length;validated++){
+        checkCancelled(signal);
+        const word=words[validated],role=word===65535?-1:roleAt(tail.words,word&63);
+        if(!legal(tail.words,tail.words,word,role))throw Error("moves2: illegal move at ply "+(validated+1));
+        tail.transition(word,role,true,false);
+      }
+    }
+    checkCancelled(signal);
+    return {completed:ply===words.length,visitedPlies:ply,validatedPlies:validated,board:b};
   }
   static fromMoves2Checked(input:Uint16Array|Uint8Array,fen?:string,chess960=false):Board96{return Board96.fromMoves2(input,fen,true,chess960);}
   static fromMoves2Trusted(input:Uint16Array|Uint8Array,fen?:string,chess960=false):Board96{return Board96.fromMoves2(input,fen,false,chess960);}

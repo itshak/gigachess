@@ -7,7 +7,7 @@ export { ensureZobristLoaded, zobristTablesLoaded } from "./zobrist.js";
 export { ensureMagicTablesLoaded, magicTablesLoaded } from "./attacks.js";
 export { packMove, NULL_MOVE_WORD } from "./packedMove.js";
 
-export type { Board96Fields, Variant, ValidatedReplay, ReplayScanResult } from "./nativeBoard96.js";
+export type { Board96Fields, Variant, ValidatedReplay, ReplayScanResult, CheckedReplayOptions, CheckedReplayResult } from "./nativeBoard96.js";
 
 export * from "./moveEvent.js";
 export * from "./nativeGeometry.js";
