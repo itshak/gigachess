@@ -1,5 +1,5 @@
 // chess.js-style interface over the sole playable engine, Board96.
-import { Board96, INITIAL_FEN } from "./nativeBoard96.js";
+import { Board96, INITIAL_FEN, type Variant } from "./nativeBoard96.js";
 import { squareName, parseSquare } from "./util.js";
 import { packOf, unpackToMove, assertStableMoves2, type PackedMove } from "./packedMove.js";
 import type { Move } from "./types.js";
@@ -57,8 +57,8 @@ export class Chess {
  #board:Board96;
  #history:HistoryEntry[]=[];
  #startFen:string;
- constructor(fen=INITIAL_FEN){this.#board=Board96.fromFen(fen);this.#startFen=this.fen();}
- load(fen:string):void{const b=Board96.fromFen(fen);this.#board=b;this.#history=[];this.#startFen=this.fen();}
+ constructor(fen=INITIAL_FEN,variant?:Variant){this.#board=variant===undefined?Board96.fromFen(fen):Board96.fromFenWithVariant(fen,variant);this.#startFen=this.fen();}
+ load(fen:string,variant?:Variant):void{const b=variant===undefined?Board96.fromFen(fen):Board96.fromFenWithVariant(fen,variant);this.#board=b;this.#history=[];this.#startFen=this.fen();}
  reset():void{this.load(INITIAL_FEN);}
  fen():string{return fenOf(this.#board);}
  turn():ColorName{return this.#board.turn?"w":"b";}
@@ -117,22 +117,23 @@ export class Chess {
  zobrist():ZobristKey{return zobristTablesLoaded()?this.#board.zobrist():{lo:0,hi:0};}
  zobristHex():string{return zobristTablesLoaded()?this.#board.zobristHex():"0000000000000000";}
  toMoves2():Uint16Array{return Uint16Array.from(this.#history.map(h=>h.word));}
- loadMoves2(input:Uint16Array|Uint8Array,fen=INITIAL_FEN):void{
-  const candidate=new Chess(fen);
+ loadMoves2(input:Uint16Array|Uint8Array,fen=INITIAL_FEN,variant?:Variant):void{
+  const candidate=new Chess(fen,variant);
   assertStableMoves2(input);
   const words=input instanceof Uint16Array?input:Uint16Array.from({length:input.byteLength/2},(_,i)=>new DataView(input.buffer,input.byteOffset,input.byteLength).getUint16(i*2,true));
   for(let i=0;i<words.length;i++){const w=words[i];if(!candidate.#board.isLegal(w))throw Error("moves2: illegal ply "+(i+1));candidate.#apply(w);}
   this.#board=candidate.#board;this.#history=candidate.#history;this.#startFen=candidate.#startFen;
  }
- static fromMoves2(input:Uint16Array|Uint8Array,fen=INITIAL_FEN):Chess{const c=new Chess(fen);c.loadMoves2(input,fen);return c;}
+ static fromMoves2(input:Uint16Array|Uint8Array,fen=INITIAL_FEN,variant?:Variant):Chess{const c=new Chess(fen,variant);c.loadMoves2(input,fen,variant);return c;}
  static default():Chess{return new Chess();}
  pgn():string{
   const tags=[["Event","?"],["Site","?"],["Date","????.??.??"],["Round","?"],["White","?"],["Black","?"],["Result","*"]];
   if(this.#startFen!==INITIAL_FEN)tags.push(["SetUp","1"],["FEN",this.#startFen]);
+  if(this.#board.variant==="chess960")tags.push(["Variant","Chess960"]);
   let n=Number(this.#startFen.split(" ")[5]),white=this.#startFen.split(" ")[1]==="w",text="";
   for(let i=0;i<this.#history.length;i++){if(white)text+=n+". ";else if(i===0)text+=n+"... ";text+=this.#history[i].san+" ";if(!white)n++;white=!white;}
   return tags.map(([k,v])=>'['+k+' "'+v+'"]').join("\n")+"\n\n"+text+"*";
  }
  toTree():TreeWrapper{const root:TreeNode={id:"",ply:0,fen:this.#startFen,uci:"",children:[]};let node=root,ply=0;for(const h of this.#history){const child:TreeNode={id:"AA",ply:++ply,fen:h.after.toFen(),san:h.san,uci:h.before.toUci(h.word),children:[]};node.children.push(child);node=child;}return buildTreeWrapper(root);}
- loadTree(pgn:string):TreeWrapper{const root=pgnImportData(pgn).treeParts[0];this.load(root?.fen??INITIAL_FEN);let node=root?.children[0];while(node){if(node.san)this.move(node.san);node=node.children[0];}return buildTreeWrapper(root??{id:"",ply:0,fen:INITIAL_FEN,uci:"",children:[]});}
+ loadTree(pgn:string):TreeWrapper{const data=pgnImportData(pgn),root=data.treeParts[0];this.load(root?.fen??INITIAL_FEN,root&&data.game.variant.key==="chess960"?"chess960":undefined);let node=root?.children[0];while(node){if(node.san)this.move(node.san);node=node.children[0];}return buildTreeWrapper(root??{id:"",ply:0,fen:INITIAL_FEN,uci:"",children:[]});}
 }

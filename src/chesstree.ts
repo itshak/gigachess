@@ -4,7 +4,7 @@
 // as the chessops compat, ADR-014/015). All logic is backed by the gigachess
 // engine (`parseSan`/`makeMove`/`makeFen`/`makeUci`) and `gigachess/pgn`.
 // Not part of the third-party baseline; MIT like the rest of gigachess.
-import { Board96 } from "./nativeBoard96.js";
+import { Board96, type Variant } from "./nativeBoard96.js";
 import { parsePgn, type GameTree as CoreGameTree, type PgnMove } from "./pgn.js";
 import { NULL_MOVE_SAN, NULL_MOVE_UCI, nullMove } from "./packedMove.js";
 const isNullMoveSan=(s:string)=>s==="--"||s==="Z0";
@@ -292,7 +292,14 @@ function normalizedHeaders(headers: Map<string, string>, fen?: string): Map<stri
   return out;
 }
 
-function defaultGame(fen: string, headers: Map<string, string>): Game {
+function declaredVariant(headers: Map<string, string>): Variant | undefined {
+  const tag = headers.get("Variant")?.trim().toLowerCase();
+  if (tag === "chess960" || tag === "fischerandom" || tag === "fischer random") return "chess960";
+  if (tag === "standard") return "standard";
+  return undefined;
+}
+
+function defaultGame(fen: string, headers: Map<string, string>, variant: Variant = declaredVariant(headers) ?? "standard"): Game {
   const norm = normalizedHeaders(headers, fen);
   const tag = (k: string): string => norm.get(k) ?? "?";
   return {
@@ -303,7 +310,7 @@ function defaultGame(fen: string, headers: Map<string, string>): Game {
     result: tag("Result"),
     status: { id: 20, name: "started" },
     turns: 1,
-    variant: { key: "standard", name: "standard", short: "standard" },
+    variant: variant === "chess960" ? { key: "chess960", name: "Chess960", short: "960" } : { key: "standard", name: "standard", short: "standard" },
     white: { name: tag("White") },
     black: { name: tag("Black") },
     event: tag("Event"),
@@ -337,13 +344,13 @@ export function pgnImport(pgn: string): AnalyseData {
   const fenHeader = headers.get("FEN");
   const rootFen = fenHeader ?? START_FEN;
   let start:Board96;
-  try{start=Board96.fromFen(rootFen);}catch{
+  try{const variant=declaredVariant(headers);start=variant?Board96.fromFenWithVariant(rootFen,variant):Board96.fromFen(rootFen);}catch{
     return {game:defaultGame(rootFen,headers),player:{color:"white"},opponent:{color:"black"},treeParts:[],sidelines:[],userAnalysis:true};
   }
   const root: TreeNode = { id: "", ply: 0, fen: rootFen, uci: "", children: [] };
   const ctx: ReplayCtx = { pos: start, ply: 0, path: "", moveNo: 1 };
   replaySection(parsed.value.moves, ctx, root.children, root);
-  const game = defaultGame(rootFen, headers);
+  const game = defaultGame(rootFen, headers, start.variant);
   const white = headers.get("White");
   const black = headers.get("Black");
   return {
@@ -568,6 +575,7 @@ function renderHeaders(game: Game, rootFen: string): string[] {
   if (rootFen !== START_FEN) {
     lines.push(headerLine("SetUp", "1"), headerLine("FEN", rootFen));
   }
+  if (game.variant.key === "chess960" && !Object.prototype.hasOwnProperty.call(game.tags, "Variant")) lines.push(headerLine("Variant", "Chess960"));
   for (const [k, v] of Object.entries(game.tags)) {
     if (STRO_KEYS.has(k) || k === "SetUp" || k === "FEN") continue;
     lines.push(headerLine(k, v));
