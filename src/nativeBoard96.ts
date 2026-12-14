@@ -1,3 +1,4 @@
+import { assertStableMoves2 } from "./packedMove.js";
 // MIT GigaChess. Direct full-state Board96 candidate; Rust v0.2.0 wire order.
 // Direct native FEN, moves, legal generation and notation; no legacy Board
 // materialization. Shared helpers operate on primitive split32 bitboards.
@@ -452,12 +453,13 @@ export class Board96 {
   static fromMoves2Checked(input:Uint16Array|Uint8Array,fen?:string,chess960=false):Board96{return Board96.fromMoves2(input,fen,true,chess960);}
   static fromMoves2Trusted(input:Uint16Array|Uint8Array,fen?:string,chess960=false):Board96{return Board96.fromMoves2(input,fen,false,chess960);}
   static fromMoves2(input:Uint16Array|Uint8Array,fen?:string,checked=true,chess960=false):Board96{
+    if(checked)assertStableMoves2(input);
     let words:Uint16Array;
     if(input instanceof Uint16Array)words=input;
     else{
       if(input.byteLength&1)throw Error("moves2: truncated 16-bit word");
-      if(nativeLE&&!(input.byteOffset&1))words=new Uint16Array(input.buffer,input.byteOffset,input.byteLength>>>1);
-      else {words=new Uint16Array(input.byteLength>>>1);const view=new DataView(input.buffer,input.byteOffset,input.byteLength);for(let i=0;i<words.length;i++)words[i]=view.getUint16(i*2,true);}
+      if(nativeLE&&!(input.byteOffset&1))words=new Uint16Array(input.buffer,input.byteOffset,input.byteLength/2);
+      else {words=new Uint16Array(input.byteLength/2);const view=new DataView(input.buffer,input.byteOffset,input.byteLength);for(let i=0;i<words.length;i++)words[i]=view.getUint16(i*2,true);}
     }
     const b=Board96.fromFen(fen,chess960);
     const w=b.words;

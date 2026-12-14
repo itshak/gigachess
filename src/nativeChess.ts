@@ -1,7 +1,7 @@
 // chess.js-style interface over the sole playable engine, Board96.
 import { Board96, INITIAL_FEN } from "./nativeBoard96.js";
 import { squareName, parseSquare } from "./util.js";
-import { packOf, unpackToMove, type PackedMove } from "./packedMove.js";
+import { packOf, unpackToMove, assertStableMoves2, type PackedMove } from "./packedMove.js";
 import type { Move } from "./types.js";
 import type { SquareSet } from "./squareSet.js";
 import { zobristTablesLoaded, type ZobristKey } from "./zobrist.js";
@@ -119,7 +119,7 @@ export class Chess {
  toMoves2():Uint16Array{return Uint16Array.from(this.#history.map(h=>h.word));}
  loadMoves2(input:Uint16Array|Uint8Array,fen=INITIAL_FEN):void{
   const candidate=new Chess(fen);
-  if(input instanceof Uint8Array&&input.byteLength%2)throw Error("moves2: truncated word");
+  assertStableMoves2(input);
   const words=input instanceof Uint16Array?input:Uint16Array.from({length:input.byteLength/2},(_,i)=>new DataView(input.buffer,input.byteOffset,input.byteLength).getUint16(i*2,true));
   for(let i=0;i<words.length;i++){const w=words[i];if(!candidate.#board.isLegal(w))throw Error("moves2: illegal ply "+(i+1));candidate.#apply(w);}
   this.#board=candidate.#board;this.#history=candidate.#history;this.#startFen=candidate.#startFen;

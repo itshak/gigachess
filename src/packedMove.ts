@@ -148,18 +148,28 @@ export function movesToPacked(moves: readonly Move[]): Uint16Array {
   return out;
 }
 
-/** Expands a moves2 stream (Uint16Array, or little-endian Uint8Array) into engine Moves. */
+/** Validate framing and stable backing memory for synchronous checked reads.
+ * This is not a durable admission certificate or a legality check. */
+export function assertStableMoves2(input: Uint16Array | Uint8Array): void {
+  const buffer = input.buffer;
+  if (!(buffer instanceof ArrayBuffer) ||
+      (buffer as ArrayBuffer & { resizable?: boolean }).resizable)
+    throw Error("moves2: unstable buffer");
+  new DataView(buffer, 0, 0); // reject detached buffers, even zero-length views
+  if (input instanceof Uint8Array && input.byteLength % 2)
+    throw Error("moves2: truncated 16-bit word");
+}
+
+/** Expands numeric words or exact little-endian byte views (not chess legality). */
 export function packedToMoves(buffer: Uint16Array | Uint8Array): Move[] {
-  const words =
-    buffer instanceof Uint16Array
-      ? buffer
-      : // little-endian byte pairs (Tauri IPC / gigabase_moves.rs wire form)
-        new Uint16Array(buffer.buffer, buffer.byteOffset, buffer.byteLength >> 1);
+  assertStableMoves2(buffer);
   const out: Move[] = [];
-  for (let i = 0; i < words.length; i++) {
-    // normalize byte order for the Uint8Array form (host is little-endian;
-    // the wire format is little-endian, so native Uint16Array reads match)
-    out.push(unpackToMove(words[i] & 0xffff));
+  if (buffer instanceof Uint16Array) {
+    for (let i = 0; i < buffer.length; i++) out.push(unpackToMove(buffer[i]));
+  } else {
+    const view = new DataView(buffer.buffer, buffer.byteOffset, buffer.byteLength);
+    for (let i = 0; i < view.byteLength; i += 2)
+      out.push(unpackToMove(view.getUint16(i, true)));
   }
   return out;
 }
