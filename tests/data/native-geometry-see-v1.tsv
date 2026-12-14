@@ -1,0 +1,10 @@
+# FEN<TAB>moves2 decimal<TAB>legal score or none<TAB>geometric score or none (default values)
+4r1k1/8/8/8/5p2/8/4N3/4K3 w - - 0 1	1868	none	100
+1r5k/P7/8/8/8/8/8/7K w - - 0 1	20080	1300	1300
+1r5k/P7/8/8/8/8/8/7K w - - 0 1	7792	720	720
+k7/8/8/r4pPK/8/8/8/8 w - f6 0 1	2918	none	100
+k7/8/8/5pP1/8/8/8/7K w - f6 0 1	2918	100	100
+4k3/8/8/8/8/4r3/4p3/4K3 w - - 0 1	772	none	none
+7k/8/8/8/8/8/p7/1R5K b - - 0 1	4168	720	720
+7k/8/8/8/8/8/8/2RKR3 w Q - 0 1	131	none	none
+7k/8/8/8/8/8/8/2RKR3 w Q - 0 1	65535	none	none

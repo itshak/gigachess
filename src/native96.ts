@@ -8,3 +8,8 @@ export { ensureMagicTablesLoaded, magicTablesLoaded } from "./attacks.js";
 export { packMove, NULL_MOVE_WORD } from "./packedMove.js";
 
 export type { Board96Fields, Variant } from "./nativeBoard96.js";
+
+export * from "./moveEvent.js";
+export * from "./nativeGeometry.js";
+export * from "./reach.js";
+export * from "./see.js";

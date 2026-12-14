@@ -354,6 +354,20 @@ export class Board96 {
   zobrist():SquareSet{this.ensureHash();return {lo:this.words[H],hi:this.words[H+1]};}
   get zobristLo():number{this.ensureHash();return this.words[H];}
   get zobristHi():number{this.ensureHash();return this.words[H+1];}
+  /** Occupancy and color masks are independent values. */
+  occupiedMask():SquareSet{const o=occ(this.words);return {lo:o.lo>>>0,hi:o.hi>>>0};}
+  colorMask(color:NativeColor):SquareSet{
+    if(color!==0&&color!==1)throw Error("Board96 color");
+    return {lo:this.words[O+2*color],hi:this.words[O+2*color+1]};
+  }
+  /** Geometric origins, including pinned pieces. Added blockers do not
+   * acquire piece identities; removed origins cannot attack. */
+  attackersTo(target:number,color:NativeColor,occupied?:SquareSet):SquareSet{
+    if(!Number.isInteger(target)||target<0||target>63)throw Error("Board96 square");
+    if(color!==0&&color!==1)throw Error("Board96 color");
+    const o=occupied??occ(this.words),x=attackers(this.words,target,color,o);
+    return {lo:(x.lo&o.lo)>>>0,hi:(x.hi&o.hi)>>>0};
+  }
   /** Read-only value, never a live mutable alias. */
   roleMask(role:number):SquareSet{
     if(!Number.isInteger(role)||role<0||role>5)throw Error("Board96 role");

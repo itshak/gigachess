@@ -1,0 +1,7 @@
+# FEN<TAB>target<TAB>attacker color<TAB>removed mask hex<TAB>geometric origins hex<TAB>legal capture origins hex (turn)<TAB>xray origins hex<TAB>orthogonal pins hex<TAB>diagonal pins hex (attacker color)
+4r1k1/8/8/8/5p2/8/4N3/4K3 w - - 0 1	f4	w	0	1000	0	0	1000	0
+4r1k1/8/8/8/5p2/8/4N3/4K3 w - - 0 1	e1	b	1000	0	0	1000000000000000	0	0
+4k3/8/8/8/4P3/8/3N4/4K3 w - - 0 1	e4	w	0	800	0	0	0	0
+k7/8/8/5pP1/8/8/8/7K w - f6 0 1	f6	w	0	4000000000	4000000000	0	0	0
+4k3/4n3/8/5P2/8/8/8/4R1K1 b - - 0 1	f5	b	0	10000000000000	0	0	10000000000000	0
+k7/8/8/8/7b/7p/5N2/4K3 w - - 0 1	h3	w	0	2000	0	0	0	2000

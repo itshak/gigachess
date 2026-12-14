@@ -1,0 +1,11 @@
+# FEN<TAB>variant<TAB>moves2 decimal<TAB>mover role<TAB>actual from<TAB>actual to<TAB>result role<TAB>victim square<TAB>victim role<TAB>rook from<TAB>rook to
+4k3/8/8/8/8/8/4P3/4K3 w - - 0 1	standard	1804	P	e2	e4	P	-	-	-	-
+k7/8/8/5pP1/8/8/8/7K w - f6 0 1	standard	2918	P	g5	f6	P	f5	P	-	-
+1r5k/P7/8/8/8/8/8/7K w - - 0 1	standard	7792	P	a7	b8	N	b8	R	-	-
+7k/8/8/8/8/8/p7/1R5K b - - 0 1	standard	4168	P	a2	b1	N	b1	R	-	-
+7k/8/8/8/8/8/8/2RKR3 w Q - 0 1	chess960	131	K	d1	c1	K	-	-	c1	d1
+k7/8/8/8/8/8/8/6KR w K - 0 1	chess960	454	K	g1	g1	K	-	-	h1	f1
+k7/8/8/8/8/8/8/4KR2 w K - 0 1	chess960	324	K	e1	g1	K	-	-	f1	f1
+4k3/8/8/8/8/8/8/4K2R w K - 0 1	standard	452	K	e1	g1	K	-	-	h1	f1
+2rkr3/8/8/8/8/8/8/7K b q - 0 1	chess960	3771	K	d8	c8	K	-	-	c8	d8
+4k3/8/8/8/8/8/8/4K3 b - - 3 12	chess960	65535	-	-	-	-	-	-	-	-
