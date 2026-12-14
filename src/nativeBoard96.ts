@@ -448,11 +448,14 @@ export class Board96 {
     if(!hash)this.hashReady=false;
     if(hash&&ep!==255&&epHashable(w,ep,side))xorKey(w,z.IDX_EP+(ep&7));
     let nextRights=rights,newEp=255,half=minClock(this.halfmove+1),full=this.fullmove;
+    let checkFrom=-1,checkTo=-1,checkRole=-1,special=false;
     if(word===65535){if(!side)full=minClock(full+1);}
     else{
       const from=word&63,to=(word>>>6)&63,promo=word>>>12,role=knownRole<0?roleAt(w,from):knownRole,i=role===5?castleIndex(m,side,from,to):-1;
+      checkFrom=from;checkTo=to;checkRole=promo||role;
       if(hash)xorPiece(w,side,role,from);
       if(i>=0){
+        special=true;
         const rank=side?0:56,kt=rank+(i%2?2:6),rt=rank+(i%2?3:5);
         // Remove both origins before placing either destination: all 960 overlaps.
         clear(w,K,from);clear(w,R,to);clear(w,own,from);clear(w,own,to);
@@ -460,6 +463,7 @@ export class Board96 {
         if(hash){xorPiece(w,side,5,kt);xorPiece(w,side,3,to);xorPiece(w,side,3,rt);}
       }else{
         const cap=role===0&&to===ep&&(from&7)!==(to&7)?to+(side?-8:8):to;
+        special=cap!==to;
         if((w[opp]&lo[cap])|(w[opp+1]&hi[cap])){
           const cr=roleAt(w,cap);clear(w,cr*2,cap);clear(w,opp,cap);half=0;
           if(hash)xorPiece(w,enemy,cr,cap);
@@ -483,7 +487,19 @@ export class Board96 {
     if(rights!==nextRights)for(let i=0;i<4;i++)if((rights^nextRights)&(1<<i)){if(hash)xorCastle(w,i,byte(m,66+i));setByte(m,66+i,0);}
     m[17]=(m[17]&65535)|(enemy<<16)|(nextRights<<24);m[18]=newEp|(half<<16);m[19]=(m[19]&0xffff0000)|full;
     if(hash){if(newEp!==255&&epHashable(w,newEp,enemy))xorKey(w,z.IDX_EP+(newEp&7));xorKey(w,z.IDX_SIDE);}
-    if(maintainCaches){const x=attackers(w,byte(m,64+enemy),side,occ(w));w[C]=x.lo;w[C+1]=x.hi;}
+    if(maintainCaches){
+      // A legal starting position has no attack on the nonmoving king.
+      // Ordinary moves change occupancy only at origin and destination.
+      // If origin cannot uncover a ray, only the relocated piece can check.
+      const king=byte(m,64+enemy);
+      if(word===65535){w[C]=w[C+1]=0;}
+      else if(!special&&!(a.LINE_RAY_LO[(king<<6)|checkFrom]|a.LINE_RAY_HI[(king<<6)|checkFrom])){
+        const direct=checkRole===0?a.pawnAttacks(side as Color,king):checkRole===1?a.knightAttacks(king):checkRole===5?a.kingAttacks(king):undefined;
+        if(direct){w[C]=direct.lo&lo[checkTo];w[C+1]=direct.hi&hi[checkTo];}
+        else if(!(a.LINE_RAY_LO[(king<<6)|checkTo]|a.LINE_RAY_HI[(king<<6)|checkTo])){w[C]=w[C+1]=0;}
+        else{const x=attackers(w,king,side,occ(w));w[C]=x.lo;w[C+1]=x.hi;}
+      }else{const x=attackers(w,king,side,occ(w));w[C]=x.lo;w[C+1]=x.hi;}
+    }
   }
   /** Own and check the exact stream against this exact start once. No
    * external input, observer or returned board can mutate the proof. */
@@ -540,6 +556,7 @@ export class Board96 {
     if(checked)assertStableMoves2(input);
     if(input.byteLength&1)throw Error("moves2: truncated 16-bit word");
     const b=Board96.fromFen(fen,chess960),w=b.words;
+    const deferHash=checked&&input.byteLength>=48;
     // Numeric words and aligned LE views retain their original hot loop.
     if(input instanceof Uint16Array||(nativeLE&&!(input.byteOffset&1))){
       const words=input instanceof Uint16Array?input:new Uint16Array(input.buffer,input.byteOffset,input.byteLength/2);
@@ -547,7 +564,7 @@ export class Board96 {
         for(let i=0;i<words.length;i++){
           const word=words[i],role=word===65535?-1:roleAt(w,word&63);
           if(!legal(w,w,word,role))throw Error("moves2: illegal move at ply "+(i+1));
-          b.transition(word,role);
+          b.transition(word,role,true,!deferHash);
         }
       }else for(let i=0;i<words.length;i++)b.transition(words[i],-1);
     }else{
@@ -556,10 +573,11 @@ export class Board96 {
         for(let i=0;i<view.byteLength;i+=2){
           const word=view.getUint16(i,true),role=word===65535?-1:roleAt(w,word&63);
           if(!legal(w,w,word,role))throw Error("moves2: illegal move at ply "+(i/2+1));
-          b.transition(word,role);
+          b.transition(word,role,true,!deferHash);
         }
       }else for(let i=0;i<view.byteLength;i+=2)b.transition(view.getUint16(i,true),-1);
     }
+    if(deferHash&&z.zobristTablesLoaded())b.ensureHash();
     return b;
   }
   /** Initial direct generator: piece targets followed by exact targeted
@@ -638,11 +656,9 @@ export class Board96 {
     }
     return null;
   }
-  toSan(word:number):string{
-    if(word===65535)return "--";
-    const w=this.words,m=this.words,side=this.turn,from=word&63,to=(word>>>6)&63,role=roleAt(w,from),promo=word>>>12;
+  private sanBody(word:number,role:number,castle:number):string{
+    const w=this.words,m=this.words,side=this.turn,from=word&63,to=(word>>>6)&63,promo=word>>>12;
     let san="";
-    const castle=role===5?castleIndex(m,side,from,to):-1;
     if(castle>=0)san=castle%2?"O-O-O":"O-O";
     else {
       const capture=this.colorAt(to)===1-side||(role===0&&to===byte(m,72)&&(from&7)!==(to&7));
@@ -660,6 +676,28 @@ export class Board96 {
       }
       if(capture)san+="x";san+=alg(to);if(promo)san+="="+" NBRQ"[promo];
     }
+    return san;
+  }
+  /** Checked SAN and transition, with no mutation for an illegal word. */
+  playWithSan(word:number):string|null{
+    return this.isLegal(word)?this.playWithSanTrusted(word):null;
+  }
+  /** Render the canonical pre-move body, transition exactly once and derive
+   * the suffix from the resulting board. Caller guarantees legality. */
+  playWithSanTrusted(word:number):string{
+    if(word===65535){this.transition(word,-1);return "--";}
+    const w=this.words,from=word&63,to=(word>>>6)&63,side=this.turn,role=roleAt(w,from);
+    const castle=role===5?castleIndex(w,side,from,to):-1;
+    let san=this.sanBody(word,role,castle);
+    this.transition(word,role);
+    if(this.inCheck())san+=this.countLegalMoves()?"+":"#";
+    return san;
+  }
+  toSan(word:number):string{
+    if(word===65535)return "--";
+    const w=this.words,m=w,side=this.turn,from=word&63,to=(word>>>6)&63,role=roleAt(w,from),promo=word>>>12;
+    const castle=role===5?castleIndex(m,side,from,to):-1;
+    let san=this.sanBody(word,role,castle);
     const targetKing=byte(m,64+1-side);
     if(castle<0&&!promo&&!(role===0&&to===byte(m,72))&&
        !(a.LINE_RAY_LO[(targetKing<<6)|from]|a.LINE_RAY_HI[(targetKing<<6)|from])){

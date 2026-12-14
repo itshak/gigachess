@@ -9,9 +9,12 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
     strategy:
+      fail-fast: false
       matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-15]
         node-version: [22.x, 24.x]
 
     steps:
@@ -38,7 +41,9 @@ jobs:
           npm run test:board96
 
       - name: Run quick benchmark validation
-        run: BENCH_ALLOW_NODE=1 node --expose-gc bench/bench-real.mjs --quick
+        env:
+          BENCH_ALLOW_NODE: '1'
+        run: node --expose-gc bench/bench-real.mjs --quick
 
       - name: Replay port paired benchmark screen
         if: github.ref == 'refs/heads/implementation/port-rust-native-replay-performance'
@@ -58,5 +63,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always() && github.ref == 'refs/heads/implementation/port-rust-native-replay-performance'
         with:
-          name: replay-port-node-${{ matrix.node-version }}
+          name: replay-port-${{ matrix.os }}-node-${{ matrix.node-version }}
           path: tmp/replay-screen/evidence/

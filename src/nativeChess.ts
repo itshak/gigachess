@@ -67,7 +67,7 @@ export class Chess {
  get startFen():string{return this.#startFen;}
  get historyEntries():readonly HistoryEntry[]{return this.#history.map(h=>({...h,before:h.before.clone(),after:h.after.clone(),verbose:{...h.verbose}}));}
  #apply(word:number):VerboseMove{
-  const before=this.#board,after=before.clone(),san=before.toSan(word);after.playTrusted(word);
+  const before=this.#board,after=before.clone(),san=after.playWithSanTrusted(word);
   const verbose=describe(before,word,after,san);this.#history.push({before,after,word,san,verbose});this.#board=after;
   return {...verbose};
  }
@@ -87,7 +87,7 @@ export class Chess {
   const b=this.#board,f=options?.square===undefined?undefined:parseSquare(options.square);
   if(options?.square!==undefined&&f===undefined)return [];
   const out:(string|VerboseMove)[]=[];
-  for(const w of b.legalMoves()){if(f!==undefined&&(w&63)!==f)continue;const san=b.toSan(w);if(options?.verbose){const c=b.clone();c.playTrusted(w);out.push(describe(b,w,c,san));}else out.push(san);}
+  for(const w of b.legalMoves()){if(f!==undefined&&(w&63)!==f)continue;if(options?.verbose){const c=b.clone(),san=c.playWithSanTrusted(w);out.push(describe(b,w,c,san));}else out.push(b.toSan(w));}
   return out as string[]|VerboseMove[];
  }
  history(options:{verbose:true}):VerboseMove[];

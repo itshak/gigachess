@@ -398,11 +398,11 @@ export function moves2ToSanMovetext(
   const tokens: string[] = [];
   for (let i = 0; i < count; i++) {
     const word = view ? view.getUint16(i * 2, true) : input[i];
-    if (!board.isLegal(word)) throw new Moves2SanError(i, board.toUci(word));
     if (board.turn === 1) tokens.push(board.fullmove + ".");
     else if (i === 0) tokens.push(board.fullmove + "...");
-    tokens.push(board.toSan(word));
-    board.playTrusted(word);
+    const san=board.playWithSan(word);
+    if(san===null)throw new Moves2SanError(i,board.toUci(word));
+    tokens.push(san);
   }
   if (view && view.byteLength % 2) throw new Moves2SanError(count, "incomplete moves2 word");
   if (result) tokens.push(result);

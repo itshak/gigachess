@@ -10,7 +10,7 @@ const variants=await Promise.all(process.argv.slice(2).map(async arg=>{
  const [name,dir]=arg.split("="),url=p=>pathToFileURL(resolve(dir,p)).href;
  const api=await import(url("index.js")),adapter=await import(url("chessjs.js"));
  await Promise.all([api.ensureMagicTablesLoaded(),api.ensureZobristLoaded()]);
- return {name,Board:api.Board96,Chess:adapter.Chess};
+ return {name,Board:api.Board96,Chess:adapter.Chess,exportSan:api.moves2ToSanMovetext,initialFen:api.INITIAL_FEN};
 }));
 assert(variants.length>=2);
 const {games,digest}=await realCorpus(),plies=games.reduce((n,g)=>n+g.length,0);
@@ -25,6 +25,7 @@ const lanes={
  adapterOdd:{input:odd,run:(v,g)=>v.Chess.fromMoves2(g),reps:1,adapter:true},
  adapterWords:{input:games,run:(v,g)=>v.Chess.fromMoves2(g),reps:1,adapter:true},
 };
+if(variants.every(v=>v.exportSan))lanes.sanExport={input:games,run:(v,g)=>v.exportSan(v.initialFen,g),reps:3,notation:true};
 const results={},median=a=>[...a].sort((a,b)=>a-b)[a.length>>1],blocks=Number(process.env.REPLAY_BLOCKS??8);
 let sink=0;
 for(const [name,lane] of Object.entries(lanes)){
@@ -32,7 +33,7 @@ for(const [name,lane] of Object.entries(lanes)){
  const digests={};
  for(const v of variants){
   const h=createHash("sha256");
-  for(const g of lane.input){const b=lane.run(v,g);if(lane.adapter){h.update(b.fen());h.update(b.zobristHex());h.update(Buffer.from(b.toMoves2().buffer));}else h.update(b.toBinary());}
+  for(const g of lane.input){const b=lane.run(v,g);if(lane.notation)h.update(b);else if(lane.adapter){h.update(b.fen());h.update(b.zobristHex());h.update(Buffer.from(b.toMoves2().buffer));}else h.update(b.toBinary());}
   digests[v.name]=h.digest("hex");
  }
  assert.equal(new Set(Object.values(digests)).size,1,name+JSON.stringify(digests));
@@ -43,7 +44,7 @@ for(const [name,lane] of Object.entries(lanes)){
    const v=variants[i];let sum=0;const start=performance.now();
    for(let r=0;r<lane.reps;r++)for(const g of lane.input){
     const b=lane.run(v,g);
-    sum^=lane.adapter?b.zobrist().lo:b.zobristLo;
+    sum^=lane.notation?b.length:lane.adapter?b.zobrist().lo:b.zobristLo;
    }
    sink^=sum;if(k>=0)raw[v.name].push(performance.now()-start);
   }
