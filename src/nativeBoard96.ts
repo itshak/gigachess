@@ -152,6 +152,11 @@ export interface ReplayScanResult {
   readonly visitedPlies: number;
   readonly board: Board96;
 }
+/** One exact privately owned and validated start, reusable across records. */
+export interface PreparedReplayStart {
+  startPosition():Board96;
+  admit(input:Uint16Array|Uint8Array):ValidatedReplay;
+}
 export interface CheckedReplayOptions {
   readonly fen?: string;
   readonly variant?: Variant;
@@ -520,17 +525,13 @@ export class Board96 {
   }
   /** Restricted certified endpoint kernel. No intermediate caches escape.
    * Only ordinary moves with no remaining rights use the narrow path. */
-  private positionTransition(word:number):void{
-    const w=this.words,from=word&63,to=(word>>>6)&63,side=byte(w,70);
-    if(word>=4096||(w[17]>>>24)!==0){this.transition(word,-1,false);return;}
-    const role=roleAt(w,from);
-    if(role===0&&to===(w[18]&255)&&(from&7)!==(to&7)){this.transition(word,role,false);return;}
+  private positionTransition(word:number,facts:number):void{
+    const w=this.words,from=word&63,to=(word>>>6)&63,side=byte(w,70),role=facts&7;
+    if(word>=4096||(w[17]>>>24)!==0||(facts&128)){this.transition(word,word===65535?-1:role,false);return;}
     const own=O+side*2,opp=O+(1-side)*2;
     let half=minClock((w[18]>>>16)+1),ep=255;
-    if((w[opp]&lo[to])|(w[opp+1]&hi[to])){
-      const captured=roleAt(w,to);
-      clear(w,captured*2,to);clear(w,opp,to);half=0;
-    }
+    const captured=(facts>>>3)&7;
+    if(captured!==7){clear(w,captured*2,to);clear(w,opp,to);half=0;}
     move(w,role*2,from,to);move(w,own,from,to);
     if(role===0){half=0;if(Math.abs(to-from)===16)ep=(to+from)>>>1;}
     else if(role===5)setByte(w,64+side,to);
@@ -542,10 +543,29 @@ export class Board96 {
   static admitReplay(input:Uint16Array|Uint8Array,fen=INITIAL_FEN,variant?:Variant):ValidatedReplay{
     const words=copyReplayWords(input);
     const start=variant===undefined?Board96.fromFen(fen):Board96.fromFenWithVariant(fen,variant);
-    const validation=start.clone();
+    return Board96.admitOwnedWords(words,start);
+  }
+  /** Share one validated start without exposing it to callers or permitting
+   * a record certificate to be reused with a different start. */
+  static prepareReplayStart(fen=INITIAL_FEN,variant?:Variant):PreparedReplayStart{
+    const start=variant===undefined?Board96.fromFen(fen):Board96.fromFenWithVariant(fen,variant);
+    return Object.freeze({startPosition:()=>start.clone(),admit:(input:Uint16Array|Uint8Array)=>Board96.admitOwnedWords(copyReplayWords(input),start)});
+  }
+  private static admitOwnedWords(words:Uint16Array,start:Board96):ValidatedReplay{
+    const validation=start.clone(),facts=new Uint8Array(words.length);
     for(let i=0;i<words.length;i++){
       const word=words[i],role=word===65535?-1:roleAt(validation.words,word&63);
       if(!legal(validation.words,validation.words,word,role))throw Error("moves2: illegal move at ply "+(i+1));
+      // Cache exact role and capture identity only after legality succeeds.
+      // Bits 0..2 mover, 3..5 victim (7 absent), 6 castle, 7 EP.
+      if(word===65535)facts[i]=63;
+      else{
+        const w=validation.words,side=byte(w,70),from=word&63,to=(word>>>6)&63,opp=O+2*(1-side);
+        const castle=role===5&&castleIndex(w,side,from,to)>=0;
+        const ep=role===0&&to===(w[18]&255)&&(from&7)!==(to&7);
+        const victim=ep?0:((w[opp]&lo[to])|(w[opp+1]&hi[to]))?roleAt(w,to):7;
+        facts[i]=role|(victim<<3)|(castle?64:0)|(ep?128:0);
+      }
       // Legality needs fresh checkers, but validation never observes hashes.
       validation.transition(word,role,true,false);
     }
@@ -553,7 +573,7 @@ export class Board96 {
     // Intermediate cache-free boards are never observable.
     const endPosition=():Board96=>{
       const b=start.clone();
-      if(words.length){b.hashReady=false;for(let i=0;i<words.length;i++)b.positionTransition(words[i]);b.refresh();}
+      if(words.length){b.hashReady=false;for(let i=0;i<words.length;i++)b.positionTransition(words[i],facts[i]);b.refresh();}
       return b;
     };
     const scan=(observer: (position:Board96,event:MoveEvent|undefined,ply:number)=>boolean|void,signal?:AbortSignal):ReplayScanResult=>{
@@ -562,9 +582,20 @@ export class Board96 {
       let stop=observer(b.clone(),undefined,0)===false;
       checkCancelled(signal);
       for(;ply<words.length&&!stop;){
-        const word=words[ply],event=moveEventTrusted(b,word);
-        if(!event)throw Error("Certified replay event invariant");
-        b.transition(word,event.action.kind==="piece"?event.action.mover.role:-1);ply++;
+        const word=words[ply],fact=facts[ply],side=b.turn,role=(fact&7) as 0|1|2|3|4|5;
+        let event:MoveEvent;
+        if(word===65535)event={side,encoded:word,action:{kind:"null"}};
+        else{
+          const from=word&63,encodedTo=(word>>>6)&63,victim=(fact>>>3)&7;
+          if(fact&64){
+            const rank=from&56,kingSide=(encodedTo&7)>(from&7);
+            event={side,encoded:word,action:{kind:"piece",mover:{role,color:side},from,to:rank+(kingSide?6:2),resultingRole:5,castleRook:{from:encodedTo,to:rank+(kingSide?5:3)}}};
+          }else{
+            const capture=victim===7?undefined:{square:(fact&128)?encodedTo+(side?-8:8):encodedTo,piece:{role:victim as 0|1|2|3|4|5,color:(1-side) as NativeColor}};
+            event={side,encoded:word,action:{kind:"piece",mover:{role,color:side},from,to:encodedTo,resultingRole:((word>>>12)||role) as 0|1|2|3|4|5,...(capture?{captured:capture}:{})}};
+          }
+        }
+        b.transition(word,word===65535?-1:role);ply++;
         stop=observer(b.clone(),event,ply)===false;checkCancelled(signal);
       }
       return {completed:ply===words.length,visitedPlies:ply,board:b};
@@ -576,7 +607,7 @@ export class Board96 {
       if(!z.zobristTablesLoaded())throw Error("Board96 hash tables not loaded");
       let stop=observe(undefined);checkCancelled(signal);
       for(;ply<words.length&&!stop;){
-        const word=words[ply];b.transition(word,-1);ply++;stop=observe(word);checkCancelled(signal);
+        const word=words[ply];b.transition(word,word===65535?-1:facts[ply]&7);ply++;stop=observe(word);checkCancelled(signal);
       }
       return {completed:ply===words.length,visitedPlies:ply,board:b};
     };

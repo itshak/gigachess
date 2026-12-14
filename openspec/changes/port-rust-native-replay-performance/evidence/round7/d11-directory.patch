@@ -1,0 +1,63 @@
+diff --git a/src/nativeBoard96.ts b/src/nativeBoard96.ts
+index 71fc54f..da4faca 100644
+--- a/src/nativeBoard96.ts
++++ b/src/nativeBoard96.ts
+@@ -518,19 +518,36 @@ export class Board96 {
+       }else{const x=attackers(w,king,side,occ(w));w[C]=x.lo;w[C+1]=x.hi;}
+     }
+   }
+-  /** Restricted certified endpoint kernel. No intermediate caches escape.
+-   * Only ordinary moves with no remaining rights use the narrow path. */
+-  private positionTransition(word:number):void{
++  /** Temporary D11-inspired directory, only for certified occupied cells.
++   * Board96 wire layout and the ordinary transition remain unchanged. */
++  private replayRoleDirectory():Uint8Array{
++    const directory=new Uint8Array(64),w=this.words;
++    for(let role=1;role<6;role++)for(let h=0;h<2;h++){
++      let bits=w[role*2+h];
++      while(bits){const square=h*32+31-Math.clz32(bits&-bits);directory[square]=role;bits&=bits-1;}
++    }
++    return directory;
++  }
++  /** Restricted certified endpoint kernel. Empty directory entries may be
++   * stale, and are never used unless the board proves occupancy. */
++  private positionTransition(word:number,directory:Uint8Array):void{
+     const w=this.words,from=word&63,to=(word>>>6)&63,side=byte(w,70);
+-    if(word>=4096||(w[17]>>>24)!==0){this.transition(word,-1,false);return;}
+-    const role=roleAt(w,from);
+-    if(role===0&&to===(w[18]&255)&&(from&7)!==(to&7)){this.transition(word,role,false);return;}
++    if(word===65535){this.transition(word,-1,false);return;}
++    const role=directory[from];
++    if(word>=4096||(w[17]>>>24)!==0||(role===0&&to===(w[18]&255)&&(from&7)!==(to&7))){
++      const castle=role===5?castleIndex(w,side,from,to):-1;
++      this.transition(word,role,false);
++      if(castle>=0){const rank=side?0:56;directory[rank+(castle%2?2:6)]=5;directory[rank+(castle%2?3:5)]=3;}
++      else directory[to]=(word>>>12)||role;
++      return;
++    }
+     const own=O+side*2,opp=O+(1-side)*2;
+     let half=minClock((w[18]>>>16)+1),ep=255;
+     if((w[opp]&lo[to])|(w[opp+1]&hi[to])){
+-      const captured=roleAt(w,to);
++      const captured=directory[to];
+       clear(w,captured*2,to);clear(w,opp,to);half=0;
+     }
++    directory[to]=role;
+     move(w,role*2,from,to);move(w,own,from,to);
+     if(role===0){half=0;if(Math.abs(to-from)===16)ep=(to+from)>>>1;}
+     else if(role===5)setByte(w,64+side,to);
+@@ -551,9 +568,13 @@ export class Board96 {
+     }
+     // A fresh private board per scan permits reentrancy and exception safety.
+     // Intermediate cache-free boards are never observable.
++    let preparedDirectory:Uint8Array|undefined;
+     const endPosition=():Board96=>{
+       const b=start.clone();
+-      if(words.length){b.hashReady=false;for(let i=0;i<words.length;i++)b.positionTransition(words[i]);b.refresh();}
++      if(words.length){
++        const directory=(preparedDirectory??=start.replayRoleDirectory()).slice();
++        b.hashReady=false;for(let i=0;i<words.length;i++)b.positionTransition(words[i],directory);b.refresh();
++      }
+       return b;
+     };
+     const scan=(observer: (position:Board96,event:MoveEvent|undefined,ply:number)=>boolean|void,signal?:AbortSignal):ReplayScanResult=>{

@@ -59,6 +59,21 @@ jobs:
           git rev-parse HEAD > tmp/replay-screen/evidence/commit.txt
           node --expose-gc bench/compact-core/replay-port-screen.mjs A=tmp/replay-screen/npm/package/dist A2=tmp/replay-screen/npm/a2/dist B=dist > tmp/replay-screen/evidence/published.json
           node --expose-gc bench/compact-core/owned-replay-screen.mjs > tmp/replay-screen/evidence/admitted.json
+          node --expose-gc bench/compact-core/prepared-start-screen.mjs > tmp/replay-screen/evidence/prepared-start.json
+
+      - name: Certified replay paired screen against Round 6
+        if: github.ref == 'refs/heads/implementation/port-rust-native-replay-performance'
+        shell: bash
+        env:
+          REPLAY_BLOCKS: '30'
+        run: |
+          git fetch --depth=1 origin d754917451714a3780c1ad52f7a49bc13d8afabb
+          mkdir -p tmp/replay-screen/round6
+          git archive d754917451714a3780c1ad52f7a49bc13d8afabb | tar -x -C tmp/replay-screen/round6
+          npm ci --prefix tmp/replay-screen/round6
+          npm run build --prefix tmp/replay-screen/round6
+          cp -a tmp/replay-screen/round6/dist tmp/replay-screen/round6-a2
+          node --expose-gc bench/compact-core/certified-ab.mjs A=tmp/replay-screen/round6/dist A2=tmp/replay-screen/round6-a2 B=dist > tmp/replay-screen/evidence/certified-round6-ab.json
 
       - uses: actions/upload-artifact@v4
         if: always() && github.ref == 'refs/heads/implementation/port-rust-native-replay-performance'
