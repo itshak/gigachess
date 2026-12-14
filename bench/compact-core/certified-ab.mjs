@@ -18,7 +18,7 @@ const lanes={
  keys:(v,i,emit)=>v.records[i].scanKeys(emit).board,
  events:(v,i,emit)=>v.records[i].scan((b,e,ply)=>{const c=b.checkersMask();emit(ply,e?.encoded,b.zobristLo,b.zobristHi,c.lo,c.hi,e);}).board,
 };
-const blocks=Number(process.env.REPLAY_BLOCKS??30),median=a=>[...a].sort((a,b)=>a-b)[a.length>>1],results={};let sink=0;
+const blocks=Number(process.env.REPLAY_BLOCKS??30),reps=Number(process.env.REPLAY_REPS??5),median=a=>[...a].sort((a,b)=>a-b)[a.length>>1],results={};let sink=0;
 for(const [name,lane] of Object.entries(lanes)){
  const digests={};
  for(const v of variants){
@@ -32,11 +32,11 @@ for(const [name,lane] of Object.entries(lanes)){
   const order=variants.map((_,i)=>(i+Math.max(0,k))%variants.length);if(k%2)order.reverse();
   for(const index of order){
    const v=variants[index],t=performance.now();let sum=0;
-   for(let r=0;r<5;r++)for(let i=0;i<games.length;i++){const b=lane(v,i,(ply,w,l,h,cl,ch)=>{sum^=ply^(w??0)^l^h^cl^ch;});sum^=b.zobristLo;}
+   for(let r=0;r<reps;r++)for(let i=0;i<games.length;i++){const b=lane(v,i,(ply,w,l,h,cl,ch)=>{sum^=ply^(w??0)^l^h^cl^ch;});sum^=b.zobristLo;}
    sink^=sum;if(k>=0)raw[v.name].push(performance.now()-t);
   }
  }
  const ms=Object.fromEntries(variants.map(v=>[v.name,median(raw[v.name])]));
  results[name]={raw,medianMs:ms,speedup:Object.fromEntries(variants.map(v=>[v.name,ms[variants[0].name]/ms[v.name]])),digests};
 }
-console.log(JSON.stringify({node:process.version,arch:process.arch,platform:process.platform,corpus:digest,blocks,games:games.length,plies:games.reduce((n,g)=>n+g.length,0),results,sink},null,2));
+console.log(JSON.stringify({node:process.version,arch:process.arch,platform:process.platform,corpus:digest,blocks,reps,games:games.length,plies:games.reduce((n,g)=>n+g.length,0),results,sink},null,2));

@@ -42,7 +42,7 @@ for(const [name,lane] of Object.entries(lanes)){
   const order=variants.map((_,i)=>(i+Math.max(0,k))%variants.length);if(k%2)order.reverse();
   for(const i of order){
    const v=variants[i];let sum=0;const start=performance.now();
-   for(let r=0;r<lane.reps;r++)for(const g of lane.input){
+   for(let r=0;r<Number(process.env.REPLAY_REPS??lane.reps);r++)for(const g of lane.input){
     const b=lane.run(v,g);
     sum^=lane.notation?b.length:lane.adapter?b.zobrist().lo:b.zobristLo;
    }
@@ -50,6 +50,6 @@ for(const [name,lane] of Object.entries(lanes)){
   }
  }
  const base=median(raw[variants[0].name]);
- results[name]={raw,medianMs:Object.fromEntries(variants.map(v=>[v.name,median(raw[v.name])])),speedup:Object.fromEntries(variants.map(v=>[v.name,base/median(raw[v.name])])),digests};
+ results[name]={reps:Number(process.env.REPLAY_REPS??lane.reps),raw,medianMs:Object.fromEntries(variants.map(v=>[v.name,median(raw[v.name])])),speedup:Object.fromEntries(variants.map(v=>[v.name,base/median(raw[v.name])])),digests};
 }
 console.log(JSON.stringify({node:process.version,platform:process.platform,arch:process.arch,blocks,games:games.length,plies,corpus:digest,results,sink},null,2));

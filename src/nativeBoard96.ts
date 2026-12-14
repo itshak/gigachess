@@ -167,9 +167,11 @@ export interface CheckedReplayOptions {
 export interface CheckedReplayResult extends ReplayScanResult {
   readonly validatedPlies: number;
 }
-function copyReplayWords(input:Uint16Array|Uint8Array):Uint16Array{
+function copyReplayWords(input:Uint16Array|Uint8Array,withFacts=false):Uint16Array{
   assertStableMoves2(input);
-  const words=new Uint16Array(input.byteLength/2);
+  const count=input.byteLength/2;
+  // One private backing allocation for aligned words and certified fact bytes.
+  const words=withFacts?new Uint16Array(new ArrayBuffer(count*3),0,count):new Uint16Array(count);
   if(input instanceof Uint16Array)words.set(input);
   else{const view=new DataView(input.buffer,input.byteOffset,input.byteLength);for(let i=0;i<words.length;i++)words[i]=view.getUint16(i*2,true);}
   return words;
@@ -541,7 +543,7 @@ export class Board96 {
   /** Own and check the exact stream against this exact start once. No
    * external input, observer or returned board can mutate the proof. */
   static admitReplay(input:Uint16Array|Uint8Array,fen=INITIAL_FEN,variant?:Variant):ValidatedReplay{
-    const words=copyReplayWords(input);
+    const words=copyReplayWords(input,true);
     const start=variant===undefined?Board96.fromFen(fen):Board96.fromFenWithVariant(fen,variant);
     return Board96.admitOwnedWords(words,start);
   }
@@ -549,10 +551,10 @@ export class Board96 {
    * a record certificate to be reused with a different start. */
   static prepareReplayStart(fen=INITIAL_FEN,variant?:Variant):PreparedReplayStart{
     const start=variant===undefined?Board96.fromFen(fen):Board96.fromFenWithVariant(fen,variant);
-    return Object.freeze({startPosition:()=>start.clone(),admit:(input:Uint16Array|Uint8Array)=>Board96.admitOwnedWords(copyReplayWords(input),start)});
+    return Object.freeze({startPosition:()=>start.clone(),admit:(input:Uint16Array|Uint8Array)=>Board96.admitOwnedWords(copyReplayWords(input,true),start)});
   }
   private static admitOwnedWords(words:Uint16Array,start:Board96):ValidatedReplay{
-    const validation=start.clone(),facts=new Uint8Array(words.length);
+    const validation=start.clone(),facts=new Uint8Array(words.buffer,words.byteLength,words.length);
     for(let i=0;i<words.length;i++){
       const word=words[i],role=word===65535?-1:roleAt(validation.words,word&63);
       if(!legal(validation.words,validation.words,word,role))throw Error("moves2: illegal move at ply "+(i+1));

@@ -61,19 +61,38 @@ jobs:
           node --expose-gc bench/compact-core/owned-replay-screen.mjs > tmp/replay-screen/evidence/admitted.json
           node --expose-gc bench/compact-core/prepared-start-screen.mjs > tmp/replay-screen/evidence/prepared-start.json
 
-      - name: Certified replay paired screen against Round 6
+      - name: Certified replay paired screen against Round 7
         if: github.ref == 'refs/heads/implementation/port-rust-native-replay-performance'
         shell: bash
         env:
           REPLAY_BLOCKS: '30'
         run: |
-          git fetch --depth=1 origin d754917451714a3780c1ad52f7a49bc13d8afabb
-          mkdir -p tmp/replay-screen/round6
-          git archive d754917451714a3780c1ad52f7a49bc13d8afabb | tar -x -C tmp/replay-screen/round6
-          npm ci --prefix tmp/replay-screen/round6
-          npm run build --prefix tmp/replay-screen/round6
-          cp -a tmp/replay-screen/round6/dist tmp/replay-screen/round6-a2
-          node --expose-gc bench/compact-core/certified-ab.mjs A=tmp/replay-screen/round6/dist A2=tmp/replay-screen/round6-a2 B=dist > tmp/replay-screen/evidence/certified-round6-ab.json
+          git fetch --depth=1 origin 6c1734415c33446a3c431b2e3e77e35b845e3166
+          mkdir -p tmp/replay-screen/round7
+          git archive 6c1734415c33446a3c431b2e3e77e35b845e3166 | tar -x -C tmp/replay-screen/round7
+          npm ci --prefix tmp/replay-screen/round7
+          npm run build --prefix tmp/replay-screen/round7
+          cp -a tmp/replay-screen/round7/dist tmp/replay-screen/round7-a2
+          node --expose-gc bench/compact-core/certified-ab.mjs A=tmp/replay-screen/round7/dist A2=tmp/replay-screen/round7-a2 B=dist > tmp/replay-screen/evidence/certified-round7-ab.json
+
+      - name: Pinned 25K real-game replay and retained memory
+        if: github.ref == 'refs/heads/implementation/port-rust-native-replay-performance' && matrix.node-version == '24.x' && startsWith(matrix.os, 'ubuntu')
+        shell: bash
+        env:
+          REPLAY_BLOCKS: '30'
+          REPLAY_REPS: '1'
+          REPLAY_GAMES: '25000'
+          REPLAY_PGN: tmp/replay-screen/lichess-2013-01.pgn
+        run: |
+          curl --fail --location --retry 3 -o tmp/replay-screen/lichess.pgn.zst https://database.lichess.org/standard/lichess_db_standard_rated_2013-01.pgn.zst
+          echo 'aa40b3671fa3cf1072eb182892cd90b0e1e003a4a5943492f64b77e7f3fd1635  tmp/replay-screen/lichess.pgn.zst' | sha256sum -c -
+          zstd -d -f tmp/replay-screen/lichess.pgn.zst -o "$REPLAY_PGN"
+          node --expose-gc bench/compact-core/certified-ab.mjs A=tmp/replay-screen/round7/dist A2=tmp/replay-screen/round7-a2 B=dist > tmp/replay-screen/evidence/certified-25k.json
+          REPLAY_LANES=checkedWords,trustedWords,checkedOdd,trustedOdd node --expose-gc bench/compact-core/replay-port-screen.mjs A=tmp/replay-screen/npm/package/dist A2=tmp/replay-screen/npm/a2/dist B=dist > tmp/replay-screen/evidence/published-25k.json
+          for trial in 1 2 3; do
+            node --expose-gc bench/compact-core/replay-memory.mjs tmp/replay-screen/round7/dist > "tmp/replay-screen/evidence/memory-A-$trial.json"
+            node --expose-gc bench/compact-core/replay-memory.mjs dist > "tmp/replay-screen/evidence/memory-B-$trial.json"
+          done
 
       - uses: actions/upload-artifact@v4
         if: always() && github.ref == 'refs/heads/implementation/port-rust-native-replay-performance'

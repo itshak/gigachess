@@ -1,0 +1,112 @@
+diff --git a/src/nativeBoard96.ts b/src/nativeBoard96.ts
+index 98886b9..1c6c970 100644
+--- a/src/nativeBoard96.ts
++++ b/src/nativeBoard96.ts
+@@ -167,9 +167,12 @@ export interface CheckedReplayOptions {
+ export interface CheckedReplayResult extends ReplayScanResult {
+   readonly validatedPlies: number;
+ }
+-function copyReplayWords(input:Uint16Array|Uint8Array):Uint16Array{
++const replayAdmissionToken=Symbol("validated replay admission");
++function copyReplayWords(input:Uint16Array|Uint8Array,withFacts=false):Uint16Array{
+   assertStableMoves2(input);
+-  const words=new Uint16Array(input.byteLength/2);
++  const count=input.byteLength/2;
++  // A single owned backing allocation for the aligned words and fact bytes.
++  const words=withFacts?new Uint16Array(new ArrayBuffer(count*3),0,count):new Uint16Array(count);
+   if(input instanceof Uint16Array)words.set(input);
+   else{const view=new DataView(input.buffer,input.byteOffset,input.byteLength);for(let i=0;i<words.length;i++)words[i]=view.getUint16(i*2,true);}
+   return words;
+@@ -541,7 +544,7 @@ export class Board96 {
+   /** Own and check the exact stream against this exact start once. No
+    * external input, observer or returned board can mutate the proof. */
+   static admitReplay(input:Uint16Array|Uint8Array,fen=INITIAL_FEN,variant?:Variant):ValidatedReplay{
+-    const words=copyReplayWords(input);
++    const words=copyReplayWords(input,true);
+     const start=variant===undefined?Board96.fromFen(fen):Board96.fromFenWithVariant(fen,variant);
+     return Board96.admitOwnedWords(words,start);
+   }
+@@ -549,10 +552,10 @@ export class Board96 {
+    * a record certificate to be reused with a different start. */
+   static prepareReplayStart(fen=INITIAL_FEN,variant?:Variant):PreparedReplayStart{
+     const start=variant===undefined?Board96.fromFen(fen):Board96.fromFenWithVariant(fen,variant);
+-    return Object.freeze({startPosition:()=>start.clone(),admit:(input:Uint16Array|Uint8Array)=>Board96.admitOwnedWords(copyReplayWords(input),start)});
++    return Object.freeze({startPosition:()=>start.clone(),admit:(input:Uint16Array|Uint8Array)=>Board96.admitOwnedWords(copyReplayWords(input,true),start)});
+   }
+   private static admitOwnedWords(words:Uint16Array,start:Board96):ValidatedReplay{
+-    const validation=start.clone(),facts=new Uint8Array(words.length);
++    const validation=start.clone(),facts=new Uint8Array(words.buffer,words.byteLength,words.length);
+     for(let i=0;i<words.length;i++){
+       const word=words[i],role=word===65535?-1:roleAt(validation.words,word&63);
+       if(!legal(validation.words,validation.words,word,role))throw Error("moves2: illegal move at ply "+(i+1));
+@@ -569,15 +572,24 @@ export class Board96 {
+       // Legality needs fresh checkers, but validation never observes hashes.
+       validation.transition(word,role,true,false);
+     }
+-    // A fresh private board per scan permits reentrancy and exception safety.
+-    // Intermediate cache-free boards are never observable.
+-    const endPosition=():Board96=>{
+-      const b=start.clone();
++    return new Board96.AdmittedRecord(replayAdmissionToken,start,words,facts);
++  }
++  // Shared prototype methods avoid retaining three closures per record.
++  // ECMAScript private state prevents exposure of owned words/facts.
++  private static readonly AdmittedRecord = class implements ValidatedReplay {
++    #state:readonly [Board96,Uint16Array,Uint8Array];
++    readonly length:number;
++    constructor(token:symbol,start:Board96,words:Uint16Array,facts:Uint8Array){
++      if(token!==replayAdmissionToken)throw Error("Replay requires validated admission");
++      this.#state=[start,words,facts];this.length=words.length;Object.freeze(this);
++    }
++    endPosition():Board96{
++      const [start,words,facts]=this.#state,b=start.clone();
+       if(words.length){b.hashReady=false;for(let i=0;i<words.length;i++)b.positionTransition(words[i],facts[i]);b.refresh();}
+       return b;
+-    };
+-    const scan=(observer: (position:Board96,event:MoveEvent|undefined,ply:number)=>boolean|void,signal?:AbortSignal):ReplayScanResult=>{
+-      const b=start.clone();let ply=0;
++    }
++    scan(observer: (position:Board96,event:MoveEvent|undefined,ply:number)=>boolean|void,signal?:AbortSignal):ReplayScanResult{
++      const [start,words,facts]=this.#state,b=start.clone();let ply=0;
+       checkCancelled(signal);
+       let stop=observer(b.clone(),undefined,0)===false;
+       checkCancelled(signal);
+@@ -599,9 +611,9 @@ export class Board96 {
+         stop=observer(b.clone(),event,ply)===false;checkCancelled(signal);
+       }
+       return {completed:ply===words.length,visitedPlies:ply,board:b};
+-    };
+-    const scanKeys=(observer:(ply:number,word:number|undefined,hashLo:number,hashHi:number,checkersLo:number,checkersHi:number)=>boolean|void,signal?:AbortSignal):ReplayScanResult=>{
+-      const b=start.clone();let ply=0;
++    }
++    scanKeys(observer:(ply:number,word:number|undefined,hashLo:number,hashHi:number,checkersLo:number,checkersHi:number)=>boolean|void,signal?:AbortSignal):ReplayScanResult{
++      const [start,words,facts]=this.#state,b=start.clone();let ply=0;
+       const observe=(word:number|undefined)=>{b.ensureHash();return observer(ply,word,b.words[H],b.words[H+1],b.words[C],b.words[C+1])===false;};
+       checkCancelled(signal);
+       if(!z.zobristTablesLoaded())throw Error("Board96 hash tables not loaded");
+@@ -610,9 +622,8 @@ export class Board96 {
+         const word=words[ply];b.transition(word,word===65535?-1:facts[ply]&7);ply++;stop=observe(word);checkCancelled(signal);
+       }
+       return {completed:ply===words.length,visitedPlies:ply,board:b};
+-    };
+-    return Object.freeze({length:words.length,endPosition,scan,scanKeys});
+-  }
++    }
++  };
+   /** One checked traversal with owned callbacks and explicit validation scope.
+    * Returning false stops observation. Full scope still checks the suffix.
+    * A later error cannot undo effects of callbacks already invoked. The
+diff --git a/tests/prepared-replay.mjs b/tests/prepared-replay.mjs
+index b5b5b8f..6eb9549 100644
+--- a/tests/prepared-replay.mjs
++++ b/tests/prepared-replay.mjs
+@@ -45,3 +45,9 @@ assert.throws(()=>Board96.prepareReplayStart(INITIAL_FEN,"invalid"),/Variant/);
+ const independent=Board96.prepareReplayStart("4k3/8/8/8/8/8/8/4K3 w - - 0 1","chess960");
+ assert.equal(independent.admit(new Uint16Array()).endPosition().variant,"chess960");
+ console.log({records,plies,layouts});
++
++// Prototype sharing must not expose owned buffers or an unchecked constructor.
++const guarded=standard.admit(games[0]);
++assert.throws(()=>new guarded.constructor(Symbol(),standard.startPosition(),games[0],new Uint8Array(games[0].length)),/validated admission/);
++assert.deepEqual(Object.keys(guarded),["length"]);
++assert(Object.isFrozen(guarded));

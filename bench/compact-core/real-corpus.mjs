@@ -4,8 +4,11 @@ import {createInterface} from 'node:readline';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {parsePgn,Board} from '../../dist/reference/legacy.js';
-export async function realCorpus(limit=256){
-  const input=createReadStream(new URL('./real-256.pgn',import.meta.url));
+export async function realCorpus(limit=Number(process.env.REPLAY_GAMES??256)){
+  assert(Number.isSafeInteger(limit)&&limit>0);
+  const path=process.env.REPLAY_PGN;
+  assert(path||limit<=256,"large corpus requires REPLAY_PGN");
+  const input=createReadStream(path||new URL('./real-256.pgn',import.meta.url));
   const stream=input;
   const lines=createInterface({input:stream,crlfDelay:Infinity});
   const games=[],hash=createHash('sha256');let text='',seen=0,empty=0;
