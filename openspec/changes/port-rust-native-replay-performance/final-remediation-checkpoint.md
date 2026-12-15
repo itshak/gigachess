@@ -29,3 +29,20 @@ evidence/primitive-exception-ledger.json includes all 20 signals significant aga
 See gc050-final-disposition.md, tasks.md and final-qualification-handoff.md (historical preliminary checkpoint superseded for completed evidence). Updated package/readme/changelog/benchmark graphic and full 33 peer comparison rows including losses; repository description/topics updated. OpenSpec not archived. Finish independent numerical disposition of bounded experiment, exact selected package and documentation receipt; if source changes requalify affected runtime and consumers. Private baseline defects/provenance and isolated migration branch require owner/reviewer disposition. Full remaining composite tasks, including final strict grammar/per-primitive/pathological and consumer performance, are not falsely closed. No merge/tag/npm publication. Owner publication authorization is a separate gate after final independent engineering acceptance.
 
 **HOLD — SPECIFIC REMEDIATION REQUIRED**
+
+## Consolidated candidate and final bounded ablation
+
+Documentation-only release candidate: `6a23ed96f9474bdc15de1d080b259032fb268883`. Its runtime source tree is exactly the preferred qualified tree. The refreshed tarball is 209,984 bytes; integrity `sha512-bckrnEcf2g6+FuBecJ5vWyHRLdqt+idv5B6uk11Wnekd0QJfev/+pwRdqKAYMwMWy9if3w3Ogb3gLhmQt2HC0A==`. Every shipped dist file is byte-identical to the 16a8686 exact CI tarball; only package documentation, chart, and documentation file inclusion changed. Installed Node and Bun smoke passed; Deno passed on the previous identical runtime package. See evidence/consolidated-pack-receipt.json. Evidence/workflow-only commits after this candidate are not a runtime revision. All 250 non-tarball artifacts from the 31-job exact package run are committed; tarballs are identified in the manifest and retained on Actions.
+
+The four available independent combined-arm comparisons are sufficient to reject promotion of that combined patch:
+
+| Configuration | Encoding R/B | Legality R/B |
+|---|---:|---:|
+| Windows Node22 | 1.097 | 0.950 |
+| Windows Node24 | 1.097 | 0.911 |
+| Linux Node22 | 1.128 | 0.954 |
+| Linux Node24 | 1.091 | 0.948 |
+
+Windows Node24 encoding R/B 1.097, CI [1.088,1.103]; legality .911 [.907,.918]. Two Mac combined jobs remain queued. The consistent encoding improvement warrants precisely one final component isolation within this bounded cycle, preserving preferred source-ownership legality and changing only the hash recomputation loop. Patch evidence/bounded-hash-only.patch; exact workflow revision 518b64d3ed6d9dac66ea915ac7950d4e2ecd595d, [three-job targeted run 49526251837](https://github.com/itshak/gigachess/actions/runs/49526251837). Unlike the combined supplementary replay screen, this workflow uses a genuine duplicate preferred runtime for A2. No further variants authorized by this checkpoint. If hash-only does not pass, retain qualified 6a23ed9 and present explicit exception recommendation to reviewer and owner. If it passes, it still requires exact selected-runtime correctness, replay, and consumer qualification before promotion. Until then preferred candidate remains unchanged.
+
+OpenSpec 18 of 36 tasks checked. The remaining composite tasks are deliberately not marked complete without evidence. Publication, production tag, main merge, and archival remain prohibited.
