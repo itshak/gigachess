@@ -13,7 +13,10 @@ const variants=await Promise.all(process.argv.slice(2).map(async arg=>{
  return {name,Board:api.Board96,Chess:adapter.Chess,exportSan:api.moves2ToSanMovetext,initialFen:api.INITIAL_FEN};
 }));
 assert(variants.length>=2);
-const {games,digest}=await realCorpus(),plies=games.reduce((n,g)=>n+g.length,0);
+const corpus=await realCorpus(),digest=corpus.digest;
+const prefix=process.env.REPLAY_PREFIX===undefined?undefined:Number(process.env.REPLAY_PREFIX);
+assert(prefix===undefined||(Number.isSafeInteger(prefix)&&prefix>=0));
+const games=prefix===undefined?corpus.games:corpus.games.filter(g=>g.length>=prefix).map(g=>g.subarray(0,prefix)),plies=games.reduce((n,g)=>n+g.length,0);
 const bytes=games.map(g=>{const a=new Uint8Array(g.length*2);const v=new DataView(a.buffer);g.forEach((w,i)=>v.setUint16(i*2,w,true));return a;});
 const odd=bytes.map(a=>{const b=new Uint8Array(a.length+3);b.set(a,1);return b.subarray(1,1+a.length);});
 const lanes={

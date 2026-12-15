@@ -1,0 +1,666 @@
+[
+  {
+    "id": "gigachess@0.7.1",
+    "name": "gigachess",
+    "version": "0.7.1",
+    "size": 177861,
+    "unpackedSize": 558100,
+    "shasum": "83f2c0c2400f0e03b632884c05cbf431849840c0",
+    "integrity": "sha512-18du0WSMd/ADA6lPM+Of6xsDlkUSIzCy52Y//fpHB9fQVXpHl8r4lRPmAa50YndSXL05rQmoCZpbiUWQGvJpyA==",
+    "filename": "gigachess-0.7.1.tgz",
+    "files": [
+      {
+        "path": "LICENSE",
+        "size": 1090,
+        "mode": 420
+      },
+      {
+        "path": "README.md",
+        "size": 13480,
+        "mode": 420
+      },
+      {
+        "path": "dist/attacks.d.ts",
+        "size": 3366,
+        "mode": 420
+      },
+      {
+        "path": "dist/attacks.d.ts.map",
+        "size": 1914,
+        "mode": 420
+      },
+      {
+        "path": "dist/attacks.js",
+        "size": 22166,
+        "mode": 420
+      },
+      {
+        "path": "dist/bishopSplit32Blob.d.ts",
+        "size": 7072,
+        "mode": 420
+      },
+      {
+        "path": "dist/bishopSplit32Blob.d.ts.map",
+        "size": 163,
+        "mode": 420
+      },
+      {
+        "path": "dist/bishopSplit32Blob.js",
+        "size": 7063,
+        "mode": 420
+      },
+      {
+        "path": "dist/castling.d.ts",
+        "size": 2207,
+        "mode": 420
+      },
+      {
+        "path": "dist/castling.d.ts.map",
+        "size": 1473,
+        "mode": 420
+      },
+      {
+        "path": "dist/castling.js",
+        "size": 11022,
+        "mode": 420
+      },
+      {
+        "path": "dist/chess960.d.ts",
+        "size": 123,
+        "mode": 420
+      },
+      {
+        "path": "dist/chess960.d.ts.map",
+        "size": 182,
+        "mode": 420
+      },
+      {
+        "path": "dist/chess960.js",
+        "size": 85,
+        "mode": 420
+      },
+      {
+        "path": "dist/chessjs.d.ts",
+        "size": 1000,
+        "mode": 420
+      },
+      {
+        "path": "dist/chessjs.d.ts.map",
+        "size": 577,
+        "mode": 420
+      },
+      {
+        "path": "dist/chessjs.js",
+        "size": 1001,
+        "mode": 420
+      },
+      {
+        "path": "dist/chessops/board.d.ts",
+        "size": 1781,
+        "mode": 420
+      },
+      {
+        "path": "dist/chessops/board.d.ts.map",
+        "size": 1996,
+        "mode": 420
+      },
+      {
+        "path": "dist/chessops/board.js",
+        "size": 4953,
+        "mode": 420
+      },
+      {
+        "path": "dist/chessops/chess.d.ts",
+        "size": 3863,
+        "mode": 420
+      },
+      {
+        "path": "dist/chessops/chess.d.ts.map",
+        "size": 3344,
+        "mode": 420
+      },
+      {
+        "path": "dist/chessops/chess.js",
+        "size": 15982,
+        "mode": 420
+      },
+      {
+        "path": "dist/chessops/compat.d.ts",
+        "size": 854,
+        "mode": 420
+      },
+      {
+        "path": "dist/chessops/compat.d.ts.map",
+        "size": 469,
+        "mode": 420
+      },
+      {
+        "path": "dist/chessops/compat.js",
+        "size": 860,
+        "mode": 420
+      },
+      {
+        "path": "dist/chessops/convert.d.ts",
+        "size": 2127,
+        "mode": 420
+      },
+      {
+        "path": "dist/chessops/convert.d.ts.map",
+        "size": 1674,
+        "mode": 420
+      },
+      {
+        "path": "dist/chessops/convert.js",
+        "size": 4253,
+        "mode": 420
+      },
+      {
+        "path": "dist/chessops/debug.d.ts",
+        "size": 845,
+        "mode": 420
+      },
+      {
+        "path": "dist/chessops/debug.d.ts.map",
+        "size": 736,
+        "mode": 420
+      },
+      {
+        "path": "dist/chessops/debug.js",
+        "size": 2889,
+        "mode": 420
+      },
+      {
+        "path": "dist/chessops/fen.d.ts",
+        "size": 1208,
+        "mode": 420
+      },
+      {
+        "path": "dist/chessops/fen.d.ts.map",
+        "size": 1089,
+        "mode": 420
+      },
+      {
+        "path": "dist/chessops/fen.js",
+        "size": 3835,
+        "mode": 420
+      },
+      {
+        "path": "dist/chessops/fenInternal.d.ts",
+        "size": 1014,
+        "mode": 420
+      },
+      {
+        "path": "dist/chessops/fenInternal.d.ts.map",
+        "size": 522,
+        "mode": 420
+      },
+      {
+        "path": "dist/chessops/fenInternal.js",
+        "size": 1752,
+        "mode": 420
+      },
+      {
+        "path": "dist/chessops/index.d.ts",
+        "size": 522,
+        "mode": 420
+      },
+      {
+        "path": "dist/chessops/index.d.ts.map",
+        "size": 543,
+        "mode": 420
+      },
+      {
+        "path": "dist/chessops/index.js",
+        "size": 882,
+        "mode": 420
+      },
+      {
+        "path": "dist/chessops/nativeBridge.d.ts",
+        "size": 797,
+        "mode": 420
+      },
+      {
+        "path": "dist/chessops/nativeBridge.d.ts.map",
+        "size": 678,
+        "mode": 420
+      },
+      {
+        "path": "dist/chessops/nativeBridge.js",
+        "size": 3814,
+        "mode": 420
+      },
+      {
+        "path": "dist/chessops/result.d.ts",
+        "size": 1785,
+        "mode": 420
+      },
+      {
+        "path": "dist/chessops/result.d.ts.map",
+        "size": 3091,
+        "mode": 420
+      },
+      {
+        "path": "dist/chessops/result.js",
+        "size": 1285,
+        "mode": 420
+      },
+      {
+        "path": "dist/chessops/san.d.ts",
+        "size": 428,
+        "mode": 420
+      },
+      {
+        "path": "dist/chessops/san.d.ts.map",
+        "size": 484,
+        "mode": 420
+      },
+      {
+        "path": "dist/chessops/san.js",
+        "size": 1178,
+        "mode": 420
+      },
+      {
+        "path": "dist/chessops/setup.d.ts",
+        "size": 2146,
+        "mode": 420
+      },
+      {
+        "path": "dist/chessops/setup.d.ts.map",
+        "size": 1990,
+        "mode": 420
+      },
+      {
+        "path": "dist/chessops/setup.js",
+        "size": 4885,
+        "mode": 420
+      },
+      {
+        "path": "dist/chessops/squareSet.d.ts",
+        "size": 1741,
+        "mode": 420
+      },
+      {
+        "path": "dist/chessops/squareSet.d.ts.map",
+        "size": 1829,
+        "mode": 420
+      },
+      {
+        "path": "dist/chessops/squareSet.js",
+        "size": 6404,
+        "mode": 420
+      },
+      {
+        "path": "dist/chessops/transform.d.ts",
+        "size": 622,
+        "mode": 420
+      },
+      {
+        "path": "dist/chessops/transform.d.ts.map",
+        "size": 364,
+        "mode": 420
+      },
+      {
+        "path": "dist/chessops/transform.js",
+        "size": 2199,
+        "mode": 420
+      },
+      {
+        "path": "dist/chessops/types.d.ts",
+        "size": 1622,
+        "mode": 420
+      },
+      {
+        "path": "dist/chessops/types.d.ts.map",
+        "size": 1701,
+        "mode": 420
+      },
+      {
+        "path": "dist/chessops/types.js",
+        "size": 692,
+        "mode": 420
+      },
+      {
+        "path": "dist/chessops/util.d.ts",
+        "size": 1282,
+        "mode": 420
+      },
+      {
+        "path": "dist/chessops/util.d.ts.map",
+        "size": 1218,
+        "mode": 420
+      },
+      {
+        "path": "dist/chessops/util.js",
+        "size": 2529,
+        "mode": 420
+      },
+      {
+        "path": "dist/chesstree.d.ts",
+        "size": 4657,
+        "mode": 420
+      },
+      {
+        "path": "dist/chesstree.d.ts.map",
+        "size": 4599,
+        "mode": 420
+      },
+      {
+        "path": "dist/chesstree.js",
+        "size": 20733,
+        "mode": 420
+      },
+      {
+        "path": "dist/core.d.ts",
+        "size": 627,
+        "mode": 420
+      },
+      {
+        "path": "dist/core.d.ts.map",
+        "size": 577,
+        "mode": 420
+      },
+      {
+        "path": "dist/core.js",
+        "size": 558,
+        "mode": 420
+      },
+      {
+        "path": "dist/fast.d.ts",
+        "size": 61,
+        "mode": 420
+      },
+      {
+        "path": "dist/fast.d.ts.map",
+        "size": 121,
+        "mode": 420
+      },
+      {
+        "path": "dist/fast.js",
+        "size": 95,
+        "mode": 420
+      },
+      {
+        "path": "dist/fast/bishopSplit32Blob-NOHWZEWR.js",
+        "size": 7021,
+        "mode": 420
+      },
+      {
+        "path": "dist/fast/index.js",
+        "size": 43951,
+        "mode": 420
+      },
+      {
+        "path": "dist/fast/rookSplit32Blob-C3ANUNTJ.js",
+        "size": 14279,
+        "mode": 420
+      },
+      {
+        "path": "dist/fast/zobristBlob-HIMMLZLJ.js",
+        "size": 8373,
+        "mode": 420
+      },
+      {
+        "path": "dist/index.d.ts",
+        "size": 347,
+        "mode": 420
+      },
+      {
+        "path": "dist/index.d.ts.map",
+        "size": 403,
+        "mode": 420
+      },
+      {
+        "path": "dist/index.js",
+        "size": 237,
+        "mode": 420
+      },
+      {
+        "path": "dist/native96.d.ts",
+        "size": 684,
+        "mode": 420
+      },
+      {
+        "path": "dist/native96.d.ts.map",
+        "size": 572,
+        "mode": 420
+      },
+      {
+        "path": "dist/native96.js",
+        "size": 480,
+        "mode": 420
+      },
+      {
+        "path": "dist/nativeBoard96.d.ts",
+        "size": 5144,
+        "mode": 420
+      },
+      {
+        "path": "dist/nativeBoard96.d.ts.map",
+        "size": 3919,
+        "mode": 420
+      },
+      {
+        "path": "dist/nativeBoard96.js",
+        "size": 49345,
+        "mode": 420
+      },
+      {
+        "path": "dist/nativeChess.d.ts",
+        "size": 2848,
+        "mode": 420
+      },
+      {
+        "path": "dist/nativeChess.d.ts.map",
+        "size": 2926,
+        "mode": 420
+      },
+      {
+        "path": "dist/nativeChess.js",
+        "size": 13428,
+        "mode": 420
+      },
+      {
+        "path": "dist/nativeMovegen96.d.ts",
+        "size": 149,
+        "mode": 420
+      },
+      {
+        "path": "dist/nativeMovegen96.d.ts.map",
+        "size": 218,
+        "mode": 420
+      },
+      {
+        "path": "dist/nativeMovegen96.js",
+        "size": 12044,
+        "mode": 420
+      },
+      {
+        "path": "dist/nativePublicTypes.d.ts",
+        "size": 138,
+        "mode": 420
+      },
+      {
+        "path": "dist/nativePublicTypes.d.ts.map",
+        "size": 210,
+        "mode": 420
+      },
+      {
+        "path": "dist/nativePublicTypes.js",
+        "size": 11,
+        "mode": 420
+      },
+      {
+        "path": "dist/packedMove.d.ts",
+        "size": 2773,
+        "mode": 420
+      },
+      {
+        "path": "dist/packedMove.d.ts.map",
+        "size": 1410,
+        "mode": 420
+      },
+      {
+        "path": "dist/packedMove.js",
+        "size": 5447,
+        "mode": 420
+      },
+      {
+        "path": "dist/perftCompact.d.ts",
+        "size": 616,
+        "mode": 420
+      },
+      {
+        "path": "dist/perftCompact.d.ts.map",
+        "size": 457,
+        "mode": 420
+      },
+      {
+        "path": "dist/perftCompact.js",
+        "size": 19459,
+        "mode": 420
+      },
+      {
+        "path": "dist/pgn.d.ts",
+        "size": 1080,
+        "mode": 420
+      },
+      {
+        "path": "dist/pgn.d.ts.map",
+        "size": 899,
+        "mode": 420
+      },
+      {
+        "path": "dist/pgn.js",
+        "size": 13285,
+        "mode": 420
+      },
+      {
+        "path": "dist/rookSplit32Blob.d.ts",
+        "size": 14328,
+        "mode": 420
+      },
+      {
+        "path": "dist/rookSplit32Blob.d.ts.map",
+        "size": 157,
+        "mode": 420
+      },
+      {
+        "path": "dist/rookSplit32Blob.js",
+        "size": 14323,
+        "mode": 420
+      },
+      {
+        "path": "dist/setupBoard.d.ts",
+        "size": 2203,
+        "mode": 420
+      },
+      {
+        "path": "dist/setupBoard.d.ts.map",
+        "size": 2327,
+        "mode": 420
+      },
+      {
+        "path": "dist/setupBoard.js",
+        "size": 8185,
+        "mode": 420
+      },
+      {
+        "path": "dist/setupFen.d.ts",
+        "size": 342,
+        "mode": 420
+      },
+      {
+        "path": "dist/setupFen.d.ts.map",
+        "size": 480,
+        "mode": 420
+      },
+      {
+        "path": "dist/setupFen.js",
+        "size": 26404,
+        "mode": 420
+      },
+      {
+        "path": "dist/squareSet.d.ts",
+        "size": 2592,
+        "mode": 420
+      },
+      {
+        "path": "dist/squareSet.d.ts.map",
+        "size": 1957,
+        "mode": 420
+      },
+      {
+        "path": "dist/squareSet.js",
+        "size": 5070,
+        "mode": 420
+      },
+      {
+        "path": "dist/types.d.ts",
+        "size": 2975,
+        "mode": 420
+      },
+      {
+        "path": "dist/types.d.ts.map",
+        "size": 3678,
+        "mode": 420
+      },
+      {
+        "path": "dist/types.js",
+        "size": 3138,
+        "mode": 420
+      },
+      {
+        "path": "dist/util.d.ts",
+        "size": 619,
+        "mode": 420
+      },
+      {
+        "path": "dist/util.d.ts.map",
+        "size": 661,
+        "mode": 420
+      },
+      {
+        "path": "dist/util.js",
+        "size": 1482,
+        "mode": 420
+      },
+      {
+        "path": "dist/zobrist.d.ts",
+        "size": 3621,
+        "mode": 420
+      },
+      {
+        "path": "dist/zobrist.d.ts.map",
+        "size": 1945,
+        "mode": 420
+      },
+      {
+        "path": "dist/zobrist.js",
+        "size": 17057,
+        "mode": 420
+      },
+      {
+        "path": "dist/zobristBlob.d.ts",
+        "size": 8418,
+        "mode": 420
+      },
+      {
+        "path": "dist/zobristBlob.d.ts.map",
+        "size": 151,
+        "mode": 420
+      },
+      {
+        "path": "dist/zobristBlob.js",
+        "size": 9026,
+        "mode": 420
+      },
+      {
+        "path": "package.json",
+        "size": 6039,
+        "mode": 420
+      }
+    ],
+    "entryCount": 130,
+    "bundled": []
+  }
+]

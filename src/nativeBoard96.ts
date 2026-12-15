@@ -692,7 +692,9 @@ export class Board96 {
     if(checked)assertStableMoves2(input);
     if(input.byteLength&1)throw Error("moves2: truncated 16-bit word");
     const b=Board96.fromFen(fen,chess960),w=b.words;
-    const deferHash=checked&&input.byteLength>=48;
+    // Endpoint-only trusted replay never exposes intermediate caches.
+    // Checked replay still maintains checkers for every legality decision.
+    const deferHash=checked&&input.byteLength>=48,deferCaches=!checked&&input.byteLength>=48;
     // Numeric words and aligned LE views retain their original hot loop.
     if(input instanceof Uint16Array||(nativeLE&&!(input.byteOffset&1))){
       const words=input instanceof Uint16Array?input:new Uint16Array(input.buffer,input.byteOffset,input.byteLength/2);
@@ -702,7 +704,7 @@ export class Board96 {
           if(!legal(w,w,word,role))throw Error("moves2: illegal move at ply "+(i+1));
           b.transition(word,role,true,!deferHash);
         }
-      }else for(let i=0;i<words.length;i++)b.transition(words[i],-1);
+      }else for(let i=0;i<words.length;i++)b.transition(words[i],-1,!deferCaches);
     }else{
       const view=new DataView(input.buffer,input.byteOffset,input.byteLength);
       if(checked){
@@ -711,9 +713,10 @@ export class Board96 {
           if(!legal(w,w,word,role))throw Error("moves2: illegal move at ply "+(i/2+1));
           b.transition(word,role,true,!deferHash);
         }
-      }else for(let i=0;i<view.byteLength;i+=2)b.transition(view.getUint16(i,true),-1);
+      }else for(let i=0;i<view.byteLength;i+=2)b.transition(view.getUint16(i,true),-1,!deferCaches);
     }
-    if(deferHash&&z.zobristTablesLoaded())b.ensureHash();
+    if(deferCaches)b.refresh();
+    else if(deferHash&&z.zobristTablesLoaded())b.ensureHash();
     return b;
   }
   /** Initial direct generator: piece targets followed by exact targeted
