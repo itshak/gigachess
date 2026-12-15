@@ -63,21 +63,21 @@ jobs:
           node --expose-gc bench/compact-core/primitive-regression.mjs A=tmp/replay-screen/npm/package/dist A2=tmp/replay-screen/npm/a2/dist B=dist > tmp/replay-screen/evidence/primitives.json
           node --expose-gc bench/compact-core/projected-replay-screen.mjs > tmp/replay-screen/evidence/projected.json
 
-      - name: Certified replay paired screen against Round 12
+      - name: Certified replay paired screen against Round 13
         if: github.ref == 'refs/heads/implementation/port-rust-native-replay-performance'
         shell: bash
         env:
           REPLAY_BLOCKS: '30'
         run: |
-          git fetch --depth=1 origin 3f0344d339481b8d85fb85e9ba21cc5376c4fac7
-          mkdir -p tmp/replay-screen/round12
-          git archive 3f0344d339481b8d85fb85e9ba21cc5376c4fac7 | tar -x -C tmp/replay-screen/round12
-          npm ci --prefix tmp/replay-screen/round12
-          npm run build --prefix tmp/replay-screen/round12
-          cp -a tmp/replay-screen/round12/dist tmp/replay-screen/round12-a2
-          node --expose-gc bench/compact-core/certified-ab.mjs A=tmp/replay-screen/round12/dist A2=tmp/replay-screen/round12-a2 B=dist > tmp/replay-screen/evidence/certified-round12-ab.json
+          git fetch --depth=1 origin efc9d6d8fc9eabd15545f7dc323e3e5c49ffddd2
+          mkdir -p tmp/replay-screen/round13
+          git archive efc9d6d8fc9eabd15545f7dc323e3e5c49ffddd2 | tar -x -C tmp/replay-screen/round13
+          npm ci --prefix tmp/replay-screen/round13
+          npm run build --prefix tmp/replay-screen/round13
+          cp -a tmp/replay-screen/round13/dist tmp/replay-screen/round13-a2
+          node --expose-gc bench/compact-core/certified-ab.mjs A=tmp/replay-screen/round13/dist A2=tmp/replay-screen/round13-a2 B=dist > tmp/replay-screen/evidence/certified-round13-ab.json
           for prefix in 8 16 23 24 32 64; do
-            REPLAY_PREFIX=$prefix REPLAY_LANES=trustedWords,trustedOdd node --expose-gc bench/compact-core/replay-port-screen.mjs A=tmp/replay-screen/round12/dist A2=tmp/replay-screen/round12-a2 B=dist > "tmp/replay-screen/evidence/trusted-prefix-$prefix.json"
+            REPLAY_PREFIX=$prefix REPLAY_LANES=trustedWords,trustedOdd node --expose-gc bench/compact-core/replay-port-screen.mjs A=tmp/replay-screen/round13/dist A2=tmp/replay-screen/round13-a2 B=dist > "tmp/replay-screen/evidence/trusted-prefix-$prefix.json"
           done
 
       - name: Pinned 25K real-game replay and retained memory
@@ -92,10 +92,10 @@ jobs:
           curl --fail --location --retry 3 -o tmp/replay-screen/lichess.pgn.zst https://database.lichess.org/standard/lichess_db_standard_rated_2013-01.pgn.zst
           echo 'aa40b3671fa3cf1072eb182892cd90b0e1e003a4a5943492f64b77e7f3fd1635  tmp/replay-screen/lichess.pgn.zst' | sha256sum -c -
           zstd -d -f tmp/replay-screen/lichess.pgn.zst -o "$REPLAY_PGN"
-          node --expose-gc bench/compact-core/certified-ab.mjs A=tmp/replay-screen/round12/dist A2=tmp/replay-screen/round12-a2 B=dist > tmp/replay-screen/evidence/certified-25k.json
+          node --expose-gc bench/compact-core/certified-ab.mjs A=tmp/replay-screen/round13/dist A2=tmp/replay-screen/round13-a2 B=dist > tmp/replay-screen/evidence/certified-25k.json
           REPLAY_LANES=checkedWords,trustedWords,checkedOdd,trustedOdd node --expose-gc bench/compact-core/replay-port-screen.mjs A=tmp/replay-screen/npm/package/dist A2=tmp/replay-screen/npm/a2/dist B=dist > tmp/replay-screen/evidence/published-25k.json
           for trial in 1 2 3; do
-            node --expose-gc bench/compact-core/replay-memory.mjs tmp/replay-screen/round12/dist > "tmp/replay-screen/evidence/memory-A-$trial.json"
+            node --expose-gc bench/compact-core/replay-memory.mjs tmp/replay-screen/round13/dist > "tmp/replay-screen/evidence/memory-A-$trial.json"
             node --expose-gc bench/compact-core/replay-memory.mjs dist > "tmp/replay-screen/evidence/memory-B-$trial.json"
           done
 
@@ -216,3 +216,123 @@ jobs:
         with:
           name: replay-browser-${{ matrix.browser }}
           path: tmp/evidence/
+
+  real-million:
+    if: github.ref == 'refs/heads/implementation/port-rust-native-replay-performance'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Pin public million-game archive and npm control
+        run: |
+          mkdir -p tmp/million/evidence tmp/million/npm
+          curl --fail --location --retry 3 -o tmp/million/lichess.pgn.zst https://database.lichess.org/standard/lichess_db_standard_rated_2014-09.pgn.zst
+          echo '238085acf009cff4d3c31a2e3bfd4f5a544edd8b1b5dd247a974943c0168176b  tmp/million/lichess.pgn.zst' | sha256sum -c -
+          zstd -d -f tmp/million/lichess.pgn.zst -o tmp/million/lichess.pgn
+          npm pack gigachess@0.7.1 --pack-destination tmp/million/npm --json > tmp/million/evidence/npm-pack.json
+          node -e 'const fs=require("node:fs"),crypto=require("node:crypto");if("sha512-"+crypto.createHash("sha512").update(fs.readFileSync("tmp/million/npm/gigachess-0.7.1.tgz")).digest("base64")!=="sha512-18du0WSMd/ADA6lPM+Of6xsDlkUSIzCy52Y//fpHB9fQVXpHl8r4lRPmAa50YndSXL05rQmoCZpbiUWQGvJpyA==")throw Error("registry integrity")'
+          tar -xzf tmp/million/npm/gigachess-0.7.1.tgz -C tmp/million/npm
+          cp -a tmp/million/npm/package tmp/million/npm/a2
+      - name: Actual million-game replay (six paired blocks)
+        env:
+          REPLAY_GAMES: '1000000'
+          REPLAY_PGN: tmp/million/lichess.pgn
+          REPLAY_BLOCKS: '6'
+          REPLAY_REPS: '1'
+          REPLAY_LANES: checkedWords,trustedWords
+        run: |
+          git rev-parse HEAD > tmp/million/evidence/commit.txt
+          node --max-old-space-size=4096 --expose-gc bench/compact-core/replay-port-screen.mjs A=tmp/million/npm/package/dist A2=tmp/million/npm/a2/dist B=dist > tmp/million/evidence/published-million.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: replay-million-${{ matrix.os }}
+          path: tmp/million/evidence/
+
+  consumer-gigaboard:
+    if: github.ref == 'refs/heads/implementation/port-rust-native-replay-performance'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: itshak/gigaboard
+          ref: 2c064029c082c6360a6b52f8bc5ee13f9bc02720
+          path: tmp/consumer-gigaboard
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.10
+      - run: npm ci && npm run build
+      - name: Pack exact unpublished candidate
+        run: |
+          mkdir -p tmp/consumer-evidence
+          npm pack --pack-destination tmp/consumer-evidence --json > tmp/consumer-evidence/candidate-pack.json
+          git rev-parse HEAD > tmp/consumer-evidence/candidate-revision.txt
+      - name: GigaBoard baseline and installed candidate
+        working-directory: tmp/consumer-gigaboard
+        run: |
+          set -o pipefail
+          git rev-parse HEAD > ../consumer-evidence/gigaboard-revision.txt
+          bun install --frozen-lockfile
+          cd packages/react
+          bun run test test/core/adapters/gigachess.test.ts test/core/differential/vs-gigachess.test.ts | tee ../../../consumer-evidence/gigaboard-baseline.txt
+          bun add "${GITHUB_WORKSPACE}/tmp/consumer-evidence/gigachess-0.7.1.tgz"
+          bun run typecheck | tee ../../../consumer-evidence/gigaboard-typecheck.txt
+          bun run test | tee ../../../consumer-evidence/gigaboard-candidate.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: replay-consumer-gigaboard
+          path: tmp/consumer-evidence/
+
+  consumer-chesscoachpal:
+    if: github.ref == 'refs/heads/implementation/port-rust-native-replay-performance'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: itshak/ChessCoachPal
+          ref: 656c67b08524f6b724efbfe7dec6c83216dc8097
+          path: tmp/consumer-coach
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci && npm run build
+      - name: Pack unpublished candidate
+        run: |
+          mkdir -p tmp/consumer-evidence
+          npm pack --pack-destination tmp/consumer-evidence --json > tmp/consumer-evidence/candidate-pack.json
+          git rev-parse HEAD > tmp/consumer-evidence/candidate-revision.txt
+      - name: ChessCoachPal baseline and installed candidate
+        working-directory: tmp/consumer-coach
+        run: |
+          set -o pipefail
+          git rev-parse HEAD > ../consumer-evidence/coach-revision.txt
+          npm ci
+          npm test -- lib/lichess-puzzles.test.ts | tee ../consumer-evidence/coach-baseline.txt
+          npm install --no-save --package-lock=false "${GITHUB_WORKSPACE}/tmp/consumer-evidence/gigachess-0.7.1.tgz"
+          npm run typecheck | tee ../consumer-evidence/coach-typecheck.txt
+          npm test | tee ../consumer-evidence/coach-candidate.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: replay-consumer-chesscoachpal
+          path: tmp/consumer-evidence/

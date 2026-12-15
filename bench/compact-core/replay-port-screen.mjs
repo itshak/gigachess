@@ -55,4 +55,4 @@ for(const [name,lane] of Object.entries(lanes)){
  const base=median(raw[variants[0].name]);
  results[name]={reps:Number(process.env.REPLAY_REPS??lane.reps),raw,medianMs:Object.fromEntries(variants.map(v=>[v.name,median(raw[v.name])])),speedup:Object.fromEntries(variants.map(v=>[v.name,base/median(raw[v.name])])),digests};
 }
-console.log(JSON.stringify({node:process.version,platform:process.platform,arch:process.arch,blocks,games:games.length,plies,corpus:digest,results,sink},null,2));
+console.log(JSON.stringify({node:process.version,platform:process.platform,arch:process.arch,blocks,games:games.length,sourceRecords:corpus.seen,emptyRecords:corpus.empty,prefix,plies,corpus:digest,results,sink},null,2));
