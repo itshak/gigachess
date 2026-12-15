@@ -1,0 +1,98 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/home/runner/work/gigachess/gigachess/tmp/consumer-gigaboard/packages/react[39m
+
+ [32m✓[39m test/core/board-model.test.ts [2m([22m[2m40 tests[22m[2m)[22m[32m 56[2mms[22m[39m
+ [31m❯[39m test/core/null-move.test.ts [2m([22m[2m37 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[33m 356[2mms[22m[39m
+   [32m✓[39m null-move word vocabulary[2m > [22muses the canonical u16 sentinel[32m 2[2mms[22m[39m
+   [32m✓[39m null-move word vocabulary[2m > [22mspells a pass as UCI 0000 and PGN/SAN -- (input also Z0)[32m 1[2mms[22m[39m
+   [32m✓[39m null-move word vocabulary[2m > [22misNullMove recognises the sentinel only[32m 0[2mms[22m[39m
+   [32m✓[39m null-move word vocabulary[2m > [22mno legal packed word collides with the sentinel[32m 279[2mms[22m[39m
+   [32m✓[39m null-move word vocabulary[2m > [22misNullMoveUci accepts 0000 and nothing else[32m 0[2mms[22m[39m
+   [32m✓[39m null-move word vocabulary[2m > [22misNullMoveSan accepts -- and Z0 and nothing else[32m 0[2mms[22m[39m
+   [32m✓[39m engine adapter — pass transition[2m > [22mplays a pass, flipping the turn and returning the sentinel[32m 3[2mms[22m[39m
+   [32m✓[39m engine adapter — pass transition[2m > [22mmoves no piece — the board is byte-identical across a pass[32m 1[2mms[22m[39m
+[31m   [31m×[31m engine adapter — pass transition[2m > [22madvances both clocks, incrementing the fullmove whoever passed[39m[32m 11[2mms[22m[39m
+[31m     → expected 1 to be 2 // Object.is equality[39m
+   [32m✓[39m engine adapter — pass transition[2m > [22mclears a pending en-passant square[32m 1[2mms[22m[39m
+   [32m✓[39m engine adapter — pass transition[2m > [22mrefuses a pass while the side to move is in check[32m 2[2mms[22m[39m
+   [32m✓[39m engine adapter — pass transition[2m > [22mallows a pass that hands the opponent a check[32m 0[2mms[22m[39m
+   [32m✓[39m engine adapter — pass transition[2m > [22mrecomputes the Zobrist key rather than leaving a stale one[32m 0[2mms[22m[39m
+   [32m✓[39m engine adapter — pass transition[2m > [22mundoes a pass back to the exact prior position[32m 0[2mms[22m[39m
+   [32m✓[39m engine adapter — pass transition[2m > [22minterleaves pass and real-move undos in the right LIFO order[32m 0[2mms[22m[39m
+   [32m✓[39m engine adapter — pass transition[2m > [22mround-trips two consecutive passes[32m 0[2mms[22m[39m
+   [32m✓[39m engine adapter — pass transition[2m > [22mdrops the pass history on load and on reset[32m 0[2mms[22m[39m
+   [32m✓[39m engine adapter — pass transition[2m > [22mnever lists a pass among legal moves[32m 4[2mms[22m[39m
+   [32m✓[39m animation planner — a pass schedules nothing[2m > [22memits no descriptors for the null word[32m 2[2mms[22m[39m
+   [32m✓[39m animation planner — a pass schedules nothing[2m > [22mdoes not fall through to a phantom h8 animation[32m 0[2mms[22m[39m
+   [32m✓[39m animation planner — a pass schedules nothing[2m > [22mdecodePackedMove reports a pass instead of a normal h8 move[32m 0[2mms[22m[39m
+   [32m✓[39m board model — coherent state across a pass[2m > [22mcommits one snapshot with the turn flipped and no animation[32m 1[2mms[22m[39m
+   [32m✓[39m board model — coherent state across a pass[2m > [22mleaves the board bytes untouched and paints no legality ring[32m 1[2mms[22m[39m
+   [32m✓[39m board model — coherent state across a pass[2m > [22mrefuses a pass while in check without committing[32m 1[2mms[22m[39m
+   [32m✓[39m board model — coherent state across a pass[2m > [22mrefuses a pass on an adapter with no pass capability[32m 0[2mms[22m[39m
+   [32m✓[39m board model — coherent state across a pass[2m > [22mundoes and redoes a pass through the model[32m 1[2mms[22m[39m
+   [32m✓[39m board model — coherent state across a pass[2m > [22mwalks goto() across a pass without breaking the history[32m 1[2mms[22m[39m
+   [32m✓[39m board model — coherent state across a pass[2m > [22mkeeps a pass in the history stack alongside real moves[32m 1[2mms[22m[39m
+[31m   [31m×[31m board model — coherent state across a pass[2m > [22mreports the pass in the FEN the engine publishes[39m[32m 2[2mms[22m[39m
+[31m     → expected '1' to be '2' // Object.is equality[39m
+   [32m✓[39m gigaboard never originates a pass[2m > [22mtryMove cannot return the sentinel for any square pair[32m 3[2mms[22m[39m
+   [32m✓[39m gigaboard never originates a pass[2m > [22mtryMove cannot return the sentinel for any promotion code[32m 0[2mms[22m[39m
+   [32m✓[39m gigaboard never originates a pass[2m > [22mtryMove is the only gesture entry and never reaches the pass path[32m 1[2mms[22m[39m
+   [32m✓[39m gigaboard never originates a pass[2m > [22mselecting any square never paints a pass as a legal target[32m 3[2mms[22m[39m
+   [32m✓[39m gigaboard never originates a pass[2m > [22mlegalFrom never returns the sentinel's decoded squares[32m 2[2mms[22m[39m
+   [32m✓[39m gigaboard never originates a pass[2m > [22misLegal agrees with tryMove and never implies a pass[32m 24[2mms[22m[39m
+   [32m✓[39m gigaboard never originates a pass[2m > [22ma drag-and-drop pair cannot express a pass[32m 3[2mms[22m[39m
+   [32m✓[39m gigaboard never originates a pass[2m > [22munpackMove on the sentinel is meaningless — the reason to gate first[32m 0[2mms[22m[39m
+ [32m✓[39m test/core/adapters/gigachess.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 1289[2mms[22m[39m
+   [33m[2m✓[22m[39m native packed legal moves match the previous verbose adapter across positions [33m 343[2mms[22m[39m
+   [33m[2m✓[22m[39m native execution parity with the GigaChess facade[2m > [22mmatches position, SAN, check, terminal state, hash and reverse replay [33m 887[2mms[22m[39m
+ [32m✓[39m test/drag.test.tsx [2m([22m[2m15 tests[22m[2m)[22m[33m 1000[2mms[22m[39m
+ [32m✓[39m test/arrows.test.tsx [2m([22m[2m18 tests[22m[2m)[22m[33m 1078[2mms[22m[39m
+ [32m✓[39m test/move-sound.test.tsx [2m([22m[2m16 tests[22m[2m)[22m[32m 52[2mms[22m[39m
+ [32m✓[39m test/animation.test.tsx [2m([22m[2m12 tests[22m[2m)[22m[33m 1006[2mms[22m[39m
+ [32m✓[39m test/board-editor.test.tsx [2m([22m[2m13 tests[22m[2m)[22m[33m 371[2mms[22m[39m
+ [32m✓[39m test/core/arrow-model.test.ts [2m([22m[2m28 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m test/integrated-arrows.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 471[2mms[22m[39m
+ [32m✓[39m test/controlled-analysis.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 533[2mms[22m[39m
+ [32m✓[39m test/chessboard.test.tsx [2m([22m[2m21 tests[22m[2m)[22m[33m 1444[2mms[22m[39m
+ [32m✓[39m test/null-move-ui.test.tsx [2m([22m[2m12 tests[22m[2m)[22m[33m 804[2mms[22m[39m
+ [32m✓[39m test/render-budget.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 675[2mms[22m[39m
+ [32m✓[39m test/promotion.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[33m 1193[2mms[22m[39m
+ [32m✓[39m test/drawable.test.tsx [2m([22m[2m12 tests[22m[2m)[22m[33m 535[2mms[22m[39m
+ [32m✓[39m test/core/animation-planner.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m test/core/subscribe-store.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m test/controlled-capture-sound.test.tsx [2m([22m[2m15 tests[22m[2m)[22m[33m 592[2mms[22m[39m
+ [32m✓[39m test/interaction-hardening.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 561[2mms[22m[39m
+ [32m✓[39m test/themes.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32m✓[39m test/hooks.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[32m 75[2mms[22m[39m
+ [32m✓[39m test/square-textures.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 400[2mms[22m[39m
+ [32m✓[39m test/server.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[32m 102[2mms[22m[39m
+ [32m✓[39m test/keyboard.test.tsx [2m([22m[2m13 tests[22m[2m)[22m[33m 778[2mms[22m[39m
+ [32m✓[39m test/core/drag-controller.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m test/highlights.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 946[2mms[22m[39m
+   [33m[2m✓[22m[39m illegal flash[2m > [22mclears after the hold window [33m 418[2mms[22m[39m
+ [32m✓[39m test/view-only.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 461[2mms[22m[39m
+ [32m✓[39m test/premove.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 424[2mms[22m[39m
+ [32m✓[39m test/pieces-smoke.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m test/cursor.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 439[2mms[22m[39m
+ [32m✓[39m test/core/legal-move-index.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m test/geometry.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m test/move-haptics.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+ [32m✓[39m test/live-region.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 397[2mms[22m[39m
+ [32m✓[39m test/core/types.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m test/move-feedback.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m test/controlled-feedback.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m test/core/premove-buffer.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m test/themes-smoke.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m test/core/adapter-board-read.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 195[2mms[22m[39m
+ [32m✓[39m test/core/differential/vs-gigachess.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 15235[2mms[22m[39m
+   [33m[2m✓[22m[39m differential: @gigaboard/core planAnimations vs gigachess[2m > [22m1000 random games agree on every ply [33m 15234[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m41 passed[39m[22m[90m (42)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m487 passed[39m[22m[90m (489)[39m
+[2m   Start at [22m 09:32:20
+[2m   Duration [22m 27.56s[2m (transform 1.20s, setup 4.58s, collect 5.00s, tests 31.62s, environment 11.42s, prepare 3.19s)[22m
+
+
+::error file=/home/runner/work/gigachess/gigachess/tmp/consumer-gigaboard/packages/react/test/core/null-move.test.ts,title=test/core/null-move.test.ts > engine adapter — pass transition > advances both clocks%2C incrementing the fullmove whoever passed,line=144,column=35::AssertionError: expected 1 to be 2 // Object.is equality%0A%0A- Expected%0A+ Received%0A%0A- 2%0A+ 1%0A%0A ❯ test/core/null-move.test.ts:144:35%0A%0A
+
+::error file=/home/runner/work/gigachess/gigachess/tmp/consumer-gigaboard/packages/react/test/core/null-move.test.ts,title=test/core/null-move.test.ts > board model — coherent state across a pass > reports the pass in the FEN the engine publishes,line=491,column=25::AssertionError: expected '1' to be '2' // Object.is equality%0A%0AExpected: "2"%0AReceived: "1"%0A%0A ❯ test/core/null-move.test.ts:491:25%0A%0A

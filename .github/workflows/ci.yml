@@ -63,6 +63,17 @@ jobs:
           node --expose-gc bench/compact-core/primitive-regression.mjs A=tmp/replay-screen/npm/package/dist A2=tmp/replay-screen/npm/a2/dist B=dist > tmp/replay-screen/evidence/primitives.json
           node --expose-gc bench/compact-core/projected-replay-screen.mjs > tmp/replay-screen/evidence/projected.json
 
+      - name: Focused isolated primitive repeat
+        if: github.ref == 'refs/heads/implementation/port-rust-native-replay-performance' && (startsWith(matrix.os, 'macos') || startsWith(matrix.os, 'windows'))
+        shell: bash
+        env:
+          REPLAY_BLOCKS: '30'
+          PRIMITIVE_REPS_MULTIPLIER: '5'
+        run: |
+          for lane in legality binaryRead binaryWrite sanParse sanWrite perft; do
+            PRIMITIVE_LANES=$lane node --expose-gc bench/compact-core/primitive-regression.mjs A=tmp/replay-screen/npm/package/dist A2=tmp/replay-screen/npm/a2/dist B=dist > "tmp/replay-screen/evidence/focused-$lane.json"
+          done
+
       - name: Certified replay paired screen against Round 13
         if: github.ref == 'refs/heads/implementation/port-rust-native-replay-performance'
         shell: bash
@@ -331,7 +342,13 @@ jobs:
           npm ci
           npm test -- lib/lichess-puzzles.test.ts | tee ../consumer-evidence/coach-baseline.txt
           npm run typecheck > ../consumer-evidence/coach-baseline-typecheck.txt 2>&1 || true
-          npm install --no-save --package-lock=false "${GITHUB_WORKSPACE}/tmp/consumer-evidence/gigachess-0.7.1.tgz"
+          # Preserve every other locked dependency. The candidate is dependency-free.
+          node -e 'const p=require(process.env.GITHUB_WORKSPACE+"/package.json");if(Object.keys(p.dependencies||{}).length||Object.keys(p.peerDependencies||{}).length||p.scripts?.postinstall||p.scripts?.install)throw Error("candidate requires installation resolution")'
+          mv node_modules/gigachess ../locked-coach-gigachess
+          mkdir node_modules/gigachess
+          tar -xzf "${GITHUB_WORKSPACE}/tmp/consumer-evidence/gigachess-0.7.1.tgz" --strip-components=1 -C node_modules/gigachess
+          sha256sum node_modules/gigachess/dist/nativeBoard96.js > ../consumer-evidence/coach-installed-sha256.txt
+          cmp node_modules/gigachess/dist/nativeBoard96.js "${GITHUB_WORKSPACE}/dist/nativeBoard96.js"
           node "${GITHUB_WORKSPACE}/bench/compact-core/migrate-consumer.mjs" chesscoachpal .
           git diff -- lib/chess-pgn-review.ts lib/lichess-puzzles.ts > ../consumer-evidence/coach-migration.patch
           npm run typecheck > ../consumer-evidence/coach-typecheck.txt 2>&1 || true
