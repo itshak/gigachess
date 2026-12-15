@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import {fork} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 const args=process.argv.slice(2),names=args.map(a=>a.split('=')[0]);
-assert.deepEqual(names,['A','A2','B','F']);
+assert.deepEqual(names,names.length===5?['A','A2','B','F','R']:['A','A2','B','F']);
 const lanes=(process.env.PRIMITIVE_LANES??'legality,fenParse,fenWrite,binaryRead,binaryWrite,sanParse,sanWrite,perft').split(',');
-const blocks=Number(process.env.REPLAY_BLOCKS??32),warmups=Number(process.env.PRIMITIVE_WARMUPS??12);
-assert(Number.isInteger(blocks)&&blocks>=4&&blocks%4===0);
-assert(Number.isInteger(warmups)&&warmups>=4&&warmups%4===0);
+const blocks=Number(process.env.REPLAY_BLOCKS??(names.length===5?40:32)),warmups=Number(process.env.PRIMITIVE_WARMUPS??(names.length===5?15:12));
+assert(Number.isInteger(blocks)&&blocks>=4&&blocks%names.length===0);
+assert(Number.isInteger(warmups)&&warmups>=4&&warmups%names.length===0);
 let seed=0x6cc8123a;
 function rand(n){seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return(seed>>>0)%n;}
 function median(a){const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2;}
@@ -38,7 +38,7 @@ for(const lane of lanes){
    assert.equal(new Set(samples).size,1,lane+' timed sink');
   }
   const ratios={};
-  for(const [ref,arm] of [['A','A2'],['A','B'],['A2','B'],['F','B']]){
+  for(const [ref,arm] of [['A','A2'],['A','B'],['A2','B'],['F','B'],...(names.length===5?[['A','R'],['A2','R'],['B','R'],['F','R']]:[])]){
    const a=raw[ref].map((x,i)=>x.wallMs/raw[arm][i].wallMs),c=raw[ref].map((x,i)=>x.cpuMs/raw[arm][i].cpuMs);
    ratios[arm+'/'+ref]={wallMedian:median(a),wallCI95:interval(a),cpuMedian:median(c),cpuCI95:interval(c)};
   }

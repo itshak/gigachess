@@ -6,9 +6,14 @@ on:
   pull_request:
     branches: [ main ]
   workflow_dispatch:
+    inputs:
+      bounded_remediation:
+        type: boolean
+        default: false
 
 jobs:
   test:
+    if: inputs.bounded_remediation != true
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     strategy:
@@ -117,7 +122,7 @@ jobs:
           path: tmp/replay-screen/evidence/
 
   rust-oracle:
-    if: github.ref == 'refs/heads/implementation/port-rust-native-replay-performance'
+    if: inputs.bounded_remediation != true && (github.ref == 'refs/heads/implementation/port-rust-native-replay-performance')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -153,7 +158,7 @@ jobs:
           path: tmp/oracle-evidence/
 
   real-100k:
-    if: github.ref == 'refs/heads/implementation/port-rust-native-replay-performance'
+    if: inputs.bounded_remediation != true && (github.ref == 'refs/heads/implementation/port-rust-native-replay-performance')
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     strategy:
@@ -195,7 +200,7 @@ jobs:
           path: tmp/large/evidence/
 
   replay-browser:
-    if: github.ref == 'refs/heads/implementation/port-rust-native-replay-performance'
+    if: inputs.bounded_remediation != true && (github.ref == 'refs/heads/implementation/port-rust-native-replay-performance')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -229,7 +234,7 @@ jobs:
           path: tmp/evidence/
 
   real-million:
-    if: github.ref == 'refs/heads/implementation/port-rust-native-replay-performance'
+    if: inputs.bounded_remediation != true && (github.ref == 'refs/heads/implementation/port-rust-native-replay-performance')
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     strategy:
@@ -272,7 +277,7 @@ jobs:
           path: tmp/million/evidence/
 
   consumer-gigaboard:
-    if: github.ref == 'refs/heads/implementation/port-rust-native-replay-performance'
+    if: inputs.bounded_remediation != true && (github.ref == 'refs/heads/implementation/port-rust-native-replay-performance')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -322,7 +327,7 @@ jobs:
           path: tmp/consumer-evidence/
 
   consumer-chesscoachpal:
-    if: github.ref == 'refs/heads/implementation/port-rust-native-replay-performance'
+    if: inputs.bounded_remediation != true && (github.ref == 'refs/heads/implementation/port-rust-native-replay-performance')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -369,7 +374,7 @@ jobs:
           path: tmp/consumer-evidence/
 
   installed-runtimes:
-    if: github.ref == 'refs/heads/implementation/port-rust-native-replay-performance'
+    if: inputs.bounded_remediation != true && (github.ref == 'refs/heads/implementation/port-rust-native-replay-performance')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -405,7 +410,7 @@ jobs:
           path: tmp/runtime-evidence/
 
   final-competitors:
-    if: github.ref == 'refs/heads/implementation/port-rust-native-replay-performance'
+    if: inputs.bounded_remediation != true && (github.ref == 'refs/heads/implementation/port-rust-native-replay-performance')
     timeout-minutes: 40
     strategy:
       fail-fast: false
@@ -448,7 +453,7 @@ jobs:
           name: compact-core-peers-${{ matrix.os }}
           path: tmp/evidence/
   final-deep-perft:
-    if: github.ref == 'refs/heads/implementation/port-rust-native-replay-performance'
+    if: inputs.bounded_remediation != true && (github.ref == 'refs/heads/implementation/port-rust-native-replay-performance')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -469,7 +474,7 @@ jobs:
           name: compact-core-deep-perft
           path: tmp/evidence/
   final-isolated-primitives:
-    if: github.ref == 'refs/heads/implementation/port-rust-native-replay-performance'
+    if: inputs.bounded_remediation != true && (github.ref == 'refs/heads/implementation/port-rust-native-replay-performance')
     timeout-minutes: 45
     strategy:
       fail-fast: false
@@ -509,3 +514,56 @@ jobs:
         with:
           name: final-isolated-${{ matrix.os }}-${{ matrix.node-version }}
           path: tmp/isolated/evidence/
+
+  bounded-remediation:
+    if: inputs.bounded_remediation == true && github.ref == 'refs/heads/implementation/port-rust-native-replay-performance'
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, windows-latest, ubuntu-latest]
+        node-version: [22.x, 24.x]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+      - run: npm ci
+      - name: Build preferred and bounded experimental runtime
+        shell: bash
+        run: |
+          mkdir -p tmp/bounded/A tmp/bounded/A2 tmp/bounded/F tmp/bounded/evidence
+          git rev-parse HEAD > tmp/bounded/evidence/commit.txt
+          git rev-parse HEAD:src > tmp/bounded/evidence/preferred-src-tree.txt
+          npm run build
+          cp -a dist tmp/bounded/B
+          git apply openspec/changes/port-rust-native-replay-performance/evidence/bounded-remediation.patch
+          git diff -- src > tmp/bounded/evidence/experiment.patch
+          npm run build
+          node tests/rust-review-boundaries.mjs > tmp/bounded/evidence/word-parity.txt
+          node tests/board96-native.mjs > tmp/bounded/evidence/board96.txt
+          node tests/zobrist-parity.mjs > tmp/bounded/evidence/hash.txt
+          node tests/trusted-endpoint.mjs > tmp/bounded/evidence/replay.txt
+          for arm in A A2; do
+            npm pack gigachess@0.7.1 --pack-destination "tmp/bounded/$arm" --json > "tmp/bounded/evidence/$arm-pack.json"
+            node -e 'const fs=require("node:fs"),c=require("node:crypto");if("sha512-"+c.createHash("sha512").update(fs.readFileSync(process.argv[1])).digest("base64")!=="sha512-18du0WSMd/ADA6lPM+Of6xsDlkUSIzCy52Y//fpHB9fQVXpHl8r4lRPmAa50YndSXL05rQmoCZpbiUWQGvJpyA==")throw Error("integrity")' "tmp/bounded/$arm/gigachess-0.7.1.tgz"
+            tar -xzf "tmp/bounded/$arm/gigachess-0.7.1.tgz" -C "tmp/bounded/$arm"
+          done
+          git fetch --depth=1 origin 738eeb654ce64f302858006dd8e8486e76a5c2a0
+          git archive 738eeb654ce64f302858006dd8e8486e76a5c2a0 | tar -x -C tmp/bounded/F
+          npm ci --prefix tmp/bounded/F
+          npm run build --prefix tmp/bounded/F
+      - name: Independent five-arm comparison
+        shell: bash
+        env:
+          PRIMITIVE_LANES: legality,binaryRead,binaryWrite,fenParse,fenWrite,perft,sanParse,sanWrite
+        run: |
+          node --expose-gc bench/compact-core/primitive-isolated.mjs A=tmp/bounded/A/package/dist A2=tmp/bounded/A2/package/dist B=tmp/bounded/B F=tmp/bounded/F/dist R=dist > tmp/bounded/evidence/isolated.json
+          REPLAY_BLOCKS=20 node --expose-gc bench/compact-core/replay-port-screen.mjs A=tmp/bounded/B A2=tmp/bounded/F/dist B=dist > tmp/bounded/evidence/replay-ab.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bounded-remediation-${{ matrix.os }}-${{ matrix.node-version }}
+          path: tmp/bounded/evidence/
