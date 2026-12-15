@@ -29,6 +29,8 @@
     "THIRD_PARTY_NOTICES.md",
     "CHANGELOG.md",
     "docs/MIGRATION-v0.8.0.md",
+    "docs/BENCHMARKS-v0.8.0.md",
+    "assets/benchmark-080-projection.svg",
     "!dist/rookMagicBlob.*",
     "!dist/bishopMagicBlob.*",
     "!dist/legacy-fast",

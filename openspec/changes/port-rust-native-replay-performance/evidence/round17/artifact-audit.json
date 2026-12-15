@@ -1,8 +1,8 @@
 {
   "source": "2b2ca3cc4ad281fe4a735900e6e055ee8a778525",
   "run": 49517543476,
-  "scope": "available artifacts only; checks apply to comparable raw/digests schemas, not proof of every benchmark semantic",
-  "directories": 17,
+  "scope": "structural audit of available raw/digest schemas; not universal semantic equivalence",
+  "directories": 19,
   "files": [
     {
       "path": "replay-100k-ubuntu-24.04-arm/memory-100k.json",
@@ -188,6 +188,46 @@
       "path": "replay-installed-runtimes/package.json",
       "bytes": 14695,
       "sha256": "681a216b570db6a3eaaca1f388d1ba079ada1e6f5db496875343555e18291182"
+    },
+    {
+      "path": "replay-million-ubuntu-24.04-arm/commit.txt",
+      "bytes": 41,
+      "sha256": "f98340e75c9260f74a4f93e38c228ff1af782870b2b9d048e93dc5d434bd5133"
+    },
+    {
+      "path": "replay-million-ubuntu-24.04-arm/npm-pack.json",
+      "bytes": 13528,
+      "sha256": "1f97315acfd2bc286957fdb6e642a52f7a4f88151c334c691bbf2829e2275471"
+    },
+    {
+      "path": "replay-million-ubuntu-24.04-arm/projected-million.json",
+      "bytes": 889,
+      "sha256": "f67edd5d0d0e7eb4cc3d031aaa49b4b1b59695f6f1f023cc5879b70796ca9d75"
+    },
+    {
+      "path": "replay-million-ubuntu-24.04-arm/published-million.json",
+      "bytes": 2634,
+      "sha256": "0fc2b68a6e821884e716e567b50be5cc6a6f83986f57465a27f80dc5bee30fe9"
+    },
+    {
+      "path": "replay-million-ubuntu-latest/commit.txt",
+      "bytes": 41,
+      "sha256": "f98340e75c9260f74a4f93e38c228ff1af782870b2b9d048e93dc5d434bd5133"
+    },
+    {
+      "path": "replay-million-ubuntu-latest/npm-pack.json",
+      "bytes": 13528,
+      "sha256": "1f97315acfd2bc286957fdb6e642a52f7a4f88151c334c691bbf2829e2275471"
+    },
+    {
+      "path": "replay-million-ubuntu-latest/projected-million.json",
+      "bytes": 880,
+      "sha256": "b497111a38913e35d3a5749474f5b202bb01d00e993b4ca9676f5f1e98cd8b6f"
+    },
+    {
+      "path": "replay-million-ubuntu-latest/published-million.json",
+      "bytes": 2639,
+      "sha256": "1ba179b49ea4a9d53ee23ad25ee68e8c5d4f02a283dd28f77fc4d3ec8f276049"
     },
     {
       "path": "replay-port-macos-15-node-22.x/admitted.json",
@@ -990,7 +1030,7 @@
       "sha256": "ba9b87f3798fcdda3a0a5a71c302b86c521b84c4077502ae0b6cad75fbfa0b0e"
     }
   ],
-  "lanes_checked": 382,
+  "lanes_checked": 388,
   "checks": [
     {
       "file": "replay-100k-ubuntu-24.04-arm/published-100k.json",
@@ -1000,9 +1040,7 @@
         "A": 20,
         "A2": 20,
         "B": 20
-      },
-      "paired_B_over_A": 1.1580184793277621,
-      "paired_A2_over_A": 1.0026741477770469
+      }
     },
     {
       "file": "replay-100k-ubuntu-24.04-arm/published-100k.json",
@@ -1012,9 +1050,7 @@
         "A": 20,
         "A2": 20,
         "B": 20
-      },
-      "paired_B_over_A": 2.442109567045059,
-      "paired_A2_over_A": 0.9982082734928363
+      }
     },
     {
       "file": "replay-100k-ubuntu-24.04-arm/published-100k.json",
@@ -1024,9 +1060,7 @@
         "A": 20,
         "A2": 20,
         "B": 20
-      },
-      "paired_B_over_A": 1.1963709769282174,
-      "paired_A2_over_A": 1.0015075054964484
+      }
     },
     {
       "file": "replay-100k-ubuntu-24.04-arm/published-100k.json",
@@ -1036,9 +1070,7 @@
         "A": 20,
         "A2": 20,
         "B": 20
-      },
-      "paired_B_over_A": 2.458025519665907,
-      "paired_A2_over_A": 1.0015969226565284
+      }
     },
     {
       "file": "replay-100k-ubuntu-latest/published-100k.json",
@@ -1048,9 +1080,7 @@
         "A": 20,
         "A2": 20,
         "B": 20
-      },
-      "paired_B_over_A": 1.1487623424910176,
-      "paired_A2_over_A": 1.0169262542655604
+      }
     },
     {
       "file": "replay-100k-ubuntu-latest/published-100k.json",
@@ -1060,9 +1090,7 @@
         "A": 20,
         "A2": 20,
         "B": 20
-      },
-      "paired_B_over_A": 2.036017126919478,
-      "paired_A2_over_A": 1.0063283439105866
+      }
     },
     {
       "file": "replay-100k-ubuntu-latest/published-100k.json",
@@ -1072,9 +1100,7 @@
         "A": 20,
         "A2": 20,
         "B": 20
-      },
-      "paired_B_over_A": 1.1384565352004639,
-      "paired_A2_over_A": 0.9939413055385007
+      }
     },
     {
       "file": "replay-100k-ubuntu-latest/published-100k.json",
@@ -1084,9 +1110,65 @@
         "A": 20,
         "A2": 20,
         "B": 20
-      },
-      "paired_B_over_A": 2.0467122709713763,
-      "paired_A2_over_A": 1.011349124711436
+      }
+    },
+    {
+      "file": "replay-million-ubuntu-24.04-arm/projected-million.json",
+      "lane": "positions/complete/certified",
+      "digest_equal": true,
+      "counts": {
+        "full": 3,
+        "projected": 3
+      }
+    },
+    {
+      "file": "replay-million-ubuntu-24.04-arm/published-million.json",
+      "lane": "checkedWords",
+      "digest_equal": true,
+      "counts": {
+        "A": 6,
+        "A2": 6,
+        "B": 6
+      }
+    },
+    {
+      "file": "replay-million-ubuntu-24.04-arm/published-million.json",
+      "lane": "trustedWords",
+      "digest_equal": true,
+      "counts": {
+        "A": 6,
+        "A2": 6,
+        "B": 6
+      }
+    },
+    {
+      "file": "replay-million-ubuntu-latest/projected-million.json",
+      "lane": "positions/complete/certified",
+      "digest_equal": true,
+      "counts": {
+        "full": 3,
+        "projected": 3
+      }
+    },
+    {
+      "file": "replay-million-ubuntu-latest/published-million.json",
+      "lane": "checkedWords",
+      "digest_equal": true,
+      "counts": {
+        "A": 6,
+        "A2": 6,
+        "B": 6
+      }
+    },
+    {
+      "file": "replay-million-ubuntu-latest/published-million.json",
+      "lane": "trustedWords",
+      "digest_equal": true,
+      "counts": {
+        "A": 6,
+        "A2": 6,
+        "B": 6
+      }
     },
     {
       "file": "replay-port-macos-15-node-22.x/certified-round13-ab.json",
@@ -1096,9 +1178,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.978213670835909,
-      "paired_A2_over_A": 0.9864804269648311
+      }
     },
     {
       "file": "replay-port-macos-15-node-22.x/certified-round13-ab.json",
@@ -1108,9 +1188,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0076713759435676,
-      "paired_A2_over_A": 0.9957190057895248
+      }
     },
     {
       "file": "replay-port-macos-15-node-22.x/certified-round13-ab.json",
@@ -1120,9 +1198,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9807668651911262,
-      "paired_A2_over_A": 0.9897953885036421
+      }
     },
     {
       "file": "replay-port-macos-15-node-22.x/certified-round13-ab.json",
@@ -1132,9 +1208,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.002569522135202,
-      "paired_A2_over_A": 0.9874002297544212
+      }
     },
     {
       "file": "replay-port-macos-15-node-22.x/focused-binaryRead.json",
@@ -1144,9 +1218,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0070828486833885,
-      "paired_A2_over_A": 1.035242099857001
+      }
     },
     {
       "file": "replay-port-macos-15-node-22.x/focused-binaryWrite.json",
@@ -1156,9 +1228,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0213195061542137,
-      "paired_A2_over_A": 1.0235797917029417
+      }
     },
     {
       "file": "replay-port-macos-15-node-22.x/focused-legality.json",
@@ -1168,9 +1238,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0763903469478422,
-      "paired_A2_over_A": 1.0239256411355921
+      }
     },
     {
       "file": "replay-port-macos-15-node-22.x/focused-perft.json",
@@ -1180,9 +1248,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.001345565211405,
-      "paired_A2_over_A": 1.002218058788654
+      }
     },
     {
       "file": "replay-port-macos-15-node-22.x/focused-sanParse.json",
@@ -1192,9 +1258,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.1608048577260175,
-      "paired_A2_over_A": 1.0016179473257307
+      }
     },
     {
       "file": "replay-port-macos-15-node-22.x/focused-sanWrite.json",
@@ -1204,9 +1268,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0402635422190056,
-      "paired_A2_over_A": 1.0080340085540291
+      }
     },
     {
       "file": "replay-port-macos-15-node-22.x/primitives.json",
@@ -1216,9 +1278,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0183394560522419,
-      "paired_A2_over_A": 1.0792180501319897
+      }
     },
     {
       "file": "replay-port-macos-15-node-22.x/primitives.json",
@@ -1228,9 +1288,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0434787808001835,
-      "paired_A2_over_A": 1.05905930897128
+      }
     },
     {
       "file": "replay-port-macos-15-node-22.x/primitives.json",
@@ -1240,9 +1298,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.08176599290094,
-      "paired_A2_over_A": 0.9881831026564063
+      }
     },
     {
       "file": "replay-port-macos-15-node-22.x/primitives.json",
@@ -1252,9 +1308,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9817611208591632,
-      "paired_A2_over_A": 1.019916670077617
+      }
     },
     {
       "file": "replay-port-macos-15-node-22.x/primitives.json",
@@ -1264,9 +1318,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9966362344556006,
-      "paired_A2_over_A": 0.9885913384742885
+      }
     },
     {
       "file": "replay-port-macos-15-node-22.x/primitives.json",
@@ -1276,9 +1328,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.033574746587795,
-      "paired_A2_over_A": 1.015885064799447
+      }
     },
     {
       "file": "replay-port-macos-15-node-22.x/primitives.json",
@@ -1288,9 +1338,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.188665134293224,
-      "paired_A2_over_A": 1.0007762424263502
+      }
     },
     {
       "file": "replay-port-macos-15-node-22.x/primitives.json",
@@ -1300,9 +1348,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0102145594555552,
-      "paired_A2_over_A": 1.0056019090871269
+      }
     },
     {
       "file": "replay-port-macos-15-node-22.x/primitives.json",
@@ -1312,9 +1358,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0169941769351845,
-      "paired_A2_over_A": 1.0287981168783724
+      }
     },
     {
       "file": "replay-port-macos-15-node-22.x/primitives.json",
@@ -1324,9 +1368,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9694013121288256,
-      "paired_A2_over_A": 0.9860322285445402
+      }
     },
     {
       "file": "replay-port-macos-15-node-22.x/projected.json",
@@ -1408,9 +1450,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.1960614114578658,
-      "paired_A2_over_A": 1.0181853812451649
+      }
     },
     {
       "file": "replay-port-macos-15-node-22.x/published.json",
@@ -1420,9 +1460,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 2.130460948149958,
-      "paired_A2_over_A": 1.0172793515894694
+      }
     },
     {
       "file": "replay-port-macos-15-node-22.x/published.json",
@@ -1432,9 +1470,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.1833181410373035,
-      "paired_A2_over_A": 0.9852846639599231
+      }
     },
     {
       "file": "replay-port-macos-15-node-22.x/published.json",
@@ -1444,9 +1480,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.202344734649936,
-      "paired_A2_over_A": 1.0099140884141367
+      }
     },
     {
       "file": "replay-port-macos-15-node-22.x/published.json",
@@ -1456,9 +1490,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 2.0834345579716516,
-      "paired_A2_over_A": 0.9916641084585041
+      }
     },
     {
       "file": "replay-port-macos-15-node-22.x/published.json",
@@ -1468,9 +1500,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0265356736140951,
-      "paired_A2_over_A": 1.021830151172166
+      }
     },
     {
       "file": "replay-port-macos-15-node-22.x/published.json",
@@ -1480,9 +1510,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0367054097854744,
-      "paired_A2_over_A": 0.9994115676100039
+      }
     },
     {
       "file": "replay-port-macos-15-node-22.x/trusted-prefix-16.json",
@@ -1492,9 +1520,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0022698319338037,
-      "paired_A2_over_A": 1.0314900581418198
+      }
     },
     {
       "file": "replay-port-macos-15-node-22.x/trusted-prefix-16.json",
@@ -1504,9 +1530,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9946227784286801,
-      "paired_A2_over_A": 0.9659069392433741
+      }
     },
     {
       "file": "replay-port-macos-15-node-22.x/trusted-prefix-23.json",
@@ -1516,9 +1540,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.012482630705459,
-      "paired_A2_over_A": 0.9910830397713454
+      }
     },
     {
       "file": "replay-port-macos-15-node-22.x/trusted-prefix-23.json",
@@ -1528,9 +1550,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.018200809985974,
-      "paired_A2_over_A": 1.0087610770466222
+      }
     },
     {
       "file": "replay-port-macos-15-node-22.x/trusted-prefix-24.json",
@@ -1540,9 +1560,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0209524311160778,
-      "paired_A2_over_A": 1.0030709294736369
+      }
     },
     {
       "file": "replay-port-macos-15-node-22.x/trusted-prefix-24.json",
@@ -1552,9 +1570,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9948594247585476,
-      "paired_A2_over_A": 1.003502167617277
+      }
     },
     {
       "file": "replay-port-macos-15-node-22.x/trusted-prefix-32.json",
@@ -1564,9 +1580,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0203574883265323,
-      "paired_A2_over_A": 1.0140140727240774
+      }
     },
     {
       "file": "replay-port-macos-15-node-22.x/trusted-prefix-32.json",
@@ -1576,9 +1590,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9968198253788689,
-      "paired_A2_over_A": 0.9967978219254874
+      }
     },
     {
       "file": "replay-port-macos-15-node-22.x/trusted-prefix-64.json",
@@ -1588,9 +1600,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.003664770103832,
-      "paired_A2_over_A": 1.0131417278143866
+      }
     },
     {
       "file": "replay-port-macos-15-node-22.x/trusted-prefix-64.json",
@@ -1600,9 +1610,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9883126091598735,
-      "paired_A2_over_A": 0.9723951937308704
+      }
     },
     {
       "file": "replay-port-macos-15-node-22.x/trusted-prefix-8.json",
@@ -1612,9 +1620,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0435729219659144,
-      "paired_A2_over_A": 1.0073856299897148
+      }
     },
     {
       "file": "replay-port-macos-15-node-22.x/trusted-prefix-8.json",
@@ -1624,9 +1630,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9851716700188748,
-      "paired_A2_over_A": 1.0048614228777044
+      }
     },
     {
       "file": "replay-port-macos-15-node-24.x/certified-round13-ab.json",
@@ -1636,9 +1640,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9887433079616228,
-      "paired_A2_over_A": 0.9607818354180331
+      }
     },
     {
       "file": "replay-port-macos-15-node-24.x/certified-round13-ab.json",
@@ -1648,9 +1650,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.049972492747015,
-      "paired_A2_over_A": 1.0548871214367608
+      }
     },
     {
       "file": "replay-port-macos-15-node-24.x/certified-round13-ab.json",
@@ -1660,9 +1660,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.006607907494706,
-      "paired_A2_over_A": 0.9592489896963255
+      }
     },
     {
       "file": "replay-port-macos-15-node-24.x/certified-round13-ab.json",
@@ -1672,9 +1670,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9887113916656769,
-      "paired_A2_over_A": 0.9793572628918041
+      }
     },
     {
       "file": "replay-port-macos-15-node-24.x/focused-binaryRead.json",
@@ -1684,9 +1680,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9119344059957385,
-      "paired_A2_over_A": 0.9640511975747015
+      }
     },
     {
       "file": "replay-port-macos-15-node-24.x/focused-binaryWrite.json",
@@ -1696,9 +1690,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9660376926672141,
-      "paired_A2_over_A": 0.9375535414592568
+      }
     },
     {
       "file": "replay-port-macos-15-node-24.x/focused-legality.json",
@@ -1708,9 +1700,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.944960885649221,
-      "paired_A2_over_A": 0.9544154478181507
+      }
     },
     {
       "file": "replay-port-macos-15-node-24.x/focused-perft.json",
@@ -1720,9 +1710,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9639075992165244,
-      "paired_A2_over_A": 1.0305154627039834
+      }
     },
     {
       "file": "replay-port-macos-15-node-24.x/focused-sanParse.json",
@@ -1732,9 +1720,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.2433452020654132,
-      "paired_A2_over_A": 0.8703806796689326
+      }
     },
     {
       "file": "replay-port-macos-15-node-24.x/focused-sanWrite.json",
@@ -1744,9 +1730,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0894377606616978,
-      "paired_A2_over_A": 1.0092826808577584
+      }
     },
     {
       "file": "replay-port-macos-15-node-24.x/primitives.json",
@@ -1756,9 +1740,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0829601724778193,
-      "paired_A2_over_A": 1.1340439639525637
+      }
     },
     {
       "file": "replay-port-macos-15-node-24.x/primitives.json",
@@ -1768,9 +1750,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.1907432111393295,
-      "paired_A2_over_A": 1.2301849025479863
+      }
     },
     {
       "file": "replay-port-macos-15-node-24.x/primitives.json",
@@ -1780,9 +1760,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0884949345157584,
-      "paired_A2_over_A": 0.9997327281641988
+      }
     },
     {
       "file": "replay-port-macos-15-node-24.x/primitives.json",
@@ -1792,9 +1770,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0184599392482463,
-      "paired_A2_over_A": 1.0056619839611134
+      }
     },
     {
       "file": "replay-port-macos-15-node-24.x/primitives.json",
@@ -1804,9 +1780,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0165468575764534,
-      "paired_A2_over_A": 1.0302627562069604
+      }
     },
     {
       "file": "replay-port-macos-15-node-24.x/primitives.json",
@@ -1816,9 +1790,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0183572744589027,
-      "paired_A2_over_A": 1.0144488749933287
+      }
     },
     {
       "file": "replay-port-macos-15-node-24.x/primitives.json",
@@ -1828,9 +1800,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.3236043911832676,
-      "paired_A2_over_A": 1.1516963962383773
+      }
     },
     {
       "file": "replay-port-macos-15-node-24.x/primitives.json",
@@ -1840,9 +1810,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9674625441990753,
-      "paired_A2_over_A": 0.942298959765697
+      }
     },
     {
       "file": "replay-port-macos-15-node-24.x/primitives.json",
@@ -1852,9 +1820,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.1232492263013023,
-      "paired_A2_over_A": 1.0611897529616208
+      }
     },
     {
       "file": "replay-port-macos-15-node-24.x/primitives.json",
@@ -1864,9 +1830,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.977075734696474,
-      "paired_A2_over_A": 1.0153759809820633
+      }
     },
     {
       "file": "replay-port-macos-15-node-24.x/projected.json",
@@ -1948,9 +1912,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0586281574607548,
-      "paired_A2_over_A": 1.0130101771292312
+      }
     },
     {
       "file": "replay-port-macos-15-node-24.x/published.json",
@@ -1960,9 +1922,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 2.14727605163619,
-      "paired_A2_over_A": 0.9467675307179795
+      }
     },
     {
       "file": "replay-port-macos-15-node-24.x/published.json",
@@ -1972,9 +1932,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.062897528264698,
-      "paired_A2_over_A": 0.8684650071399402
+      }
     },
     {
       "file": "replay-port-macos-15-node-24.x/published.json",
@@ -1984,9 +1942,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.3234021276157555,
-      "paired_A2_over_A": 0.9978170610556185
+      }
     },
     {
       "file": "replay-port-macos-15-node-24.x/published.json",
@@ -1996,9 +1952,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 2.08891597037117,
-      "paired_A2_over_A": 1.0489473150748645
+      }
     },
     {
       "file": "replay-port-macos-15-node-24.x/published.json",
@@ -2008,9 +1962,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0658549898892375,
-      "paired_A2_over_A": 0.960539788299629
+      }
     },
     {
       "file": "replay-port-macos-15-node-24.x/published.json",
@@ -2020,9 +1972,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9944567903706762,
-      "paired_A2_over_A": 1.01056037511947
+      }
     },
     {
       "file": "replay-port-macos-15-node-24.x/trusted-prefix-16.json",
@@ -2032,9 +1982,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0035210886732508,
-      "paired_A2_over_A": 0.9671401170654411
+      }
     },
     {
       "file": "replay-port-macos-15-node-24.x/trusted-prefix-16.json",
@@ -2044,9 +1992,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0016075295069795,
-      "paired_A2_over_A": 0.9876804965062731
+      }
     },
     {
       "file": "replay-port-macos-15-node-24.x/trusted-prefix-23.json",
@@ -2056,9 +2002,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9672018103080939,
-      "paired_A2_over_A": 0.9916759922660425
+      }
     },
     {
       "file": "replay-port-macos-15-node-24.x/trusted-prefix-23.json",
@@ -2068,9 +2012,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9792642743656012,
-      "paired_A2_over_A": 1.0160090615852666
+      }
     },
     {
       "file": "replay-port-macos-15-node-24.x/trusted-prefix-24.json",
@@ -2080,9 +2022,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0162410296091096,
-      "paired_A2_over_A": 1.0097052892744376
+      }
     },
     {
       "file": "replay-port-macos-15-node-24.x/trusted-prefix-24.json",
@@ -2092,9 +2032,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0157366001954993,
-      "paired_A2_over_A": 0.9165032475870621
+      }
     },
     {
       "file": "replay-port-macos-15-node-24.x/trusted-prefix-32.json",
@@ -2104,9 +2042,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.1662800323506524,
-      "paired_A2_over_A": 1.1751858274035962
+      }
     },
     {
       "file": "replay-port-macos-15-node-24.x/trusted-prefix-32.json",
@@ -2116,9 +2052,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9972428887794006,
-      "paired_A2_over_A": 1.0233952955752244
+      }
     },
     {
       "file": "replay-port-macos-15-node-24.x/trusted-prefix-64.json",
@@ -2128,9 +2062,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0001632145437787,
-      "paired_A2_over_A": 1.0506112679750204
+      }
     },
     {
       "file": "replay-port-macos-15-node-24.x/trusted-prefix-64.json",
@@ -2140,9 +2072,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9878740124413974,
-      "paired_A2_over_A": 0.9902198531376247
+      }
     },
     {
       "file": "replay-port-macos-15-node-24.x/trusted-prefix-8.json",
@@ -2152,9 +2082,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.968364623380255,
-      "paired_A2_over_A": 0.9887456011141338
+      }
     },
     {
       "file": "replay-port-macos-15-node-24.x/trusted-prefix-8.json",
@@ -2164,9 +2092,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0072425013240278,
-      "paired_A2_over_A": 0.9994864163432781
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-22.x/certified-round13-ab.json",
@@ -2176,9 +2102,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9891335174927185,
-      "paired_A2_over_A": 0.9884536469668743
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-22.x/certified-round13-ab.json",
@@ -2188,9 +2112,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0029760380746628,
-      "paired_A2_over_A": 0.9997830375787893
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-22.x/certified-round13-ab.json",
@@ -2200,9 +2122,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9762376406601314,
-      "paired_A2_over_A": 0.963954566336449
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-22.x/certified-round13-ab.json",
@@ -2212,9 +2132,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9898834143261888,
-      "paired_A2_over_A": 0.991956009045865
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-22.x/primitives.json",
@@ -2224,9 +2142,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.156080162573442,
-      "paired_A2_over_A": 1.0947942332197547
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-22.x/primitives.json",
@@ -2236,9 +2152,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0516900499212083,
-      "paired_A2_over_A": 1.0273122343548333
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-22.x/primitives.json",
@@ -2248,9 +2162,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.252773578813644,
-      "paired_A2_over_A": 1.1281029402351495
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-22.x/primitives.json",
@@ -2260,9 +2172,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0099603925844,
-      "paired_A2_over_A": 0.9911331462206093
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-22.x/primitives.json",
@@ -2272,9 +2182,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0582628256981752,
-      "paired_A2_over_A": 1.0457411267626904
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-22.x/primitives.json",
@@ -2284,9 +2192,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.080467092955311,
-      "paired_A2_over_A": 1.0500762290004209
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-22.x/primitives.json",
@@ -2296,9 +2202,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.1780228352876319,
-      "paired_A2_over_A": 0.9772420806493739
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-22.x/primitives.json",
@@ -2308,9 +2212,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.97599815381689,
-      "paired_A2_over_A": 0.9831213339856979
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-22.x/primitives.json",
@@ -2320,9 +2222,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0316275584241426,
-      "paired_A2_over_A": 1.0247824869336744
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-22.x/primitives.json",
@@ -2332,9 +2232,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9867413615459566,
-      "paired_A2_over_A": 1.00492317927085
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-22.x/projected.json",
@@ -2416,9 +2314,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.2024723524933225,
-      "paired_A2_over_A": 0.9978741944241312
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-22.x/published.json",
@@ -2428,9 +2324,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 2.2867044760576065,
-      "paired_A2_over_A": 1.0019669168355452
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-22.x/published.json",
@@ -2440,9 +2334,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.1980011193585622,
-      "paired_A2_over_A": 0.998510101297277
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-22.x/published.json",
@@ -2452,9 +2344,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.2329392673735848,
-      "paired_A2_over_A": 1.0041858757730848
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-22.x/published.json",
@@ -2464,9 +2354,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 2.3126177378782264,
-      "paired_A2_over_A": 0.9917313579680114
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-22.x/published.json",
@@ -2476,9 +2364,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.096447741340071,
-      "paired_A2_over_A": 0.9795882816054942
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-22.x/published.json",
@@ -2488,9 +2374,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0926680336986296,
-      "paired_A2_over_A": 0.9975128386742489
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-22.x/trusted-prefix-16.json",
@@ -2500,9 +2384,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0007057448765821,
-      "paired_A2_over_A": 1.0003512466627171
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-22.x/trusted-prefix-16.json",
@@ -2512,9 +2394,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9982946727861296,
-      "paired_A2_over_A": 0.9925399493398872
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-22.x/trusted-prefix-23.json",
@@ -2524,9 +2404,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0020748283676753,
-      "paired_A2_over_A": 0.9974301201990639
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-22.x/trusted-prefix-23.json",
@@ -2536,9 +2414,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0041441318909254,
-      "paired_A2_over_A": 1.0075311795839452
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-22.x/trusted-prefix-24.json",
@@ -2548,9 +2424,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0135928594925037,
-      "paired_A2_over_A": 0.9992311278112243
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-22.x/trusted-prefix-24.json",
@@ -2560,9 +2434,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9956018471822978,
-      "paired_A2_over_A": 0.9893418358962388
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-22.x/trusted-prefix-32.json",
@@ -2572,9 +2444,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.023998570189085,
-      "paired_A2_over_A": 0.9864293593985196
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-22.x/trusted-prefix-32.json",
@@ -2584,9 +2454,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9812664500840933,
-      "paired_A2_over_A": 0.989205609763923
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-22.x/trusted-prefix-64.json",
@@ -2596,9 +2464,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0115261859451015,
-      "paired_A2_over_A": 0.9968318984379065
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-22.x/trusted-prefix-64.json",
@@ -2608,9 +2474,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0092629886671898,
-      "paired_A2_over_A": 1.0020688984052035
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-22.x/trusted-prefix-8.json",
@@ -2620,9 +2484,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0224000690219923,
-      "paired_A2_over_A": 0.9967396291553685
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-22.x/trusted-prefix-8.json",
@@ -2632,9 +2494,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0053004736817828,
-      "paired_A2_over_A": 0.9932391919237624
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-24.x/certified-25k.json",
@@ -2644,9 +2504,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.014975015764133,
-      "paired_A2_over_A": 0.948208486575858
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-24.x/certified-25k.json",
@@ -2656,9 +2514,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.995499715620163,
-      "paired_A2_over_A": 0.9992342260834529
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-24.x/certified-25k.json",
@@ -2668,9 +2524,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9958129541551461,
-      "paired_A2_over_A": 1.005244888824727
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-24.x/certified-25k.json",
@@ -2680,9 +2534,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9911880903742228,
-      "paired_A2_over_A": 1.0025444646911363
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-24.x/certified-round13-ab.json",
@@ -2692,9 +2544,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0150102516791377,
-      "paired_A2_over_A": 0.9869969140100305
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-24.x/certified-round13-ab.json",
@@ -2704,9 +2554,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9957727590823218,
-      "paired_A2_over_A": 0.9939535009218865
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-24.x/certified-round13-ab.json",
@@ -2716,9 +2564,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0016387952868049,
-      "paired_A2_over_A": 0.9869802658113853
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-24.x/certified-round13-ab.json",
@@ -2728,9 +2574,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0013085445095258,
-      "paired_A2_over_A": 0.9978893617591594
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-24.x/primitives.json",
@@ -2740,9 +2584,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0624904307809213,
-      "paired_A2_over_A": 1.0673608607672693
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-24.x/primitives.json",
@@ -2752,9 +2594,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0802300956448114,
-      "paired_A2_over_A": 1.0934614828868452
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-24.x/primitives.json",
@@ -2764,9 +2604,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.288165008601731,
-      "paired_A2_over_A": 1.2155761856281333
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-24.x/primitives.json",
@@ -2776,9 +2614,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0078002627930545,
-      "paired_A2_over_A": 0.9961453584007316
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-24.x/primitives.json",
@@ -2788,9 +2624,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0238206586611418,
-      "paired_A2_over_A": 1.0190236420241052
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-24.x/primitives.json",
@@ -2800,9 +2634,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0745526622911359,
-      "paired_A2_over_A": 1.0583216219330056
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-24.x/primitives.json",
@@ -2812,9 +2644,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.2126973995509784,
-      "paired_A2_over_A": 1.0073867163746615
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-24.x/primitives.json",
@@ -2824,9 +2654,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0007692189934534,
-      "paired_A2_over_A": 1.0027587827216666
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-24.x/primitives.json",
@@ -2836,9 +2664,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0524375776979773,
-      "paired_A2_over_A": 1.078186926172641
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-24.x/primitives.json",
@@ -2848,9 +2674,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9837333286916395,
-      "paired_A2_over_A": 1.0151922609787922
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-24.x/projected.json",
@@ -2932,9 +2756,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.1696347126026412,
-      "paired_A2_over_A": 1.0013517905139522
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-24.x/published-25k.json",
@@ -2944,9 +2766,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 2.379842432717229,
-      "paired_A2_over_A": 1.0019577741476016
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-24.x/published-25k.json",
@@ -2956,9 +2776,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.2003927937828371,
-      "paired_A2_over_A": 0.9945193010009044
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-24.x/published-25k.json",
@@ -2968,9 +2786,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 2.369433210256326,
-      "paired_A2_over_A": 0.994404043006871
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-24.x/published.json",
@@ -2980,9 +2796,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.1794593443198813,
-      "paired_A2_over_A": 0.997277605888641
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-24.x/published.json",
@@ -2992,9 +2806,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 2.31641838060264,
-      "paired_A2_over_A": 1.0131455063496686
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-24.x/published.json",
@@ -3004,9 +2816,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.1736490526436167,
-      "paired_A2_over_A": 1.0074452566821142
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-24.x/published.json",
@@ -3016,9 +2826,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.202139422178139,
-      "paired_A2_over_A": 1.0061671391010223
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-24.x/published.json",
@@ -3028,9 +2836,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 2.334947917233695,
-      "paired_A2_over_A": 1.0111753315471916
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-24.x/published.json",
@@ -3040,9 +2846,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0745048370583876,
-      "paired_A2_over_A": 0.9992729297486891
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-24.x/published.json",
@@ -3052,9 +2856,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.076835653646849,
-      "paired_A2_over_A": 1.0351759078571674
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-24.x/trusted-prefix-16.json",
@@ -3064,9 +2866,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0055083414045964,
-      "paired_A2_over_A": 0.9913579516023798
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-24.x/trusted-prefix-16.json",
@@ -3076,9 +2876,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0010545463370262,
-      "paired_A2_over_A": 0.9998581944592606
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-24.x/trusted-prefix-23.json",
@@ -3088,9 +2886,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0004263849871933,
-      "paired_A2_over_A": 1.0058316912868395
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-24.x/trusted-prefix-23.json",
@@ -3100,9 +2896,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0018579201289581,
-      "paired_A2_over_A": 1.0236034110801129
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-24.x/trusted-prefix-24.json",
@@ -3112,9 +2906,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9873242938788231,
-      "paired_A2_over_A": 0.9834891713551037
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-24.x/trusted-prefix-24.json",
@@ -3124,9 +2916,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.991430885024077,
-      "paired_A2_over_A": 0.9877134809644639
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-24.x/trusted-prefix-32.json",
@@ -3136,9 +2926,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0090638817068829,
-      "paired_A2_over_A": 0.9888257512614462
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-24.x/trusted-prefix-32.json",
@@ -3148,9 +2936,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9954342825344846,
-      "paired_A2_over_A": 0.9919887707922459
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-24.x/trusted-prefix-64.json",
@@ -3160,9 +2946,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9998540566348095,
-      "paired_A2_over_A": 0.9844860796496394
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-24.x/trusted-prefix-64.json",
@@ -3172,9 +2956,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9868916789777654,
-      "paired_A2_over_A": 0.9879924928476038
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-24.x/trusted-prefix-8.json",
@@ -3184,9 +2966,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9971831189997159,
-      "paired_A2_over_A": 1.010656204524098
+      }
     },
     {
       "file": "replay-port-ubuntu-24.04-arm-node-24.x/trusted-prefix-8.json",
@@ -3196,9 +2976,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9941606946660737,
-      "paired_A2_over_A": 1.0071978600447515
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-22.x/certified-round13-ab.json",
@@ -3208,9 +2986,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0089118565297306,
-      "paired_A2_over_A": 0.9857620629778816
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-22.x/certified-round13-ab.json",
@@ -3220,9 +2996,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9981527456637475,
-      "paired_A2_over_A": 1.0100633059610389
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-22.x/certified-round13-ab.json",
@@ -3232,9 +3006,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.001809828010868,
-      "paired_A2_over_A": 0.988980888397737
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-22.x/certified-round13-ab.json",
@@ -3244,9 +3016,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9854822438739645,
-      "paired_A2_over_A": 1.0025521883442838
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-22.x/focused-binaryRead.json",
@@ -3256,9 +3026,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9987558186600827,
-      "paired_A2_over_A": 0.979099377453583
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-22.x/focused-binaryWrite.json",
@@ -3268,9 +3036,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0167900532756864,
-      "paired_A2_over_A": 1.0010270369766112
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-22.x/focused-legality.json",
@@ -3280,9 +3046,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9995504355530556,
-      "paired_A2_over_A": 1.040937934002469
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-22.x/focused-perft.json",
@@ -3292,9 +3056,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0047195969266034,
-      "paired_A2_over_A": 1.0145591457290917
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-22.x/focused-sanParse.json",
@@ -3304,9 +3066,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.184387139745079,
-      "paired_A2_over_A": 1.0360669124669033
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-22.x/focused-sanWrite.json",
@@ -3316,9 +3076,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0226150539846,
-      "paired_A2_over_A": 1.00192136702049
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-22.x/primitives.json",
@@ -3328,9 +3086,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0864502575885393,
-      "paired_A2_over_A": 1.0651659533425184
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-22.x/primitives.json",
@@ -3340,9 +3096,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0374214809171078,
-      "paired_A2_over_A": 1.0270561213773437
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-22.x/primitives.json",
@@ -3352,9 +3106,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.1843956792614934,
-      "paired_A2_over_A": 1.051736813520796
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-22.x/primitives.json",
@@ -3364,9 +3116,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9906200225751063,
-      "paired_A2_over_A": 0.9987585283852243
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-22.x/primitives.json",
@@ -3376,9 +3126,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.013185442533,
-      "paired_A2_over_A": 1.017537967631795
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-22.x/primitives.json",
@@ -3388,9 +3136,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0727501277195524,
-      "paired_A2_over_A": 1.0653857626246541
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-22.x/primitives.json",
@@ -3400,9 +3146,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.1774785572829782,
-      "paired_A2_over_A": 0.9946070661841926
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-22.x/primitives.json",
@@ -3412,9 +3156,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0189735568650915,
-      "paired_A2_over_A": 0.982677017063274
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-22.x/primitives.json",
@@ -3424,9 +3166,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.063365313770689,
-      "paired_A2_over_A": 1.0552709632913275
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-22.x/primitives.json",
@@ -3436,9 +3176,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.983201831600311,
-      "paired_A2_over_A": 0.9819091150338211
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-22.x/projected.json",
@@ -3520,9 +3258,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.14927381136707,
-      "paired_A2_over_A": 0.9956449991120138
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-22.x/published.json",
@@ -3532,9 +3268,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 2.067680965639874,
-      "paired_A2_over_A": 1.0133371463033773
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-22.x/published.json",
@@ -3544,9 +3278,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.207068687636562,
-      "paired_A2_over_A": 1.0264580118271764
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-22.x/published.json",
@@ -3556,9 +3288,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.1853372001480467,
-      "paired_A2_over_A": 1.0118076321385312
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-22.x/published.json",
@@ -3568,9 +3298,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 2.0214017855476722,
-      "paired_A2_over_A": 0.9940518340810292
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-22.x/published.json",
@@ -3580,9 +3308,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.062853594108462,
-      "paired_A2_over_A": 0.999323001223398
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-22.x/published.json",
@@ -3592,9 +3318,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0553750276828944,
-      "paired_A2_over_A": 0.998917011171751
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-22.x/trusted-prefix-16.json",
@@ -3604,9 +3328,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0025657907318455,
-      "paired_A2_over_A": 0.999508332295433
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-22.x/trusted-prefix-16.json",
@@ -3616,9 +3338,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0041442118992943,
-      "paired_A2_over_A": 1.000338103841063
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-22.x/trusted-prefix-23.json",
@@ -3628,9 +3348,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.997030880855553,
-      "paired_A2_over_A": 0.993339934629144
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-22.x/trusted-prefix-23.json",
@@ -3640,9 +3358,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9879357058895288,
-      "paired_A2_over_A": 0.9715936691129703
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-22.x/trusted-prefix-24.json",
@@ -3652,9 +3368,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0037873283651615,
-      "paired_A2_over_A": 0.9766740781959097
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-22.x/trusted-prefix-24.json",
@@ -3664,9 +3378,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9910369008391651,
-      "paired_A2_over_A": 0.9872332259324319
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-22.x/trusted-prefix-32.json",
@@ -3676,9 +3388,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0521245750721189,
-      "paired_A2_over_A": 1.0201937451614036
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-22.x/trusted-prefix-32.json",
@@ -3688,9 +3398,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9964553940710347,
-      "paired_A2_over_A": 0.9971623461663015
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-22.x/trusted-prefix-64.json",
@@ -3700,9 +3408,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0157251653754025,
-      "paired_A2_over_A": 1.0013867621346657
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-22.x/trusted-prefix-64.json",
@@ -3712,9 +3418,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9892389198262574,
-      "paired_A2_over_A": 0.9916128876307286
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-22.x/trusted-prefix-8.json",
@@ -3724,9 +3428,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0154781783019375,
-      "paired_A2_over_A": 0.9928527978749814
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-22.x/trusted-prefix-8.json",
@@ -3736,9 +3438,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9994891179265372,
-      "paired_A2_over_A": 0.9933312286538982
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-24.x/certified-25k.json",
@@ -3748,9 +3448,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9378314149583192,
-      "paired_A2_over_A": 1.0054897530481837
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-24.x/certified-25k.json",
@@ -3760,9 +3458,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9912982036778565,
-      "paired_A2_over_A": 1.0038948189861832
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-24.x/certified-25k.json",
@@ -3772,9 +3468,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0112284360623096,
-      "paired_A2_over_A": 1.0053173761859204
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-24.x/certified-25k.json",
@@ -3784,9 +3478,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9958776072650067,
-      "paired_A2_over_A": 1.0010947366960004
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-24.x/certified-round13-ab.json",
@@ -3796,9 +3488,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0187284757541053,
-      "paired_A2_over_A": 1.012030043574896
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-24.x/certified-round13-ab.json",
@@ -3808,9 +3498,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9966405894036647,
-      "paired_A2_over_A": 0.996931772674543
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-24.x/certified-round13-ab.json",
@@ -3820,9 +3508,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9972837650795368,
-      "paired_A2_over_A": 1.0167391123679195
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-24.x/certified-round13-ab.json",
@@ -3832,9 +3518,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0220519516622464,
-      "paired_A2_over_A": 0.9677890971175718
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-24.x/primitives.json",
@@ -3844,9 +3528,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0716722549878086,
-      "paired_A2_over_A": 1.005600059869355
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-24.x/primitives.json",
@@ -3856,9 +3538,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.115160202432126,
-      "paired_A2_over_A": 1.0951595864210204
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-24.x/primitives.json",
@@ -3868,9 +3548,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.1110446308334654,
-      "paired_A2_over_A": 1.0481728584884
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-24.x/primitives.json",
@@ -3880,9 +3558,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0020093356672393,
-      "paired_A2_over_A": 0.9717445479733706
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-24.x/primitives.json",
@@ -3892,9 +3568,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0200263444761135,
-      "paired_A2_over_A": 1.0199742154016427
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-24.x/primitives.json",
@@ -3904,9 +3578,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.7989673081148194,
-      "paired_A2_over_A": 1.005579706664109
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-24.x/primitives.json",
@@ -3916,9 +3588,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.1825967884226762,
-      "paired_A2_over_A": 0.9894325816166498
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-24.x/primitives.json",
@@ -3928,9 +3598,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0255819514545688,
-      "paired_A2_over_A": 1.0080777509109162
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-24.x/primitives.json",
@@ -3940,9 +3608,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0175141713922933,
-      "paired_A2_over_A": 0.9997945952314973
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-24.x/primitives.json",
@@ -3952,9 +3618,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9665499601646199,
-      "paired_A2_over_A": 1.0010588489364691
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-24.x/projected.json",
@@ -4036,9 +3700,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.099412709849068,
-      "paired_A2_over_A": 0.992612434623076
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-24.x/published-25k.json",
@@ -4048,9 +3710,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 2.039659929377018,
-      "paired_A2_over_A": 1.0096695446895163
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-24.x/published-25k.json",
@@ -4060,9 +3720,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.1161691229374981,
-      "paired_A2_over_A": 1.000697738231583
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-24.x/published-25k.json",
@@ -4072,9 +3730,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 2.0855054933205803,
-      "paired_A2_over_A": 1.005694461142232
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-24.x/published.json",
@@ -4084,9 +3740,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.1079887900773322,
-      "paired_A2_over_A": 1.0136541669328258
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-24.x/published.json",
@@ -4096,9 +3750,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 2.0178279510720394,
-      "paired_A2_over_A": 1.014401004397516
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-24.x/published.json",
@@ -4108,9 +3760,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.1029223463802151,
-      "paired_A2_over_A": 1.0291858532835083
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-24.x/published.json",
@@ -4120,9 +3770,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.14934353494018,
-      "paired_A2_over_A": 1.024174611304647
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-24.x/published.json",
@@ -4132,9 +3780,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 2.0260846796763605,
-      "paired_A2_over_A": 1.0067273946797735
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-24.x/published.json",
@@ -4144,9 +3790,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.1071747037753235,
-      "paired_A2_over_A": 1.0121505352647668
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-24.x/published.json",
@@ -4156,9 +3800,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.1353060159043973,
-      "paired_A2_over_A": 1.0236950783597631
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-24.x/trusted-prefix-16.json",
@@ -4168,9 +3810,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0175140483218947,
-      "paired_A2_over_A": 1.0109207494577417
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-24.x/trusted-prefix-16.json",
@@ -4180,9 +3820,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9826222306053853,
-      "paired_A2_over_A": 0.9990503270959783
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-24.x/trusted-prefix-23.json",
@@ -4192,9 +3830,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9849213469031384,
-      "paired_A2_over_A": 0.9789953945489231
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-24.x/trusted-prefix-23.json",
@@ -4204,9 +3840,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9926461958551888,
-      "paired_A2_over_A": 1.019872041146494
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-24.x/trusted-prefix-24.json",
@@ -4216,9 +3850,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9899070552386967,
-      "paired_A2_over_A": 1.0006515997127305
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-24.x/trusted-prefix-24.json",
@@ -4228,9 +3860,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9868268089055591,
-      "paired_A2_over_A": 1.0219994330902566
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-24.x/trusted-prefix-32.json",
@@ -4240,9 +3870,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0195594375553685,
-      "paired_A2_over_A": 1.0040559930890418
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-24.x/trusted-prefix-32.json",
@@ -4252,9 +3880,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0092493353576049,
-      "paired_A2_over_A": 1.0261531928449363
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-24.x/trusted-prefix-64.json",
@@ -4264,9 +3890,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0013372056856271,
-      "paired_A2_over_A": 0.9953633840303375
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-24.x/trusted-prefix-64.json",
@@ -4276,9 +3900,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0037678245293171,
-      "paired_A2_over_A": 1.0109776083401343
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-24.x/trusted-prefix-8.json",
@@ -4288,9 +3910,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9744465748221565,
-      "paired_A2_over_A": 0.9852370834898845
+      }
     },
     {
       "file": "replay-port-ubuntu-latest-node-24.x/trusted-prefix-8.json",
@@ -4300,9 +3920,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9889137647336147,
-      "paired_A2_over_A": 0.9721292861118901
+      }
     },
     {
       "file": "replay-port-windows-latest-node-22.x/certified-round13-ab.json",
@@ -4312,9 +3930,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9947887518139,
-      "paired_A2_over_A": 0.9831346421466514
+      }
     },
     {
       "file": "replay-port-windows-latest-node-22.x/certified-round13-ab.json",
@@ -4324,9 +3940,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0106536310826362,
-      "paired_A2_over_A": 1.0057086215253155
+      }
     },
     {
       "file": "replay-port-windows-latest-node-22.x/certified-round13-ab.json",
@@ -4336,9 +3950,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0014415756392165,
-      "paired_A2_over_A": 1.008740091747629
+      }
     },
     {
       "file": "replay-port-windows-latest-node-22.x/certified-round13-ab.json",
@@ -4348,9 +3960,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.011998123625732,
-      "paired_A2_over_A": 1.0049528101460874
+      }
     },
     {
       "file": "replay-port-windows-latest-node-22.x/focused-binaryRead.json",
@@ -4360,9 +3970,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0088055733148118,
-      "paired_A2_over_A": 0.9862822434783092
+      }
     },
     {
       "file": "replay-port-windows-latest-node-22.x/focused-binaryWrite.json",
@@ -4372,9 +3980,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0289479466442035,
-      "paired_A2_over_A": 1.0480625279565672
+      }
     },
     {
       "file": "replay-port-windows-latest-node-22.x/focused-legality.json",
@@ -4384,9 +3990,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.110533012079846,
-      "paired_A2_over_A": 1.0701290152962852
+      }
     },
     {
       "file": "replay-port-windows-latest-node-22.x/focused-perft.json",
@@ -4396,9 +4000,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9755723270121837,
-      "paired_A2_over_A": 1.0034749585630576
+      }
     },
     {
       "file": "replay-port-windows-latest-node-22.x/focused-sanParse.json",
@@ -4408,9 +4010,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.169513883552089,
-      "paired_A2_over_A": 1.0398011136295966
+      }
     },
     {
       "file": "replay-port-windows-latest-node-22.x/focused-sanWrite.json",
@@ -4420,9 +4020,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0615069788872709,
-      "paired_A2_over_A": 1.0273961845238384
+      }
     },
     {
       "file": "replay-port-windows-latest-node-22.x/primitives.json",
@@ -4432,9 +4030,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.1477754158600413,
-      "paired_A2_over_A": 1.1288470510141526
+      }
     },
     {
       "file": "replay-port-windows-latest-node-22.x/primitives.json",
@@ -4444,9 +4040,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0803139195734985,
-      "paired_A2_over_A": 1.0732600348991936
+      }
     },
     {
       "file": "replay-port-windows-latest-node-22.x/primitives.json",
@@ -4456,9 +4050,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.230884936989821,
-      "paired_A2_over_A": 1.0802598477981942
+      }
     },
     {
       "file": "replay-port-windows-latest-node-22.x/primitives.json",
@@ -4468,9 +4060,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0028766850544764,
-      "paired_A2_over_A": 0.9991184629786327
+      }
     },
     {
       "file": "replay-port-windows-latest-node-22.x/primitives.json",
@@ -4480,9 +4070,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0210042778185833,
-      "paired_A2_over_A": 1.0323361869258214
+      }
     },
     {
       "file": "replay-port-windows-latest-node-22.x/primitives.json",
@@ -4492,9 +4080,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.070131420974008,
-      "paired_A2_over_A": 1.0396521937275578
+      }
     },
     {
       "file": "replay-port-windows-latest-node-22.x/primitives.json",
@@ -4504,9 +4090,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.2082716683469281,
-      "paired_A2_over_A": 1.026373253468313
+      }
     },
     {
       "file": "replay-port-windows-latest-node-22.x/primitives.json",
@@ -4516,9 +4100,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0203884608362541,
-      "paired_A2_over_A": 0.9693620871687058
+      }
     },
     {
       "file": "replay-port-windows-latest-node-22.x/primitives.json",
@@ -4528,9 +4110,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0532391792782647,
-      "paired_A2_over_A": 1.001665765347932
+      }
     },
     {
       "file": "replay-port-windows-latest-node-22.x/primitives.json",
@@ -4540,9 +4120,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9666843026940297,
-      "paired_A2_over_A": 1.0005988672983706
+      }
     },
     {
       "file": "replay-port-windows-latest-node-22.x/projected.json",
@@ -4624,9 +4202,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.1424136090239907,
-      "paired_A2_over_A": 0.9951570773767129
+      }
     },
     {
       "file": "replay-port-windows-latest-node-22.x/published.json",
@@ -4636,9 +4212,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 2.0643088724722984,
-      "paired_A2_over_A": 1.0078548077329266
+      }
     },
     {
       "file": "replay-port-windows-latest-node-22.x/published.json",
@@ -4648,9 +4222,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.1500200064357498,
-      "paired_A2_over_A": 1.008002764477626
+      }
     },
     {
       "file": "replay-port-windows-latest-node-22.x/published.json",
@@ -4660,9 +4232,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.1678554288212666,
-      "paired_A2_over_A": 0.9932128567822351
+      }
     },
     {
       "file": "replay-port-windows-latest-node-22.x/published.json",
@@ -4672,9 +4242,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 2.091895172795441,
-      "paired_A2_over_A": 0.9953452851238813
+      }
     },
     {
       "file": "replay-port-windows-latest-node-22.x/published.json",
@@ -4684,9 +4252,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0474740383914842,
-      "paired_A2_over_A": 0.9736408221453019
+      }
     },
     {
       "file": "replay-port-windows-latest-node-22.x/published.json",
@@ -4696,9 +4262,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0693019378233082,
-      "paired_A2_over_A": 1.020867967581942
+      }
     },
     {
       "file": "replay-port-windows-latest-node-22.x/trusted-prefix-16.json",
@@ -4708,9 +4272,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0021705229306856,
-      "paired_A2_over_A": 1.024528707991164
+      }
     },
     {
       "file": "replay-port-windows-latest-node-22.x/trusted-prefix-16.json",
@@ -4720,9 +4282,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.985805284760076,
-      "paired_A2_over_A": 0.9876887395504097
+      }
     },
     {
       "file": "replay-port-windows-latest-node-22.x/trusted-prefix-23.json",
@@ -4732,9 +4292,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9955502817872606,
-      "paired_A2_over_A": 0.9921685549951211
+      }
     },
     {
       "file": "replay-port-windows-latest-node-22.x/trusted-prefix-23.json",
@@ -4744,9 +4302,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0035944714131584,
-      "paired_A2_over_A": 0.9933765082116902
+      }
     },
     {
       "file": "replay-port-windows-latest-node-22.x/trusted-prefix-24.json",
@@ -4756,9 +4312,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9950954908844609,
-      "paired_A2_over_A": 0.9988411471025338
+      }
     },
     {
       "file": "replay-port-windows-latest-node-22.x/trusted-prefix-24.json",
@@ -4768,9 +4322,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9748008849756924,
-      "paired_A2_over_A": 0.9861857651907868
+      }
     },
     {
       "file": "replay-port-windows-latest-node-22.x/trusted-prefix-32.json",
@@ -4780,9 +4332,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.041573450114724,
-      "paired_A2_over_A": 1.0032277594923105
+      }
     },
     {
       "file": "replay-port-windows-latest-node-22.x/trusted-prefix-32.json",
@@ -4792,9 +4342,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0071799566491302,
-      "paired_A2_over_A": 0.9957314627920488
+      }
     },
     {
       "file": "replay-port-windows-latest-node-22.x/trusted-prefix-64.json",
@@ -4804,9 +4352,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9990809395364484,
-      "paired_A2_over_A": 0.9956145729604946
+      }
     },
     {
       "file": "replay-port-windows-latest-node-22.x/trusted-prefix-64.json",
@@ -4816,9 +4362,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.997843424172687,
-      "paired_A2_over_A": 0.9964282455230078
+      }
     },
     {
       "file": "replay-port-windows-latest-node-22.x/trusted-prefix-8.json",
@@ -4828,9 +4372,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0248077899871548,
-      "paired_A2_over_A": 1.0115447265863011
+      }
     },
     {
       "file": "replay-port-windows-latest-node-22.x/trusted-prefix-8.json",
@@ -4840,9 +4382,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0081894282686856,
-      "paired_A2_over_A": 1.0036195370463064
+      }
     },
     {
       "file": "replay-port-windows-latest-node-24.x/certified-round13-ab.json",
@@ -4852,9 +4392,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9862693308038012,
-      "paired_A2_over_A": 0.9917065705894441
+      }
     },
     {
       "file": "replay-port-windows-latest-node-24.x/certified-round13-ab.json",
@@ -4864,9 +4402,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9930089810183873,
-      "paired_A2_over_A": 1.0028135695906388
+      }
     },
     {
       "file": "replay-port-windows-latest-node-24.x/certified-round13-ab.json",
@@ -4876,9 +4412,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0019773848226265,
-      "paired_A2_over_A": 1.0095843357918
+      }
     },
     {
       "file": "replay-port-windows-latest-node-24.x/certified-round13-ab.json",
@@ -4888,9 +4422,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9996228886782157,
-      "paired_A2_over_A": 0.9855811497932634
+      }
     },
     {
       "file": "replay-port-windows-latest-node-24.x/focused-binaryRead.json",
@@ -4900,9 +4432,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0027178570869564,
-      "paired_A2_over_A": 1.0069232620536304
+      }
     },
     {
       "file": "replay-port-windows-latest-node-24.x/focused-binaryWrite.json",
@@ -4912,9 +4442,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9907740523330635,
-      "paired_A2_over_A": 1.0046971340585773
+      }
     },
     {
       "file": "replay-port-windows-latest-node-24.x/focused-legality.json",
@@ -4924,9 +4452,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0174911254680399,
-      "paired_A2_over_A": 1.0098279751513592
+      }
     },
     {
       "file": "replay-port-windows-latest-node-24.x/focused-perft.json",
@@ -4936,9 +4462,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9864100776434257,
-      "paired_A2_over_A": 1.024665289310326
+      }
     },
     {
       "file": "replay-port-windows-latest-node-24.x/focused-sanParse.json",
@@ -4948,9 +4472,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.158693150980831,
-      "paired_A2_over_A": 1.0151947031508437
+      }
     },
     {
       "file": "replay-port-windows-latest-node-24.x/focused-sanWrite.json",
@@ -4960,9 +4482,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0520901655475248,
-      "paired_A2_over_A": 1.0509991033506405
+      }
     },
     {
       "file": "replay-port-windows-latest-node-24.x/primitives.json",
@@ -4972,9 +4492,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0462327025641078,
-      "paired_A2_over_A": 1.0535901789382351
+      }
     },
     {
       "file": "replay-port-windows-latest-node-24.x/primitives.json",
@@ -4984,9 +4502,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.1388528192798169,
-      "paired_A2_over_A": 1.0941720904195593
+      }
     },
     {
       "file": "replay-port-windows-latest-node-24.x/primitives.json",
@@ -4996,9 +4512,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0983356093736718,
-      "paired_A2_over_A": 1.082039408038157
+      }
     },
     {
       "file": "replay-port-windows-latest-node-24.x/primitives.json",
@@ -5008,9 +4522,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0088378453820597,
-      "paired_A2_over_A": 1.0060438475950633
+      }
     },
     {
       "file": "replay-port-windows-latest-node-24.x/primitives.json",
@@ -5020,9 +4532,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0410091868639788,
-      "paired_A2_over_A": 1.0225611510350987
+      }
     },
     {
       "file": "replay-port-windows-latest-node-24.x/primitives.json",
@@ -5032,9 +4542,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0135666777916708,
-      "paired_A2_over_A": 1.002698542240607
+      }
     },
     {
       "file": "replay-port-windows-latest-node-24.x/primitives.json",
@@ -5044,9 +4552,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.2108887037041205,
-      "paired_A2_over_A": 1.0261777163354506
+      }
     },
     {
       "file": "replay-port-windows-latest-node-24.x/primitives.json",
@@ -5056,9 +4562,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9845777382306058,
-      "paired_A2_over_A": 0.986278429946627
+      }
     },
     {
       "file": "replay-port-windows-latest-node-24.x/primitives.json",
@@ -5068,9 +4572,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0264502959514892,
-      "paired_A2_over_A": 1.0145986772182614
+      }
     },
     {
       "file": "replay-port-windows-latest-node-24.x/primitives.json",
@@ -5080,9 +4582,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9907513059380229,
-      "paired_A2_over_A": 0.9919907381011808
+      }
     },
     {
       "file": "replay-port-windows-latest-node-24.x/projected.json",
@@ -5164,9 +4664,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0883262358340966,
-      "paired_A2_over_A": 0.9840619160647447
+      }
     },
     {
       "file": "replay-port-windows-latest-node-24.x/published.json",
@@ -5176,9 +4674,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.9896470972597022,
-      "paired_A2_over_A": 0.9785974759992289
+      }
     },
     {
       "file": "replay-port-windows-latest-node-24.x/published.json",
@@ -5188,9 +4684,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.089011146851227,
-      "paired_A2_over_A": 0.999713303202546
+      }
     },
     {
       "file": "replay-port-windows-latest-node-24.x/published.json",
@@ -5200,9 +4694,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.1244299344703443,
-      "paired_A2_over_A": 0.9878838548347992
+      }
     },
     {
       "file": "replay-port-windows-latest-node-24.x/published.json",
@@ -5212,9 +4704,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 2.003695670002838,
-      "paired_A2_over_A": 0.9786536475556145
+      }
     },
     {
       "file": "replay-port-windows-latest-node-24.x/published.json",
@@ -5224,9 +4714,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.1096320005243663,
-      "paired_A2_over_A": 1.0031053858137255
+      }
     },
     {
       "file": "replay-port-windows-latest-node-24.x/published.json",
@@ -5236,9 +4724,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0609910654080412,
-      "paired_A2_over_A": 1.0616160036986373
+      }
     },
     {
       "file": "replay-port-windows-latest-node-24.x/trusted-prefix-16.json",
@@ -5248,9 +4734,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9877872684808411,
-      "paired_A2_over_A": 0.993092088429086
+      }
     },
     {
       "file": "replay-port-windows-latest-node-24.x/trusted-prefix-16.json",
@@ -5260,9 +4744,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.993539155470663,
-      "paired_A2_over_A": 0.9995580700244088
+      }
     },
     {
       "file": "replay-port-windows-latest-node-24.x/trusted-prefix-23.json",
@@ -5272,9 +4754,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9973511218698576,
-      "paired_A2_over_A": 0.9700943642826807
+      }
     },
     {
       "file": "replay-port-windows-latest-node-24.x/trusted-prefix-23.json",
@@ -5284,9 +4764,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9934333223049598,
-      "paired_A2_over_A": 0.9865849951880354
+      }
     },
     {
       "file": "replay-port-windows-latest-node-24.x/trusted-prefix-24.json",
@@ -5296,9 +4774,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9603844712268615,
-      "paired_A2_over_A": 0.9683906028100373
+      }
     },
     {
       "file": "replay-port-windows-latest-node-24.x/trusted-prefix-24.json",
@@ -5308,9 +4784,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9485955944178384,
-      "paired_A2_over_A": 0.9740600058322586
+      }
     },
     {
       "file": "replay-port-windows-latest-node-24.x/trusted-prefix-32.json",
@@ -5320,9 +4794,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9968495689916959,
-      "paired_A2_over_A": 1.0360887814296311
+      }
     },
     {
       "file": "replay-port-windows-latest-node-24.x/trusted-prefix-32.json",
@@ -5332,9 +4804,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.027578559773863,
-      "paired_A2_over_A": 1.0223352522742886
+      }
     },
     {
       "file": "replay-port-windows-latest-node-24.x/trusted-prefix-64.json",
@@ -5344,9 +4814,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 1.0287733631790172,
-      "paired_A2_over_A": 1.011004791997682
+      }
     },
     {
       "file": "replay-port-windows-latest-node-24.x/trusted-prefix-64.json",
@@ -5356,9 +4824,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.988329687394029,
-      "paired_A2_over_A": 1.0143540382945528
+      }
     },
     {
       "file": "replay-port-windows-latest-node-24.x/trusted-prefix-8.json",
@@ -5368,9 +4834,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9437460692132886,
-      "paired_A2_over_A": 0.933145165998714
+      }
     },
     {
       "file": "replay-port-windows-latest-node-24.x/trusted-prefix-8.json",
@@ -5380,9 +4844,7 @@
         "A": 30,
         "A2": 30,
         "B": 30
-      },
-      "paired_B_over_A": 0.9752694037838514,
-      "paired_A2_over_A": 1.0228073191970997
+      }
     }
   ],
   "problems": []

@@ -20,8 +20,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Attribution and migration documentation in the npm archive.
 
 ### Qualification
-- Final primitive nonregression, million-scale projection and independent review remain outstanding.
-- [Migration guide](docs/MIGRATION-v0.8.0.md). No publication authorized.
+- Real million-game endpoint and certified logical-observation qualification passed on Linux x64/ARM64, with identical output digests. Checked endpoint throughput 1.16× and trusted 2.20–2.34× versus 0.7.1; direct logical observation 14.33–17.31× versus complete snapshots for equivalent logical output, excluding admission (three blocks).
+- Exact 0.8.0 package and cross-platform competitor qualification passed. Residual primitive performance exceptions and independent review remain outstanding.
+- [Migration guide](docs/MIGRATION-v0.8.0.md) and [benchmark evidence](docs/BENCHMARKS-v0.8.0.md). No publication authorized.
 
 ## [0.7.1] - 2026-12-04
 

@@ -1,0 +1,1 @@
+{ vectors: 21, plies: 16113, sanCount: 2302, exhaustive: 262144 }

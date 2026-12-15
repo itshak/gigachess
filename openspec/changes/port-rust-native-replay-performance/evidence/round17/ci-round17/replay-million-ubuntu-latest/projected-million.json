@@ -1,0 +1,36 @@
+{
+  "node": "v24.22.3",
+  "arch": "x64",
+  "platform": "linux",
+  "corpus": "b863999f07032466ad3e2c58145a4925199075e0a67e32a5df4eb343705d869f",
+  "games": 999904,
+  "plies": 67507026,
+  "blocks": 3,
+  "reps": 1,
+  "results": {
+    "positions/complete/certified": {
+      "raw": {
+        "full": [
+          89946.63131600001,
+          93236.092955,
+          92539.46494099998
+        ],
+        "projected": [
+          5331.843076999998,
+          5346.834183000028,
+          5345.744501000037
+        ]
+      },
+      "medianMs": {
+        "full": 92539.46494099998,
+        "projected": 5345.744501000037
+      },
+      "speedup": 17.3108656658934,
+      "digests": {
+        "full": "2c65164614cce4a42e2154b98f3de31ecaac4fd00f97ec14807e1d7c8bfeb269",
+        "projected": "2c65164614cce4a42e2154b98f3de31ecaac4fd00f97ec14807e1d7c8bfeb269"
+      }
+    }
+  },
+  "sink": 0
+}

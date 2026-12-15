@@ -1,0 +1,3039 @@
+{
+  "blocks": 20,
+  "warmups": 10,
+  "method": "separate persistent V8 processes, shuffled Latin square, paired median bootstrap",
+  "results": {
+    "legality": {
+      "metadata": {
+        "A": {
+          "ready": true,
+          "pid": 1377646,
+          "node": "v24.13.0",
+          "platform": "linux",
+          "arch": "x64",
+          "corpus": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+          "input": "f50711d4f14d27ff530ec4b6dd56a3f300d25aca053dbcccb2c61ddab0466b11",
+          "digest": "d5abb043a904aa7b043a09ae97f9aef97ce82403df430a23e260fad0455e2375",
+          "count": 1581,
+          "reps": 400
+        },
+        "A2": {
+          "ready": true,
+          "pid": 1377683,
+          "node": "v24.13.0",
+          "platform": "linux",
+          "arch": "x64",
+          "corpus": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+          "input": "f50711d4f14d27ff530ec4b6dd56a3f300d25aca053dbcccb2c61ddab0466b11",
+          "digest": "d5abb043a904aa7b043a09ae97f9aef97ce82403df430a23e260fad0455e2375",
+          "count": 1581,
+          "reps": 400
+        },
+        "B": {
+          "ready": true,
+          "pid": 1377753,
+          "node": "v24.13.0",
+          "platform": "linux",
+          "arch": "x64",
+          "corpus": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+          "input": "f50711d4f14d27ff530ec4b6dd56a3f300d25aca053dbcccb2c61ddab0466b11",
+          "digest": "d5abb043a904aa7b043a09ae97f9aef97ce82403df430a23e260fad0455e2375",
+          "count": 1581,
+          "reps": 400
+        },
+        "F": {
+          "ready": true,
+          "pid": 1377820,
+          "node": "v24.13.0",
+          "platform": "linux",
+          "arch": "x64",
+          "corpus": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+          "input": "f50711d4f14d27ff530ec4b6dd56a3f300d25aca053dbcccb2c61ddab0466b11",
+          "digest": "d5abb043a904aa7b043a09ae97f9aef97ce82403df430a23e260fad0455e2375",
+          "count": 1581,
+          "reps": 400
+        },
+        "R": {
+          "ready": true,
+          "pid": 1377832,
+          "node": "v24.13.0",
+          "platform": "linux",
+          "arch": "x64",
+          "corpus": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+          "input": "f50711d4f14d27ff530ec4b6dd56a3f300d25aca053dbcccb2c61ddab0466b11",
+          "digest": "d5abb043a904aa7b043a09ae97f9aef97ce82403df430a23e260fad0455e2375",
+          "count": 1581,
+          "reps": 400
+        }
+      },
+      "orders": [
+        [
+          "F",
+          "B",
+          "R",
+          "A2",
+          "A"
+        ],
+        [
+          "B",
+          "R",
+          "A2",
+          "A",
+          "F"
+        ],
+        [
+          "R",
+          "A2",
+          "A",
+          "F",
+          "B"
+        ],
+        [
+          "A2",
+          "A",
+          "F",
+          "B",
+          "R"
+        ],
+        [
+          "A",
+          "F",
+          "B",
+          "R",
+          "A2"
+        ],
+        [
+          "R",
+          "A2",
+          "F",
+          "A",
+          "B"
+        ],
+        [
+          "A2",
+          "F",
+          "A",
+          "B",
+          "R"
+        ],
+        [
+          "F",
+          "A",
+          "B",
+          "R",
+          "A2"
+        ],
+        [
+          "A",
+          "B",
+          "R",
+          "A2",
+          "F"
+        ],
+        [
+          "B",
+          "R",
+          "A2",
+          "F",
+          "A"
+        ],
+        [
+          "F",
+          "A",
+          "A2",
+          "R",
+          "B"
+        ],
+        [
+          "A",
+          "A2",
+          "R",
+          "B",
+          "F"
+        ],
+        [
+          "A2",
+          "R",
+          "B",
+          "F",
+          "A"
+        ],
+        [
+          "R",
+          "B",
+          "F",
+          "A",
+          "A2"
+        ],
+        [
+          "B",
+          "F",
+          "A",
+          "A2",
+          "R"
+        ],
+        [
+          "B",
+          "A2",
+          "R",
+          "A",
+          "F"
+        ],
+        [
+          "A2",
+          "R",
+          "A",
+          "F",
+          "B"
+        ],
+        [
+          "R",
+          "A",
+          "F",
+          "B",
+          "A2"
+        ],
+        [
+          "A",
+          "F",
+          "B",
+          "A2",
+          "R"
+        ],
+        [
+          "F",
+          "B",
+          "A2",
+          "R",
+          "A"
+        ]
+      ],
+      "raw": {
+        "A": [
+          {
+            "wallMs": 88.7963380000001,
+            "cpuMs": 88.845,
+            "sink": -352058112,
+            "memory": {
+              "rss": 101236736,
+              "heapTotal": 30695424,
+              "heapUsed": 19984384,
+              "external": 4909791,
+              "arrayBuffers": 1230428
+            }
+          },
+          {
+            "wallMs": 108.9941060000001,
+            "cpuMs": 109.065,
+            "sink": -352058112,
+            "memory": {
+              "rss": 101236736,
+              "heapTotal": 30695424,
+              "heapUsed": 20017560,
+              "external": 4909800,
+              "arrayBuffers": 1230437
+            }
+          },
+          {
+            "wallMs": 102.20903100000032,
+            "cpuMs": 102.25,
+            "sink": -352058112,
+            "memory": {
+              "rss": 101236736,
+              "heapTotal": 30695424,
+              "heapUsed": 19986360,
+              "external": 4909809,
+              "arrayBuffers": 1230446
+            }
+          },
+          {
+            "wallMs": 92.97328899999957,
+            "cpuMs": 92.98,
+            "sink": -352058112,
+            "memory": {
+              "rss": 101236736,
+              "heapTotal": 30695424,
+              "heapUsed": 20019704,
+              "external": 4909818,
+              "arrayBuffers": 1230455
+            }
+          },
+          {
+            "wallMs": 88.62880500000028,
+            "cpuMs": 88.668,
+            "sink": -352058112,
+            "memory": {
+              "rss": 101236736,
+              "heapTotal": 30695424,
+              "heapUsed": 19988048,
+              "external": 4909827,
+              "arrayBuffers": 1230464
+            }
+          },
+          {
+            "wallMs": 99.21787899999981,
+            "cpuMs": 99.228,
+            "sink": -352058112,
+            "memory": {
+              "rss": 101236736,
+              "heapTotal": 30695424,
+              "heapUsed": 19988848,
+              "external": 4909836,
+              "arrayBuffers": 1230473
+            }
+          },
+          {
+            "wallMs": 91.80202300000019,
+            "cpuMs": 91.858,
+            "sink": -352058112,
+            "memory": {
+              "rss": 101236736,
+              "heapTotal": 30695424,
+              "heapUsed": 19989648,
+              "external": 4909845,
+              "arrayBuffers": 1230482
+            }
+          },
+          {
+            "wallMs": 89.93994700000076,
+            "cpuMs": 90.002,
+            "sink": -352058112,
+            "memory": {
+              "rss": 101236736,
+              "heapTotal": 30695424,
+              "heapUsed": 19990448,
+              "external": 4909854,
+              "arrayBuffers": 1230491
+            }
+          },
+          {
+            "wallMs": 90.35029700000086,
+            "cpuMs": 90.258,
+            "sink": -352058112,
+            "memory": {
+              "rss": 101236736,
+              "heapTotal": 30695424,
+              "heapUsed": 20023688,
+              "external": 4909863,
+              "arrayBuffers": 1230500
+            }
+          },
+          {
+            "wallMs": 88.7466459999996,
+            "cpuMs": 88.789,
+            "sink": -352058112,
+            "memory": {
+              "rss": 101236736,
+              "heapTotal": 30695424,
+              "heapUsed": 19992304,
+              "external": 4909872,
+              "arrayBuffers": 1230509
+            }
+          },
+          {
+            "wallMs": 89.60107399999833,
+            "cpuMs": 89.55,
+            "sink": -352058112,
+            "memory": {
+              "rss": 101236736,
+              "heapTotal": 30695424,
+              "heapUsed": 19993104,
+              "external": 4909881,
+              "arrayBuffers": 1230518
+            }
+          },
+          {
+            "wallMs": 88.94724899999892,
+            "cpuMs": 89.011,
+            "sink": -352058112,
+            "memory": {
+              "rss": 101236736,
+              "heapTotal": 30695424,
+              "heapUsed": 19993904,
+              "external": 4909890,
+              "arrayBuffers": 1230527
+            }
+          },
+          {
+            "wallMs": 91.02009399999952,
+            "cpuMs": 91.064,
+            "sink": -352058112,
+            "memory": {
+              "rss": 101236736,
+              "heapTotal": 30695424,
+              "heapUsed": 20026888,
+              "external": 4909899,
+              "arrayBuffers": 1230536
+            }
+          },
+          {
+            "wallMs": 88.53182799999922,
+            "cpuMs": 88.576,
+            "sink": -352058112,
+            "memory": {
+              "rss": 101236736,
+              "heapTotal": 30695424,
+              "heapUsed": 19995504,
+              "external": 4909908,
+              "arrayBuffers": 1230545
+            }
+          },
+          {
+            "wallMs": 89.04764499999874,
+            "cpuMs": 89.099,
+            "sink": -352058112,
+            "memory": {
+              "rss": 101236736,
+              "heapTotal": 30695424,
+              "heapUsed": 19996304,
+              "external": 4909917,
+              "arrayBuffers": 1230554
+            }
+          },
+          {
+            "wallMs": 88.57207000000017,
+            "cpuMs": 88.638,
+            "sink": -352058112,
+            "memory": {
+              "rss": 101236736,
+              "heapTotal": 30695424,
+              "heapUsed": 19997104,
+              "external": 4909926,
+              "arrayBuffers": 1230563
+            }
+          },
+          {
+            "wallMs": 97.37810199999876,
+            "cpuMs": 97.424,
+            "sink": -352058112,
+            "memory": {
+              "rss": 101236736,
+              "heapTotal": 30695424,
+              "heapUsed": 19997904,
+              "external": 4909935,
+              "arrayBuffers": 1230572
+            }
+          },
+          {
+            "wallMs": 90.51408999999876,
+            "cpuMs": 90.572,
+            "sink": -352058112,
+            "memory": {
+              "rss": 101236736,
+              "heapTotal": 30695424,
+              "heapUsed": 20030888,
+              "external": 4909944,
+              "arrayBuffers": 1230581
+            }
+          },
+          {
+            "wallMs": 88.83470500000112,
+            "cpuMs": 88.888,
+            "sink": -352058112,
+            "memory": {
+              "rss": 101236736,
+              "heapTotal": 30695424,
+              "heapUsed": 19999504,
+              "external": 4909953,
+              "arrayBuffers": 1230590
+            }
+          },
+          {
+            "wallMs": 88.92077999999856,
+            "cpuMs": 88.983,
+            "sink": -352058112,
+            "memory": {
+              "rss": 101236736,
+              "heapTotal": 30695424,
+              "heapUsed": 20000304,
+              "external": 4909962,
+              "arrayBuffers": 1230599
+            }
+          }
+        ],
+        "A2": [
+          {
+            "wallMs": 91.89857200000006,
+            "cpuMs": 91.964,
+            "sink": -352058112,
+            "memory": {
+              "rss": 95580160,
+              "heapTotal": 30433280,
+              "heapUsed": 19987328,
+              "external": 4909791,
+              "arrayBuffers": 1230428
+            }
+          },
+          {
+            "wallMs": 106.08290500000021,
+            "cpuMs": 106.123,
+            "sink": -352058112,
+            "memory": {
+              "rss": 95580160,
+              "heapTotal": 30433280,
+              "heapUsed": 19988320,
+              "external": 4909800,
+              "arrayBuffers": 1230437
+            }
+          },
+          {
+            "wallMs": 116.72859299999982,
+            "cpuMs": 116.765,
+            "sink": -352058112,
+            "memory": {
+              "rss": 95580160,
+              "heapTotal": 30433280,
+              "heapUsed": 19989304,
+              "external": 4909809,
+              "arrayBuffers": 1230446
+            }
+          },
+          {
+            "wallMs": 102.68642,
+            "cpuMs": 102.742,
+            "sink": -352058112,
+            "memory": {
+              "rss": 95580160,
+              "heapTotal": 30433280,
+              "heapUsed": 20022288,
+              "external": 4909818,
+              "arrayBuffers": 1230455
+            }
+          },
+          {
+            "wallMs": 99.59019600000101,
+            "cpuMs": 99.606,
+            "sink": -352058112,
+            "memory": {
+              "rss": 95580160,
+              "heapTotal": 30433280,
+              "heapUsed": 20023536,
+              "external": 4909827,
+              "arrayBuffers": 1230464
+            }
+          },
+          {
+            "wallMs": 91.75708999999915,
+            "cpuMs": 91.819,
+            "sink": -352058112,
+            "memory": {
+              "rss": 95580160,
+              "heapTotal": 30433280,
+              "heapUsed": 19991792,
+              "external": 4909836,
+              "arrayBuffers": 1230473
+            }
+          },
+          {
+            "wallMs": 111.88361099999929,
+            "cpuMs": 111.925,
+            "sink": -352058112,
+            "memory": {
+              "rss": 95580160,
+              "heapTotal": 30433280,
+              "heapUsed": 19992592,
+              "external": 4909845,
+              "arrayBuffers": 1230482
+            }
+          },
+          {
+            "wallMs": 96.07148600000073,
+            "cpuMs": 96.134,
+            "sink": -352058112,
+            "memory": {
+              "rss": 95580160,
+              "heapTotal": 30433280,
+              "heapUsed": 19993392,
+              "external": 4909854,
+              "arrayBuffers": 1230491
+            }
+          },
+          {
+            "wallMs": 93.5339870000007,
+            "cpuMs": 93.598,
+            "sink": -352058112,
+            "memory": {
+              "rss": 95580160,
+              "heapTotal": 30433280,
+              "heapUsed": 19994448,
+              "external": 4909863,
+              "arrayBuffers": 1230500
+            }
+          },
+          {
+            "wallMs": 93.58828699999867,
+            "cpuMs": 93.626,
+            "sink": -352058112,
+            "memory": {
+              "rss": 95580160,
+              "heapTotal": 30433280,
+              "heapUsed": 19995248,
+              "external": 4909872,
+              "arrayBuffers": 1230509
+            }
+          },
+          {
+            "wallMs": 91.38890600000013,
+            "cpuMs": 91.437,
+            "sink": -352058112,
+            "memory": {
+              "rss": 95580160,
+              "heapTotal": 30433280,
+              "heapUsed": 19996048,
+              "external": 4909881,
+              "arrayBuffers": 1230518
+            }
+          },
+          {
+            "wallMs": 91.41948299999967,
+            "cpuMs": 91.476,
+            "sink": -352058112,
+            "memory": {
+              "rss": 95580160,
+              "heapTotal": 30433280,
+              "heapUsed": 19996848,
+              "external": 4909890,
+              "arrayBuffers": 1230527
+            }
+          },
+          {
+            "wallMs": 91.80771599999935,
+            "cpuMs": 91.839,
+            "sink": -352058112,
+            "memory": {
+              "rss": 95580160,
+              "heapTotal": 30433280,
+              "heapUsed": 19997648,
+              "external": 4909899,
+              "arrayBuffers": 1230536
+            }
+          },
+          {
+            "wallMs": 91.81918599999881,
+            "cpuMs": 91.871,
+            "sink": -352058112,
+            "memory": {
+              "rss": 95580160,
+              "heapTotal": 30433280,
+              "heapUsed": 19998448,
+              "external": 4909908,
+              "arrayBuffers": 1230545
+            }
+          },
+          {
+            "wallMs": 94.02170300000034,
+            "cpuMs": 94.065,
+            "sink": -352058112,
+            "memory": {
+              "rss": 95580160,
+              "heapTotal": 30433280,
+              "heapUsed": 19999248,
+              "external": 4909917,
+              "arrayBuffers": 1230554
+            }
+          },
+          {
+            "wallMs": 91.90224499999931,
+            "cpuMs": 91.962,
+            "sink": -352058112,
+            "memory": {
+              "rss": 95580160,
+              "heapTotal": 30433280,
+              "heapUsed": 20000048,
+              "external": 4909926,
+              "arrayBuffers": 1230563
+            }
+          },
+          {
+            "wallMs": 93.48231499999929,
+            "cpuMs": 93.532,
+            "sink": -352058112,
+            "memory": {
+              "rss": 95580160,
+              "heapTotal": 30433280,
+              "heapUsed": 20000848,
+              "external": 4909935,
+              "arrayBuffers": 1230572
+            }
+          },
+          {
+            "wallMs": 91.78284899999926,
+            "cpuMs": 91.819,
+            "sink": -352058112,
+            "memory": {
+              "rss": 95580160,
+              "heapTotal": 30433280,
+              "heapUsed": 20001648,
+              "external": 4909944,
+              "arrayBuffers": 1230581
+            }
+          },
+          {
+            "wallMs": 91.61327800000072,
+            "cpuMs": 91.665,
+            "sink": -352058112,
+            "memory": {
+              "rss": 95580160,
+              "heapTotal": 30433280,
+              "heapUsed": 20002448,
+              "external": 4909953,
+              "arrayBuffers": 1230590
+            }
+          },
+          {
+            "wallMs": 106.32382899999902,
+            "cpuMs": 106.176,
+            "sink": -352058112,
+            "memory": {
+              "rss": 95580160,
+              "heapTotal": 30433280,
+              "heapUsed": 20035432,
+              "external": 4909962,
+              "arrayBuffers": 1230599
+            }
+          }
+        ],
+        "B": [
+          {
+            "wallMs": 94.56623599999966,
+            "cpuMs": 94.553,
+            "sink": -352058112,
+            "memory": {
+              "rss": 106262528,
+              "heapTotal": 34627584,
+              "heapUsed": 23257208,
+              "external": 4738220,
+              "arrayBuffers": 1058878
+            }
+          },
+          {
+            "wallMs": 94.82928899999933,
+            "cpuMs": 94.898,
+            "sink": -352058112,
+            "memory": {
+              "rss": 106262528,
+              "heapTotal": 34627584,
+              "heapUsed": 23258200,
+              "external": 4738229,
+              "arrayBuffers": 1058887
+            }
+          },
+          {
+            "wallMs": 110.12177799999972,
+            "cpuMs": 110.18,
+            "sink": -352058112,
+            "memory": {
+              "rss": 106262528,
+              "heapTotal": 34627584,
+              "heapUsed": 23259184,
+              "external": 4738238,
+              "arrayBuffers": 1058896
+            }
+          },
+          {
+            "wallMs": 94.19821500000035,
+            "cpuMs": 94.242,
+            "sink": -352058112,
+            "memory": {
+              "rss": 106262528,
+              "heapTotal": 34627584,
+              "heapUsed": 23292168,
+              "external": 4738247,
+              "arrayBuffers": 1058905
+            }
+          },
+          {
+            "wallMs": 94.06263300000046,
+            "cpuMs": 94.122,
+            "sink": -352058112,
+            "memory": {
+              "rss": 106262528,
+              "heapTotal": 34627584,
+              "heapUsed": 23260872,
+              "external": 4738256,
+              "arrayBuffers": 1058914
+            }
+          },
+          {
+            "wallMs": 95.54536700000062,
+            "cpuMs": 95.515,
+            "sink": -352058112,
+            "memory": {
+              "rss": 106262528,
+              "heapTotal": 34627584,
+              "heapUsed": 23261672,
+              "external": 4738265,
+              "arrayBuffers": 1058923
+            }
+          },
+          {
+            "wallMs": 95.26947599999949,
+            "cpuMs": 95.332,
+            "sink": -352058112,
+            "memory": {
+              "rss": 106262528,
+              "heapTotal": 34627584,
+              "heapUsed": 23262472,
+              "external": 4738274,
+              "arrayBuffers": 1058932
+            }
+          },
+          {
+            "wallMs": 94.55227599999853,
+            "cpuMs": 94.593,
+            "sink": -352058112,
+            "memory": {
+              "rss": 106262528,
+              "heapTotal": 34627584,
+              "heapUsed": 23263272,
+              "external": 4738283,
+              "arrayBuffers": 1058941
+            }
+          },
+          {
+            "wallMs": 98.84828000000016,
+            "cpuMs": 98.916,
+            "sink": -352058112,
+            "memory": {
+              "rss": 106262528,
+              "heapTotal": 34627584,
+              "heapUsed": 23264328,
+              "external": 4738292,
+              "arrayBuffers": 1058950
+            }
+          },
+          {
+            "wallMs": 98.37405399999989,
+            "cpuMs": 98.438,
+            "sink": -352058112,
+            "memory": {
+              "rss": 106262528,
+              "heapTotal": 34627584,
+              "heapUsed": 23265128,
+              "external": 4738301,
+              "arrayBuffers": 1058959
+            }
+          },
+          {
+            "wallMs": 94.19234900000083,
+            "cpuMs": 94.251,
+            "sink": -352058112,
+            "memory": {
+              "rss": 106262528,
+              "heapTotal": 34627584,
+              "heapUsed": 23265928,
+              "external": 4738310,
+              "arrayBuffers": 1058968
+            }
+          },
+          {
+            "wallMs": 94.30116099999941,
+            "cpuMs": 94.355,
+            "sink": -352058112,
+            "memory": {
+              "rss": 106262528,
+              "heapTotal": 34627584,
+              "heapUsed": 23266728,
+              "external": 4738319,
+              "arrayBuffers": 1058977
+            }
+          },
+          {
+            "wallMs": 97.03046699999868,
+            "cpuMs": 97.043,
+            "sink": -352058112,
+            "memory": {
+              "rss": 106262528,
+              "heapTotal": 34627584,
+              "heapUsed": 23267528,
+              "external": 4738328,
+              "arrayBuffers": 1058986
+            }
+          },
+          {
+            "wallMs": 94.52905900000042,
+            "cpuMs": 94.599,
+            "sink": -352058112,
+            "memory": {
+              "rss": 106262528,
+              "heapTotal": 34627584,
+              "heapUsed": 23268328,
+              "external": 4738337,
+              "arrayBuffers": 1058995
+            }
+          },
+          {
+            "wallMs": 94.03587399999924,
+            "cpuMs": 94.086,
+            "sink": -352058112,
+            "memory": {
+              "rss": 106262528,
+              "heapTotal": 34627584,
+              "heapUsed": 23269128,
+              "external": 4738346,
+              "arrayBuffers": 1059004
+            }
+          },
+          {
+            "wallMs": 94.26574600000095,
+            "cpuMs": 94.32,
+            "sink": -352058112,
+            "memory": {
+              "rss": 106262528,
+              "heapTotal": 34627584,
+              "heapUsed": 23269928,
+              "external": 4738355,
+              "arrayBuffers": 1059013
+            }
+          },
+          {
+            "wallMs": 94.90827600000011,
+            "cpuMs": 94.929,
+            "sink": -352058112,
+            "memory": {
+              "rss": 106262528,
+              "heapTotal": 34627584,
+              "heapUsed": 23270728,
+              "external": 4738364,
+              "arrayBuffers": 1059022
+            }
+          },
+          {
+            "wallMs": 94.86501399999906,
+            "cpuMs": 94.913,
+            "sink": -352058112,
+            "memory": {
+              "rss": 106262528,
+              "heapTotal": 34627584,
+              "heapUsed": 23271528,
+              "external": 4738373,
+              "arrayBuffers": 1059031
+            }
+          },
+          {
+            "wallMs": 95.49290400000064,
+            "cpuMs": 95.545,
+            "sink": -352058112,
+            "memory": {
+              "rss": 106262528,
+              "heapTotal": 34627584,
+              "heapUsed": 23272328,
+              "external": 4738382,
+              "arrayBuffers": 1059040
+            }
+          },
+          {
+            "wallMs": 97.21114699999998,
+            "cpuMs": 97.263,
+            "sink": -352058112,
+            "memory": {
+              "rss": 106262528,
+              "heapTotal": 34627584,
+              "heapUsed": 23273128,
+              "external": 4738391,
+              "arrayBuffers": 1059049
+            }
+          }
+        ],
+        "F": [
+          {
+            "wallMs": 91.45773000000008,
+            "cpuMs": 91.5,
+            "sink": -352058112,
+            "memory": {
+              "rss": 101502976,
+              "heapTotal": 35938304,
+              "heapUsed": 22149600,
+              "external": 4867212,
+              "arrayBuffers": 1187870
+            }
+          },
+          {
+            "wallMs": 104.56578300000001,
+            "cpuMs": 104.57,
+            "sink": -352058112,
+            "memory": {
+              "rss": 101502976,
+              "heapTotal": 35938304,
+              "heapUsed": 19247096,
+              "external": 4867221,
+              "arrayBuffers": 1187879
+            }
+          },
+          {
+            "wallMs": 103.82372099999975,
+            "cpuMs": 103.871,
+            "sink": -352058112,
+            "memory": {
+              "rss": 101502976,
+              "heapTotal": 35938304,
+              "heapUsed": 24732464,
+              "external": 4867230,
+              "arrayBuffers": 1187888
+            }
+          },
+          {
+            "wallMs": 90.98829500000011,
+            "cpuMs": 91.039,
+            "sink": -352058112,
+            "memory": {
+              "rss": 101502976,
+              "heapTotal": 35938304,
+              "heapUsed": 22152376,
+              "external": 4867239,
+              "arrayBuffers": 1187897
+            }
+          },
+          {
+            "wallMs": 91.13000300000022,
+            "cpuMs": 91.167,
+            "sink": -352058112,
+            "memory": {
+              "rss": 101502976,
+              "heapTotal": 35938304,
+              "heapUsed": 19249552,
+              "external": 4867248,
+              "arrayBuffers": 1187906
+            }
+          },
+          {
+            "wallMs": 99.79691599999933,
+            "cpuMs": 99.857,
+            "sink": -352058112,
+            "memory": {
+              "rss": 101502976,
+              "heapTotal": 35938304,
+              "heapUsed": 24734952,
+              "external": 4867257,
+              "arrayBuffers": 1187915
+            }
+          },
+          {
+            "wallMs": 100.78274500000043,
+            "cpuMs": 100.488,
+            "sink": -352058112,
+            "memory": {
+              "rss": 101502976,
+              "heapTotal": 35938304,
+              "heapUsed": 22187168,
+              "external": 4867266,
+              "arrayBuffers": 1187924
+            }
+          },
+          {
+            "wallMs": 91.3608660000009,
+            "cpuMs": 91.416,
+            "sink": -352058112,
+            "memory": {
+              "rss": 101502976,
+              "heapTotal": 35938304,
+              "heapUsed": 19284064,
+              "external": 4867275,
+              "arrayBuffers": 1187933
+            }
+          },
+          {
+            "wallMs": 93.33491700000013,
+            "cpuMs": 93.387,
+            "sink": -352058112,
+            "memory": {
+              "rss": 101502976,
+              "heapTotal": 35938304,
+              "heapUsed": 24769360,
+              "external": 4867284,
+              "arrayBuffers": 1187942
+            }
+          },
+          {
+            "wallMs": 91.06974699999955,
+            "cpuMs": 91.135,
+            "sink": -352058112,
+            "memory": {
+              "rss": 101502976,
+              "heapTotal": 35938304,
+              "heapUsed": 22157520,
+              "external": 4867293,
+              "arrayBuffers": 1187951
+            }
+          },
+          {
+            "wallMs": 91.59356399999888,
+            "cpuMs": 91.645,
+            "sink": -352058112,
+            "memory": {
+              "rss": 101502976,
+              "heapTotal": 35938304,
+              "heapUsed": 19254608,
+              "external": 4867302,
+              "arrayBuffers": 1187960
+            }
+          },
+          {
+            "wallMs": 90.5361670000002,
+            "cpuMs": 90.581,
+            "sink": -352058112,
+            "memory": {
+              "rss": 101502976,
+              "heapTotal": 35938304,
+              "heapUsed": 24739576,
+              "external": 4867311,
+              "arrayBuffers": 1187969
+            }
+          },
+          {
+            "wallMs": 91.04428999999982,
+            "cpuMs": 91.063,
+            "sink": -352058112,
+            "memory": {
+              "rss": 101502976,
+              "heapTotal": 35938304,
+              "heapUsed": 22192224,
+              "external": 4867320,
+              "arrayBuffers": 1187978
+            }
+          },
+          {
+            "wallMs": 91.19381900000008,
+            "cpuMs": 91.231,
+            "sink": -352058112,
+            "memory": {
+              "rss": 101502976,
+              "heapTotal": 35938304,
+              "heapUsed": 19289120,
+              "external": 4867329,
+              "arrayBuffers": 1187987
+            }
+          },
+          {
+            "wallMs": 92.13202900000033,
+            "cpuMs": 92.163,
+            "sink": -352058112,
+            "memory": {
+              "rss": 101502976,
+              "heapTotal": 35938304,
+              "heapUsed": 24774160,
+              "external": 4867338,
+              "arrayBuffers": 1187996
+            }
+          },
+          {
+            "wallMs": 93.34710199999972,
+            "cpuMs": 93.415,
+            "sink": -352058112,
+            "memory": {
+              "rss": 101502976,
+              "heapTotal": 35938304,
+              "heapUsed": 22162320,
+              "external": 4867347,
+              "arrayBuffers": 1188005
+            }
+          },
+          {
+            "wallMs": 93.43804100000125,
+            "cpuMs": 93.488,
+            "sink": -352058112,
+            "memory": {
+              "rss": 101502976,
+              "heapTotal": 35938304,
+              "heapUsed": 19259408,
+              "external": 4867356,
+              "arrayBuffers": 1188014
+            }
+          },
+          {
+            "wallMs": 91.9430339999999,
+            "cpuMs": 91.988,
+            "sink": -352058112,
+            "memory": {
+              "rss": 101502976,
+              "heapTotal": 35938304,
+              "heapUsed": 24744376,
+              "external": 4867365,
+              "arrayBuffers": 1188023
+            }
+          },
+          {
+            "wallMs": 91.6162519999998,
+            "cpuMs": 91.681,
+            "sink": -352058112,
+            "memory": {
+              "rss": 101502976,
+              "heapTotal": 35938304,
+              "heapUsed": 22164720,
+              "external": 4867374,
+              "arrayBuffers": 1188032
+            }
+          },
+          {
+            "wallMs": 94.6418790000007,
+            "cpuMs": 94.699,
+            "sink": -352058112,
+            "memory": {
+              "rss": 101502976,
+              "heapTotal": 35938304,
+              "heapUsed": 19261808,
+              "external": 4867383,
+              "arrayBuffers": 1188041
+            }
+          }
+        ],
+        "R": [
+          {
+            "wallMs": 90.75042500000018,
+            "cpuMs": 90.817,
+            "sink": -352058112,
+            "memory": {
+              "rss": 94937088,
+              "heapTotal": 31219712,
+              "heapUsed": 18346120,
+              "external": 4909791,
+              "arrayBuffers": 1230428
+            }
+          },
+          {
+            "wallMs": 92.30357499999991,
+            "cpuMs": 92.391,
+            "sink": -352058112,
+            "memory": {
+              "rss": 94937088,
+              "heapTotal": 31219712,
+              "heapUsed": 15443712,
+              "external": 4909800,
+              "arrayBuffers": 1230437
+            }
+          },
+          {
+            "wallMs": 109.43403099999978,
+            "cpuMs": 109.454,
+            "sink": -352058112,
+            "memory": {
+              "rss": 94937088,
+              "heapTotal": 31219712,
+              "heapUsed": 20928864,
+              "external": 4909809,
+              "arrayBuffers": 1230446
+            }
+          },
+          {
+            "wallMs": 90.72319400000015,
+            "cpuMs": 90.721,
+            "sink": -352058112,
+            "memory": {
+              "rss": 94937088,
+              "heapTotal": 31219712,
+              "heapUsed": 18316376,
+              "external": 4909818,
+              "arrayBuffers": 1230455
+            }
+          },
+          {
+            "wallMs": 94.31374799999958,
+            "cpuMs": 94.373,
+            "sink": -352058112,
+            "memory": {
+              "rss": 94937088,
+              "heapTotal": 31219712,
+              "heapUsed": 15413552,
+              "external": 4909827,
+              "arrayBuffers": 1230464
+            }
+          },
+          {
+            "wallMs": 90.1826919999994,
+            "cpuMs": 90.237,
+            "sink": -352058112,
+            "memory": {
+              "rss": 94937088,
+              "heapTotal": 31219712,
+              "heapUsed": 20898520,
+              "external": 4909836,
+              "arrayBuffers": 1230473
+            }
+          },
+          {
+            "wallMs": 98.50774400000046,
+            "cpuMs": 98.563,
+            "sink": -352058112,
+            "memory": {
+              "rss": 94937088,
+              "heapTotal": 31219712,
+              "heapUsed": 18318864,
+              "external": 4909845,
+              "arrayBuffers": 1230482
+            }
+          },
+          {
+            "wallMs": 90.67960200000016,
+            "cpuMs": 90.72,
+            "sink": -352058112,
+            "memory": {
+              "rss": 94937088,
+              "heapTotal": 31219712,
+              "heapUsed": 15415952,
+              "external": 4909854,
+              "arrayBuffers": 1230491
+            }
+          },
+          {
+            "wallMs": 94.36909700000069,
+            "cpuMs": 94.38,
+            "sink": -352058112,
+            "memory": {
+              "rss": 94937088,
+              "heapTotal": 31219712,
+              "heapUsed": 20901176,
+              "external": 4909863,
+              "arrayBuffers": 1230500
+            }
+          },
+          {
+            "wallMs": 90.63909899999999,
+            "cpuMs": 90.697,
+            "sink": -352058112,
+            "memory": {
+              "rss": 94937088,
+              "heapTotal": 31219712,
+              "heapUsed": 18321520,
+              "external": 4909872,
+              "arrayBuffers": 1230509
+            }
+          },
+          {
+            "wallMs": 90.08708899999874,
+            "cpuMs": 90.126,
+            "sink": -352058112,
+            "memory": {
+              "rss": 94937088,
+              "heapTotal": 31219712,
+              "heapUsed": 15418608,
+              "external": 4909881,
+              "arrayBuffers": 1230518
+            }
+          },
+          {
+            "wallMs": 89.87045299999954,
+            "cpuMs": 89.924,
+            "sink": -352058112,
+            "memory": {
+              "rss": 94937088,
+              "heapTotal": 31219712,
+              "heapUsed": 20903576,
+              "external": 4909890,
+              "arrayBuffers": 1230527
+            }
+          },
+          {
+            "wallMs": 90.67610200000126,
+            "cpuMs": 90.719,
+            "sink": -352058112,
+            "memory": {
+              "rss": 94937088,
+              "heapTotal": 31219712,
+              "heapUsed": 18323920,
+              "external": 4909899,
+              "arrayBuffers": 1230536
+            }
+          },
+          {
+            "wallMs": 95.8116570000002,
+            "cpuMs": 95.882,
+            "sink": -352058112,
+            "memory": {
+              "rss": 94937088,
+              "heapTotal": 31219712,
+              "heapUsed": 15453840,
+              "external": 4909908,
+              "arrayBuffers": 1230545
+            }
+          },
+          {
+            "wallMs": 90.03536300000087,
+            "cpuMs": 90.073,
+            "sink": -352058112,
+            "memory": {
+              "rss": 94937088,
+              "heapTotal": 31219712,
+              "heapUsed": 20938808,
+              "external": 4909917,
+              "arrayBuffers": 1230554
+            }
+          },
+          {
+            "wallMs": 90.37630899999931,
+            "cpuMs": 90.441,
+            "sink": -352058112,
+            "memory": {
+              "rss": 94937088,
+              "heapTotal": 31219712,
+              "heapUsed": 18326320,
+              "external": 4909926,
+              "arrayBuffers": 1230563
+            }
+          },
+          {
+            "wallMs": 90.41238700000031,
+            "cpuMs": 90.448,
+            "sink": -352058112,
+            "memory": {
+              "rss": 94937088,
+              "heapTotal": 31219712,
+              "heapUsed": 15423408,
+              "external": 4909935,
+              "arrayBuffers": 1230572
+            }
+          },
+          {
+            "wallMs": 103.27935199999956,
+            "cpuMs": 103.339,
+            "sink": -352058112,
+            "memory": {
+              "rss": 94937088,
+              "heapTotal": 31219712,
+              "heapUsed": 20908376,
+              "external": 4909944,
+              "arrayBuffers": 1230581
+            }
+          },
+          {
+            "wallMs": 90.0579289999987,
+            "cpuMs": 90.022,
+            "sink": -352058112,
+            "memory": {
+              "rss": 94937088,
+              "heapTotal": 31219712,
+              "heapUsed": 18328720,
+              "external": 4909953,
+              "arrayBuffers": 1230590
+            }
+          },
+          {
+            "wallMs": 90.79716399999961,
+            "cpuMs": 90.848,
+            "sink": -352058112,
+            "memory": {
+              "rss": 94937088,
+              "heapTotal": 31219712,
+              "heapUsed": 15425808,
+              "external": 4909962,
+              "arrayBuffers": 1230599
+            }
+          }
+        ]
+      },
+      "ratios": {
+        "A2/A": {
+          "wallMedian": 0.9650798474325865,
+          "wallCI95": [
+            0.9416370156014342,
+            0.9766971763842391
+          ],
+          "cpuMedian": 0.9642249848783662,
+          "cpuCI95": [
+            0.941710376667521,
+            0.976207940611524
+          ]
+        },
+        "B/A": {
+          "wallMedian": 0.9427285983749161,
+          "wallCI95": [
+            0.9373067973565344,
+            0.9526960112000122
+          ],
+          "cpuMedian": 0.9427083809320722,
+          "cpuCI95": [
+            0.9373596940382052,
+            0.9534608813762727
+          ]
+        },
+        "B/A2": {
+          "wallMedian": 0.9733588893761775,
+          "wallCI95": [
+            0.9684758737387238,
+            1.03741605716122
+          ],
+          "cpuMedian": 0.9738092657028334,
+          "cpuCI95": [
+            0.9684446496582515,
+            1.0372778256492237
+          ]
+        },
+        "B/F": {
+          "wallMedian": 0.967975689330116,
+          "wallCI95": [
+            0.9623960454512772,
+            0.9766621445273957
+          ],
+          "cpuMedian": 0.9681579038883141,
+          "cpuCI95": [
+            0.9621996031522304,
+            0.9765998689075024
+          ]
+        },
+        "R/A": {
+          "wallMedian": 0.9832268684517522,
+          "wallCI95": [
+            0.9679407433910642,
+            0.9932241289735277
+          ],
+          "cpuMedian": 0.9837337152961855,
+          "cpuCI95": [
+            0.9673057482054497,
+            0.9928472426962041
+          ]
+        },
+        "R/A2": {
+          "wallMedian": 1.0249977876298344,
+          "wallCI95": [
+            1.0156674489606452,
+            1.0577032593462037
+          ],
+          "cpuMedian": 1.025272718439251,
+          "cpuCI95": [
+            1.0156819478172558,
+            1.0575641561185845
+          ]
+        },
+        "R/B": {
+          "wallMedian": 1.0437343438031852,
+          "wallCI95": [
+            1.0328333394082891,
+            1.0495137625171775
+          ],
+          "cpuMedian": 1.0437212957210213,
+          "cpuCI95": [
+            1.0329729891005082,
+            1.049408610860835
+          ]
+        },
+        "R/F": {
+          "wallMedian": 1.0076534136558846,
+          "wallCI95": [
+            1.0034912803878118,
+            1.023190890011525
+          ],
+          "cpuMedian": 1.0075962880291915,
+          "cpuCI95": [
+            1.0036485906452635,
+            1.0213670286025598
+          ]
+        }
+      }
+    },
+    "binaryWrite": {
+      "metadata": {
+        "A": {
+          "ready": true,
+          "pid": 1379140,
+          "node": "v24.13.0",
+          "platform": "linux",
+          "arch": "x64",
+          "corpus": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+          "input": "f50711d4f14d27ff530ec4b6dd56a3f300d25aca053dbcccb2c61ddab0466b11",
+          "digest": "dc48baf97ca8bc05021aaa8acce61ea0407d163c646c054125a20396b43d71a7",
+          "count": 1581,
+          "reps": 200
+        },
+        "A2": {
+          "ready": true,
+          "pid": 1379160,
+          "node": "v24.13.0",
+          "platform": "linux",
+          "arch": "x64",
+          "corpus": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+          "input": "f50711d4f14d27ff530ec4b6dd56a3f300d25aca053dbcccb2c61ddab0466b11",
+          "digest": "dc48baf97ca8bc05021aaa8acce61ea0407d163c646c054125a20396b43d71a7",
+          "count": 1581,
+          "reps": 200
+        },
+        "B": {
+          "ready": true,
+          "pid": 1379171,
+          "node": "v24.13.0",
+          "platform": "linux",
+          "arch": "x64",
+          "corpus": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+          "input": "f50711d4f14d27ff530ec4b6dd56a3f300d25aca053dbcccb2c61ddab0466b11",
+          "digest": "dc48baf97ca8bc05021aaa8acce61ea0407d163c646c054125a20396b43d71a7",
+          "count": 1581,
+          "reps": 200
+        },
+        "F": {
+          "ready": true,
+          "pid": 1379182,
+          "node": "v24.13.0",
+          "platform": "linux",
+          "arch": "x64",
+          "corpus": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+          "input": "f50711d4f14d27ff530ec4b6dd56a3f300d25aca053dbcccb2c61ddab0466b11",
+          "digest": "dc48baf97ca8bc05021aaa8acce61ea0407d163c646c054125a20396b43d71a7",
+          "count": 1581,
+          "reps": 200
+        },
+        "R": {
+          "ready": true,
+          "pid": 1379193,
+          "node": "v24.13.0",
+          "platform": "linux",
+          "arch": "x64",
+          "corpus": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+          "input": "f50711d4f14d27ff530ec4b6dd56a3f300d25aca053dbcccb2c61ddab0466b11",
+          "digest": "dc48baf97ca8bc05021aaa8acce61ea0407d163c646c054125a20396b43d71a7",
+          "count": 1581,
+          "reps": 200
+        }
+      },
+      "orders": [
+        [
+          "R",
+          "F",
+          "A",
+          "A2",
+          "B"
+        ],
+        [
+          "F",
+          "A",
+          "A2",
+          "B",
+          "R"
+        ],
+        [
+          "A",
+          "A2",
+          "B",
+          "R",
+          "F"
+        ],
+        [
+          "A2",
+          "B",
+          "R",
+          "F",
+          "A"
+        ],
+        [
+          "B",
+          "R",
+          "F",
+          "A",
+          "A2"
+        ],
+        [
+          "A2",
+          "R",
+          "F",
+          "A",
+          "B"
+        ],
+        [
+          "R",
+          "F",
+          "A",
+          "B",
+          "A2"
+        ],
+        [
+          "F",
+          "A",
+          "B",
+          "A2",
+          "R"
+        ],
+        [
+          "A",
+          "B",
+          "A2",
+          "R",
+          "F"
+        ],
+        [
+          "B",
+          "A2",
+          "R",
+          "F",
+          "A"
+        ],
+        [
+          "F",
+          "B",
+          "A2",
+          "R",
+          "A"
+        ],
+        [
+          "B",
+          "A2",
+          "R",
+          "A",
+          "F"
+        ],
+        [
+          "A2",
+          "R",
+          "A",
+          "F",
+          "B"
+        ],
+        [
+          "R",
+          "A",
+          "F",
+          "B",
+          "A2"
+        ],
+        [
+          "A",
+          "F",
+          "B",
+          "A2",
+          "R"
+        ],
+        [
+          "R",
+          "A2",
+          "B",
+          "A",
+          "F"
+        ],
+        [
+          "A2",
+          "B",
+          "A",
+          "F",
+          "R"
+        ],
+        [
+          "B",
+          "A",
+          "F",
+          "R",
+          "A2"
+        ],
+        [
+          "A",
+          "F",
+          "R",
+          "A2",
+          "B"
+        ],
+        [
+          "F",
+          "R",
+          "A2",
+          "B",
+          "A"
+        ]
+      ],
+      "raw": {
+        "A": [
+          {
+            "wallMs": 172.9045640000004,
+            "cpuMs": 172.943,
+            "sink": 767728768,
+            "memory": {
+              "rss": 96813056,
+              "heapTotal": 30433280,
+              "heapUsed": 18932200,
+              "external": 4917983,
+              "arrayBuffers": 1238620
+            }
+          },
+          {
+            "wallMs": 172.70645700000023,
+            "cpuMs": 172.754,
+            "sink": 767728768,
+            "memory": {
+              "rss": 96813056,
+              "heapTotal": 30433280,
+              "heapUsed": 16834456,
+              "external": 4917992,
+              "arrayBuffers": 1238629
+            }
+          },
+          {
+            "wallMs": 173.2609769999999,
+            "cpuMs": 173.314,
+            "sink": 767728768,
+            "memory": {
+              "rss": 96813056,
+              "heapTotal": 30433280,
+              "heapUsed": 14736384,
+              "external": 4918001,
+              "arrayBuffers": 1238638
+            }
+          },
+          {
+            "wallMs": 196.72418800000014,
+            "cpuMs": 196.766,
+            "sink": 767728768,
+            "memory": {
+              "rss": 96813056,
+              "heapTotal": 30433280,
+              "heapUsed": 12638624,
+              "external": 4918010,
+              "arrayBuffers": 1238647
+            }
+          },
+          {
+            "wallMs": 171.8361100000002,
+            "cpuMs": 171.852,
+            "sink": 767728768,
+            "memory": {
+              "rss": 96813056,
+              "heapTotal": 30433280,
+              "heapUsed": 18928448,
+              "external": 4918019,
+              "arrayBuffers": 1238656
+            }
+          },
+          {
+            "wallMs": 172.20402999999897,
+            "cpuMs": 172.248,
+            "sink": 767728768,
+            "memory": {
+              "rss": 96813056,
+              "heapTotal": 30433280,
+              "heapUsed": 16830120,
+              "external": 4918028,
+              "arrayBuffers": 1238665
+            }
+          },
+          {
+            "wallMs": 172.3451440000008,
+            "cpuMs": 172.39,
+            "sink": 767728768,
+            "memory": {
+              "rss": 96813056,
+              "heapTotal": 30433280,
+              "heapUsed": 14732256,
+              "external": 4918037,
+              "arrayBuffers": 1238674
+            }
+          },
+          {
+            "wallMs": 172.84982200000013,
+            "cpuMs": 172.905,
+            "sink": 767728768,
+            "memory": {
+              "rss": 96813056,
+              "heapTotal": 30433280,
+              "heapUsed": 12634024,
+              "external": 4918046,
+              "arrayBuffers": 1238683
+            }
+          },
+          {
+            "wallMs": 171.3648609999982,
+            "cpuMs": 171.407,
+            "sink": 767728768,
+            "memory": {
+              "rss": 96813056,
+              "heapTotal": 30433280,
+              "heapUsed": 18924168,
+              "external": 4918055,
+              "arrayBuffers": 1238692
+            }
+          },
+          {
+            "wallMs": 180.1054750000003,
+            "cpuMs": 180.177,
+            "sink": 767728768,
+            "memory": {
+              "rss": 96813056,
+              "heapTotal": 30433280,
+              "heapUsed": 16826912,
+              "external": 4918064,
+              "arrayBuffers": 1238701
+            }
+          },
+          {
+            "wallMs": 172.4994110000007,
+            "cpuMs": 172.554,
+            "sink": 767728768,
+            "memory": {
+              "rss": 96813056,
+              "heapTotal": 30433280,
+              "heapUsed": 14728832,
+              "external": 4918073,
+              "arrayBuffers": 1238710
+            }
+          },
+          {
+            "wallMs": 172.29277899999943,
+            "cpuMs": 172.322,
+            "sink": 767728768,
+            "memory": {
+              "rss": 96813056,
+              "heapTotal": 30433280,
+              "heapUsed": 21018208,
+              "external": 4918082,
+              "arrayBuffers": 1238719
+            }
+          },
+          {
+            "wallMs": 186.6081660000018,
+            "cpuMs": 186.649,
+            "sink": 767728768,
+            "memory": {
+              "rss": 96813056,
+              "heapTotal": 30433280,
+              "heapUsed": 18925624,
+              "external": 4918091,
+              "arrayBuffers": 1238728
+            }
+          },
+          {
+            "wallMs": 174.43351899999834,
+            "cpuMs": 174.481,
+            "sink": 767728768,
+            "memory": {
+              "rss": 96813056,
+              "heapTotal": 30433280,
+              "heapUsed": 16827008,
+              "external": 4918100,
+              "arrayBuffers": 1238737
+            }
+          },
+          {
+            "wallMs": 173.21212000000014,
+            "cpuMs": 173.235,
+            "sink": 767728768,
+            "memory": {
+              "rss": 96813056,
+              "heapTotal": 30433280,
+              "heapUsed": 14729144,
+              "external": 4918109,
+              "arrayBuffers": 1238746
+            }
+          },
+          {
+            "wallMs": 176.59164299999975,
+            "cpuMs": 176.632,
+            "sink": 767728768,
+            "memory": {
+              "rss": 96813056,
+              "heapTotal": 30433280,
+              "heapUsed": 21019128,
+              "external": 4918118,
+              "arrayBuffers": 1238755
+            }
+          },
+          {
+            "wallMs": 175.17067300000053,
+            "cpuMs": 175.172,
+            "sink": 767728768,
+            "memory": {
+              "rss": 96813056,
+              "heapTotal": 30433280,
+              "heapUsed": 18928824,
+              "external": 4918127,
+              "arrayBuffers": 1238764
+            }
+          },
+          {
+            "wallMs": 172.62536099999852,
+            "cpuMs": 172.65,
+            "sink": 767728768,
+            "memory": {
+              "rss": 96813056,
+              "heapTotal": 30433280,
+              "heapUsed": 16830208,
+              "external": 4918136,
+              "arrayBuffers": 1238773
+            }
+          },
+          {
+            "wallMs": 172.1874480000006,
+            "cpuMs": 172.234,
+            "sink": 767728768,
+            "memory": {
+              "rss": 96813056,
+              "heapTotal": 30433280,
+              "heapUsed": 14732344,
+              "external": 4918145,
+              "arrayBuffers": 1238782
+            }
+          },
+          {
+            "wallMs": 172.64206000000195,
+            "cpuMs": 172.669,
+            "sink": 767728768,
+            "memory": {
+              "rss": 96813056,
+              "heapTotal": 30433280,
+              "heapUsed": 21022328,
+              "external": 4918154,
+              "arrayBuffers": 1238791
+            }
+          }
+        ],
+        "A2": [
+          {
+            "wallMs": 173.85200500000064,
+            "cpuMs": 173.886,
+            "sink": 767728768,
+            "memory": {
+              "rss": 106196992,
+              "heapTotal": 35151872,
+              "heapUsed": 16849848,
+              "external": 4870412,
+              "arrayBuffers": 1191070
+            }
+          },
+          {
+            "wallMs": 173.78433799999948,
+            "cpuMs": 173.797,
+            "sink": 767728768,
+            "memory": {
+              "rss": 106196992,
+              "heapTotal": 35151872,
+              "heapUsed": 23139984,
+              "external": 4870421,
+              "arrayBuffers": 1191079
+            }
+          },
+          {
+            "wallMs": 175.40161799999987,
+            "cpuMs": 175.469,
+            "sink": 767728768,
+            "memory": {
+              "rss": 106196992,
+              "heapTotal": 35151872,
+              "heapUsed": 21042520,
+              "external": 4870430,
+              "arrayBuffers": 1191088
+            }
+          },
+          {
+            "wallMs": 174.42332899999928,
+            "cpuMs": 174.455,
+            "sink": 767728768,
+            "memory": {
+              "rss": 106196992,
+              "heapTotal": 35151872,
+              "heapUsed": 18944264,
+              "external": 4870439,
+              "arrayBuffers": 1191097
+            }
+          },
+          {
+            "wallMs": 185.14996500000052,
+            "cpuMs": 185.113,
+            "sink": 767728768,
+            "memory": {
+              "rss": 106196992,
+              "heapTotal": 35151872,
+              "heapUsed": 16846344,
+              "external": 4870448,
+              "arrayBuffers": 1191106
+            }
+          },
+          {
+            "wallMs": 172.1961850000007,
+            "cpuMs": 172.242,
+            "sink": 767728768,
+            "memory": {
+              "rss": 106196992,
+              "heapTotal": 35151872,
+              "heapUsed": 23135504,
+              "external": 4870457,
+              "arrayBuffers": 1191115
+            }
+          },
+          {
+            "wallMs": 172.91865900000084,
+            "cpuMs": 172.964,
+            "sink": 767728768,
+            "memory": {
+              "rss": 106196992,
+              "heapTotal": 35151872,
+              "heapUsed": 21037248,
+              "external": 4870466,
+              "arrayBuffers": 1191124
+            }
+          },
+          {
+            "wallMs": 173.39304800000173,
+            "cpuMs": 173.433,
+            "sink": 767728768,
+            "memory": {
+              "rss": 106196992,
+              "heapTotal": 35151872,
+              "heapUsed": 18939168,
+              "external": 4870475,
+              "arrayBuffers": 1191133
+            }
+          },
+          {
+            "wallMs": 187.3484869999993,
+            "cpuMs": 187.399,
+            "sink": 767728768,
+            "memory": {
+              "rss": 106196992,
+              "heapTotal": 35151872,
+              "heapUsed": 16841312,
+              "external": 4870484,
+              "arrayBuffers": 1191142
+            }
+          },
+          {
+            "wallMs": 175.822537,
+            "cpuMs": 175.871,
+            "sink": 767728768,
+            "memory": {
+              "rss": 106196992,
+              "heapTotal": 35151872,
+              "heapUsed": 23131472,
+              "external": 4870493,
+              "arrayBuffers": 1191151
+            }
+          },
+          {
+            "wallMs": 173.54071900000054,
+            "cpuMs": 173.552,
+            "sink": 767728768,
+            "memory": {
+              "rss": 106196992,
+              "heapTotal": 35151872,
+              "heapUsed": 21033000,
+              "external": 4870502,
+              "arrayBuffers": 1191160
+            }
+          },
+          {
+            "wallMs": 179.11256200000207,
+            "cpuMs": 179.145,
+            "sink": 767728768,
+            "memory": {
+              "rss": 106196992,
+              "heapTotal": 35151872,
+              "heapUsed": 18935240,
+              "external": 4870511,
+              "arrayBuffers": 1191169
+            }
+          },
+          {
+            "wallMs": 172.57228899999973,
+            "cpuMs": 172.609,
+            "sink": 767728768,
+            "memory": {
+              "rss": 106196992,
+              "heapTotal": 35151872,
+              "heapUsed": 16837448,
+              "external": 4870520,
+              "arrayBuffers": 1191178
+            }
+          },
+          {
+            "wallMs": 176.25635899999907,
+            "cpuMs": 176.321,
+            "sink": 767728768,
+            "memory": {
+              "rss": 106196992,
+              "heapTotal": 35151872,
+              "heapUsed": 23127680,
+              "external": 4870529,
+              "arrayBuffers": 1191187
+            }
+          },
+          {
+            "wallMs": 175.28537400000278,
+            "cpuMs": 175.36,
+            "sink": 767728768,
+            "memory": {
+              "rss": 106196992,
+              "heapTotal": 35151872,
+              "heapUsed": 21029992,
+              "external": 4870538,
+              "arrayBuffers": 1191196
+            }
+          },
+          {
+            "wallMs": 175.92380799999955,
+            "cpuMs": 175.966,
+            "sink": 767728768,
+            "memory": {
+              "rss": 106196992,
+              "heapTotal": 35151872,
+              "heapUsed": 18931840,
+              "external": 4870547,
+              "arrayBuffers": 1191205
+            }
+          },
+          {
+            "wallMs": 176.13245400000233,
+            "cpuMs": 176.193,
+            "sink": 767728768,
+            "memory": {
+              "rss": 106196992,
+              "heapTotal": 35151872,
+              "heapUsed": 16833904,
+              "external": 4870556,
+              "arrayBuffers": 1191214
+            }
+          },
+          {
+            "wallMs": 176.85167700000238,
+            "cpuMs": 176.872,
+            "sink": 767728768,
+            "memory": {
+              "rss": 106196992,
+              "heapTotal": 35151872,
+              "heapUsed": 23124064,
+              "external": 4870565,
+              "arrayBuffers": 1191223
+            }
+          },
+          {
+            "wallMs": 194.1194770000002,
+            "cpuMs": 194.192,
+            "sink": 767728768,
+            "memory": {
+              "rss": 106196992,
+              "heapTotal": 35151872,
+              "heapUsed": 21025880,
+              "external": 4870574,
+              "arrayBuffers": 1191232
+            }
+          },
+          {
+            "wallMs": 185.24974999999904,
+            "cpuMs": 185.305,
+            "sink": 767728768,
+            "memory": {
+              "rss": 106196992,
+              "heapTotal": 35151872,
+              "heapUsed": 18927160,
+              "external": 4870583,
+              "arrayBuffers": 1191241
+            }
+          }
+        ],
+        "B": [
+          {
+            "wallMs": 172.2596280000016,
+            "cpuMs": 172.319,
+            "sink": 767728768,
+            "memory": {
+              "rss": 97730560,
+              "heapTotal": 34889728,
+              "heapUsed": 22057360,
+              "external": 4762796,
+              "arrayBuffers": 1083454
+            }
+          },
+          {
+            "wallMs": 172.7709130000003,
+            "cpuMs": 172.826,
+            "sink": 767728768,
+            "memory": {
+              "rss": 97730560,
+              "heapTotal": 34889728,
+              "heapUsed": 19959328,
+              "external": 4762805,
+              "arrayBuffers": 1083463
+            }
+          },
+          {
+            "wallMs": 174.36272400000053,
+            "cpuMs": 174.299,
+            "sink": 767728768,
+            "memory": {
+              "rss": 97730560,
+              "heapTotal": 34889728,
+              "heapUsed": 17861360,
+              "external": 4762814,
+              "arrayBuffers": 1083472
+            }
+          },
+          {
+            "wallMs": 178.37760499999968,
+            "cpuMs": 178.436,
+            "sink": 767728768,
+            "memory": {
+              "rss": 97730560,
+              "heapTotal": 34889728,
+              "heapUsed": 15762856,
+              "external": 4762823,
+              "arrayBuffers": 1083481
+            }
+          },
+          {
+            "wallMs": 194.0934500000003,
+            "cpuMs": 194.134,
+            "sink": 767728768,
+            "memory": {
+              "rss": 97730560,
+              "heapTotal": 34889728,
+              "heapUsed": 22052464,
+              "external": 4762832,
+              "arrayBuffers": 1083490
+            }
+          },
+          {
+            "wallMs": 172.20511199999964,
+            "cpuMs": 172.212,
+            "sink": 767728768,
+            "memory": {
+              "rss": 97730560,
+              "heapTotal": 34889728,
+              "heapUsed": 19954136,
+              "external": 4762841,
+              "arrayBuffers": 1083499
+            }
+          },
+          {
+            "wallMs": 172.0771420000001,
+            "cpuMs": 172.099,
+            "sink": 767728768,
+            "memory": {
+              "rss": 97730560,
+              "heapTotal": 34889728,
+              "heapUsed": 17856272,
+              "external": 4762850,
+              "arrayBuffers": 1083508
+            }
+          },
+          {
+            "wallMs": 171.47492600000078,
+            "cpuMs": 171.514,
+            "sink": 767728768,
+            "memory": {
+              "rss": 97730560,
+              "heapTotal": 34889728,
+              "heapUsed": 15758040,
+              "external": 4762859,
+              "arrayBuffers": 1083517
+            }
+          },
+          {
+            "wallMs": 172.13715500000035,
+            "cpuMs": 172.15,
+            "sink": 767728768,
+            "memory": {
+              "rss": 97730560,
+              "heapTotal": 34889728,
+              "heapUsed": 22048184,
+              "external": 4762868,
+              "arrayBuffers": 1083526
+            }
+          },
+          {
+            "wallMs": 174.59612099999867,
+            "cpuMs": 174.62,
+            "sink": 767728768,
+            "memory": {
+              "rss": 97730560,
+              "heapTotal": 34889728,
+              "heapUsed": 19950928,
+              "external": 4762877,
+              "arrayBuffers": 1083535
+            }
+          },
+          {
+            "wallMs": 174.3450989999983,
+            "cpuMs": 174.411,
+            "sink": 767728768,
+            "memory": {
+              "rss": 97730560,
+              "heapTotal": 34889728,
+              "heapUsed": 17852848,
+              "external": 4762886,
+              "arrayBuffers": 1083544
+            }
+          },
+          {
+            "wallMs": 173.48519800000213,
+            "cpuMs": 173.457,
+            "sink": 767728768,
+            "memory": {
+              "rss": 97730560,
+              "heapTotal": 34889728,
+              "heapUsed": 24142224,
+              "external": 4762895,
+              "arrayBuffers": 1083553
+            }
+          },
+          {
+            "wallMs": 173.6205639999971,
+            "cpuMs": 173.667,
+            "sink": 767728768,
+            "memory": {
+              "rss": 97730560,
+              "heapTotal": 34889728,
+              "heapUsed": 22049640,
+              "external": 4762904,
+              "arrayBuffers": 1083562
+            }
+          },
+          {
+            "wallMs": 171.60012800000186,
+            "cpuMs": 171.636,
+            "sink": 767728768,
+            "memory": {
+              "rss": 97730560,
+              "heapTotal": 34889728,
+              "heapUsed": 19951024,
+              "external": 4762913,
+              "arrayBuffers": 1083571
+            }
+          },
+          {
+            "wallMs": 177.63548599999922,
+            "cpuMs": 177.699,
+            "sink": 767728768,
+            "memory": {
+              "rss": 97730560,
+              "heapTotal": 34889728,
+              "heapUsed": 17853160,
+              "external": 4762922,
+              "arrayBuffers": 1083580
+            }
+          },
+          {
+            "wallMs": 174.02197299999898,
+            "cpuMs": 174.098,
+            "sink": 767728768,
+            "memory": {
+              "rss": 97730560,
+              "heapTotal": 34889728,
+              "heapUsed": 24143144,
+              "external": 4762931,
+              "arrayBuffers": 1083589
+            }
+          },
+          {
+            "wallMs": 171.76828599999862,
+            "cpuMs": 171.815,
+            "sink": 767728768,
+            "memory": {
+              "rss": 97730560,
+              "heapTotal": 34889728,
+              "heapUsed": 22052840,
+              "external": 4762940,
+              "arrayBuffers": 1083598
+            }
+          },
+          {
+            "wallMs": 171.97511600000144,
+            "cpuMs": 172.023,
+            "sink": 767728768,
+            "memory": {
+              "rss": 97730560,
+              "heapTotal": 34889728,
+              "heapUsed": 19954224,
+              "external": 4762949,
+              "arrayBuffers": 1083607
+            }
+          },
+          {
+            "wallMs": 192.7853099999993,
+            "cpuMs": 192.808,
+            "sink": 767728768,
+            "memory": {
+              "rss": 97730560,
+              "heapTotal": 34889728,
+              "heapUsed": 17856360,
+              "external": 4762958,
+              "arrayBuffers": 1083616
+            }
+          },
+          {
+            "wallMs": 172.29738800000268,
+            "cpuMs": 172.33,
+            "sink": 767728768,
+            "memory": {
+              "rss": 97730560,
+              "heapTotal": 34889728,
+              "heapUsed": 24146344,
+              "external": 4762967,
+              "arrayBuffers": 1083625
+            }
+          }
+        ],
+        "F": [
+          {
+            "wallMs": 209.77441900000122,
+            "cpuMs": 209.818,
+            "sink": 767728768,
+            "memory": {
+              "rss": 97734656,
+              "heapTotal": 31219712,
+              "heapUsed": 20466576,
+              "external": 4917983,
+              "arrayBuffers": 1238620
+            }
+          },
+          {
+            "wallMs": 167.55004100000042,
+            "cpuMs": 167.594,
+            "sink": 767728768,
+            "memory": {
+              "rss": 97734656,
+              "heapTotal": 31219712,
+              "heapUsed": 15321080,
+              "external": 4917992,
+              "arrayBuffers": 1238629
+            }
+          },
+          {
+            "wallMs": 172.7906669999993,
+            "cpuMs": 172.826,
+            "sink": 767728768,
+            "memory": {
+              "rss": 97734656,
+              "heapTotal": 31219712,
+              "heapUsed": 17894936,
+              "external": 4918001,
+              "arrayBuffers": 1238638
+            }
+          },
+          {
+            "wallMs": 168.45192099999986,
+            "cpuMs": 168.486,
+            "sink": 767728768,
+            "memory": {
+              "rss": 97734656,
+              "heapTotal": 31219712,
+              "heapUsed": 20469352,
+              "external": 4918010,
+              "arrayBuffers": 1238647
+            }
+          },
+          {
+            "wallMs": 168.1885940000011,
+            "cpuMs": 168.218,
+            "sink": 767728768,
+            "memory": {
+              "rss": 97734656,
+              "heapTotal": 31219712,
+              "heapUsed": 15323752,
+              "external": 4918019,
+              "arrayBuffers": 1238656
+            }
+          },
+          {
+            "wallMs": 167.6814749999994,
+            "cpuMs": 167.726,
+            "sink": 767728768,
+            "memory": {
+              "rss": 97734656,
+              "heapTotal": 31219712,
+              "heapUsed": 17897424,
+              "external": 4918028,
+              "arrayBuffers": 1238665
+            }
+          },
+          {
+            "wallMs": 169.2817130000003,
+            "cpuMs": 169.331,
+            "sink": 767728768,
+            "memory": {
+              "rss": 97734656,
+              "heapTotal": 31219712,
+              "heapUsed": 20471840,
+              "external": 4918037,
+              "arrayBuffers": 1238674
+            }
+          },
+          {
+            "wallMs": 171.34284200000002,
+            "cpuMs": 171.287,
+            "sink": 767728768,
+            "memory": {
+              "rss": 97734656,
+              "heapTotal": 31219712,
+              "heapUsed": 15326152,
+              "external": 4918046,
+              "arrayBuffers": 1238683
+            }
+          },
+          {
+            "wallMs": 169.88535500000216,
+            "cpuMs": 169.94,
+            "sink": 767728768,
+            "memory": {
+              "rss": 97734656,
+              "heapTotal": 31219712,
+              "heapUsed": 17900080,
+              "external": 4918055,
+              "arrayBuffers": 1238692
+            }
+          },
+          {
+            "wallMs": 167.32113299999764,
+            "cpuMs": 167.353,
+            "sink": 767728768,
+            "memory": {
+              "rss": 97734656,
+              "heapTotal": 31219712,
+              "heapUsed": 20474496,
+              "external": 4918064,
+              "arrayBuffers": 1238701
+            }
+          },
+          {
+            "wallMs": 181.17598499999804,
+            "cpuMs": 180.761,
+            "sink": 767728768,
+            "memory": {
+              "rss": 97734656,
+              "heapTotal": 31219712,
+              "heapUsed": 15360712,
+              "external": 4918073,
+              "arrayBuffers": 1238710
+            }
+          },
+          {
+            "wallMs": 170.6914429999997,
+            "cpuMs": 170.644,
+            "sink": 767728768,
+            "memory": {
+              "rss": 97734656,
+              "heapTotal": 31219712,
+              "heapUsed": 17934848,
+              "external": 4918082,
+              "arrayBuffers": 1238719
+            }
+          },
+          {
+            "wallMs": 167.4141720000007,
+            "cpuMs": 167.421,
+            "sink": 767728768,
+            "memory": {
+              "rss": 97734656,
+              "heapTotal": 31219712,
+              "heapUsed": 20509088,
+              "external": 4918091,
+              "arrayBuffers": 1238728
+            }
+          },
+          {
+            "wallMs": 167.89816299999802,
+            "cpuMs": 167.943,
+            "sink": 767728768,
+            "memory": {
+              "rss": 97734656,
+              "heapTotal": 31219712,
+              "heapUsed": 15331208,
+              "external": 4918100,
+              "arrayBuffers": 1238737
+            }
+          },
+          {
+            "wallMs": 177.14297299999816,
+            "cpuMs": 177.182,
+            "sink": 767728768,
+            "memory": {
+              "rss": 97734656,
+              "heapTotal": 31219712,
+              "heapUsed": 17904880,
+              "external": 4918109,
+              "arrayBuffers": 1238746
+            }
+          },
+          {
+            "wallMs": 172.7897329999978,
+            "cpuMs": 172.852,
+            "sink": 767728768,
+            "memory": {
+              "rss": 97734656,
+              "heapTotal": 31219712,
+              "heapUsed": 20479296,
+              "external": 4918118,
+              "arrayBuffers": 1238755
+            }
+          },
+          {
+            "wallMs": 167.95622000000003,
+            "cpuMs": 167.969,
+            "sink": 767728768,
+            "memory": {
+              "rss": 97734656,
+              "heapTotal": 31219712,
+              "heapUsed": 15333608,
+              "external": 4918127,
+              "arrayBuffers": 1238764
+            }
+          },
+          {
+            "wallMs": 169.3088859999989,
+            "cpuMs": 169.344,
+            "sink": 767728768,
+            "memory": {
+              "rss": 97734656,
+              "heapTotal": 31219712,
+              "heapUsed": 17907280,
+              "external": 4918136,
+              "arrayBuffers": 1238773
+            }
+          },
+          {
+            "wallMs": 167.693682000001,
+            "cpuMs": 167.736,
+            "sink": 767728768,
+            "memory": {
+              "rss": 97734656,
+              "heapTotal": 31219712,
+              "heapUsed": 20481696,
+              "external": 4918145,
+              "arrayBuffers": 1238782
+            }
+          },
+          {
+            "wallMs": 194.58887699999832,
+            "cpuMs": 194.619,
+            "sink": 767728768,
+            "memory": {
+              "rss": 97734656,
+              "heapTotal": 31219712,
+              "heapUsed": 15336008,
+              "external": 4918154,
+              "arrayBuffers": 1238791
+            }
+          }
+        ],
+        "R": [
+          {
+            "wallMs": 160.87418999999863,
+            "cpuMs": 160.933,
+            "sink": 767728768,
+            "memory": {
+              "rss": 103346176,
+              "heapTotal": 35151872,
+              "heapUsed": 24307832,
+              "external": 4877324,
+              "arrayBuffers": 1197982
+            }
+          },
+          {
+            "wallMs": 158.15257699999893,
+            "cpuMs": 158.188,
+            "sink": 767728768,
+            "memory": {
+              "rss": 103346176,
+              "heapTotal": 35151872,
+              "heapUsed": 19194240,
+              "external": 4877333,
+              "arrayBuffers": 1197991
+            }
+          },
+          {
+            "wallMs": 181.03947799999878,
+            "cpuMs": 181.071,
+            "sink": 767728768,
+            "memory": {
+              "rss": 103346176,
+              "heapTotal": 35151872,
+              "heapUsed": 21768560,
+              "external": 4877342,
+              "arrayBuffers": 1198000
+            }
+          },
+          {
+            "wallMs": 156.93143899999995,
+            "cpuMs": 156.954,
+            "sink": 767728768,
+            "memory": {
+              "rss": 103346176,
+              "heapTotal": 35151872,
+              "heapUsed": 24342800,
+              "external": 4877351,
+              "arrayBuffers": 1198009
+            }
+          },
+          {
+            "wallMs": 172.02573499999926,
+            "cpuMs": 172.097,
+            "sink": 767728768,
+            "memory": {
+              "rss": 103346176,
+              "heapTotal": 35151872,
+              "heapUsed": 19196912,
+              "external": 4877360,
+              "arrayBuffers": 1198018
+            }
+          },
+          {
+            "wallMs": 156.75783500000034,
+            "cpuMs": 156.8,
+            "sink": 767728768,
+            "memory": {
+              "rss": 103346176,
+              "heapTotal": 35151872,
+              "heapUsed": 21771048,
+              "external": 4877369,
+              "arrayBuffers": 1198027
+            }
+          },
+          {
+            "wallMs": 156.76383899999928,
+            "cpuMs": 156.766,
+            "sink": 767728768,
+            "memory": {
+              "rss": 103346176,
+              "heapTotal": 35151872,
+              "heapUsed": 24345288,
+              "external": 4877378,
+              "arrayBuffers": 1198036
+            }
+          },
+          {
+            "wallMs": 157.15026500000022,
+            "cpuMs": 157.197,
+            "sink": 767728768,
+            "memory": {
+              "rss": 103346176,
+              "heapTotal": 35151872,
+              "heapUsed": 19199312,
+              "external": 4877387,
+              "arrayBuffers": 1198045
+            }
+          },
+          {
+            "wallMs": 159.91667199999938,
+            "cpuMs": 159.799,
+            "sink": 767728768,
+            "memory": {
+              "rss": 103346176,
+              "heapTotal": 35151872,
+              "heapUsed": 21773704,
+              "external": 4877396,
+              "arrayBuffers": 1198054
+            }
+          },
+          {
+            "wallMs": 157.14127200000075,
+            "cpuMs": 157.144,
+            "sink": 767728768,
+            "memory": {
+              "rss": 103346176,
+              "heapTotal": 35151872,
+              "heapUsed": 24347944,
+              "external": 4877405,
+              "arrayBuffers": 1198063
+            }
+          },
+          {
+            "wallMs": 162.29835000000094,
+            "cpuMs": 162.325,
+            "sink": 767728768,
+            "memory": {
+              "rss": 103346176,
+              "heapTotal": 35151872,
+              "heapUsed": 19201968,
+              "external": 4877414,
+              "arrayBuffers": 1198072
+            }
+          },
+          {
+            "wallMs": 158.11366400000043,
+            "cpuMs": 158.14,
+            "sink": 767728768,
+            "memory": {
+              "rss": 103346176,
+              "heapTotal": 35151872,
+              "heapUsed": 21776104,
+              "external": 4877423,
+              "arrayBuffers": 1198081
+            }
+          },
+          {
+            "wallMs": 172.5220679999984,
+            "cpuMs": 172.553,
+            "sink": 767728768,
+            "memory": {
+              "rss": 103346176,
+              "heapTotal": 35151872,
+              "heapUsed": 24350344,
+              "external": 4877432,
+              "arrayBuffers": 1198090
+            }
+          },
+          {
+            "wallMs": 158.52308900000207,
+            "cpuMs": 158.516,
+            "sink": 767728768,
+            "memory": {
+              "rss": 103346176,
+              "heapTotal": 35151872,
+              "heapUsed": 19172464,
+              "external": 4877441,
+              "arrayBuffers": 1198099
+            }
+          },
+          {
+            "wallMs": 159.88236700000198,
+            "cpuMs": 159.937,
+            "sink": 767728768,
+            "memory": {
+              "rss": 103346176,
+              "heapTotal": 35151872,
+              "heapUsed": 21746136,
+              "external": 4877450,
+              "arrayBuffers": 1198108
+            }
+          },
+          {
+            "wallMs": 158.23969800000123,
+            "cpuMs": 158.294,
+            "sink": 767728768,
+            "memory": {
+              "rss": 103346176,
+              "heapTotal": 35151872,
+              "heapUsed": 24320552,
+              "external": 4877459,
+              "arrayBuffers": 1198117
+            }
+          },
+          {
+            "wallMs": 156.84176099999968,
+            "cpuMs": 156.884,
+            "sink": 767728768,
+            "memory": {
+              "rss": 103346176,
+              "heapTotal": 35151872,
+              "heapUsed": 19174864,
+              "external": 4877468,
+              "arrayBuffers": 1198126
+            }
+          },
+          {
+            "wallMs": 156.58458900000187,
+            "cpuMs": 156.573,
+            "sink": 767728768,
+            "memory": {
+              "rss": 103346176,
+              "heapTotal": 35151872,
+              "heapUsed": 21748536,
+              "external": 4877477,
+              "arrayBuffers": 1198135
+            }
+          },
+          {
+            "wallMs": 165.3258879999994,
+            "cpuMs": 165.382,
+            "sink": 767728768,
+            "memory": {
+              "rss": 103346176,
+              "heapTotal": 35151872,
+              "heapUsed": 24322952,
+              "external": 4877486,
+              "arrayBuffers": 1198144
+            }
+          },
+          {
+            "wallMs": 186.39702500000203,
+            "cpuMs": 186.449,
+            "sink": 767728768,
+            "memory": {
+              "rss": 103346176,
+              "heapTotal": 35151872,
+              "heapUsed": 19209168,
+              "external": 4877495,
+              "arrayBuffers": 1198153
+            }
+          }
+        ]
+      },
+      "ratios": {
+        "A2/A": {
+          "wallMedian": 0.9938986135695311,
+          "wallCI95": [
+            0.9819491283425548,
+            0.9967752040607866
+          ],
+          "cpuMedian": 0.9941019819022567,
+          "cpuCI95": [
+            0.9819241294144676,
+            0.996818493516438
+          ]
+        },
+        "B/A": {
+          "wallMedian": 1.001778950423541,
+          "wallCI95": [
+            0.994597394498786,
+            1.0113922061210836
+          ],
+          "cpuMedian": 1.0018290216298622,
+          "cpuCI95": [
+            0.995016393979627,
+            1.0113325729282145
+          ]
+        },
+        "B/A2": {
+          "wallMedian": 1.006972391643776,
+          "wallCI95": [
+            1.002419254016558,
+            1.0182966590553115
+          ],
+          "cpuMedian": 1.007171126604699,
+          "cpuCI95": [
+            1.0026001903409103,
+            1.0183347430838303
+          ]
+        },
+        "B/F": {
+          "wallMedian": 0.9838255418110837,
+          "wallCI95": [
+            0.9717563223047967,
+            0.9919515198699989
+          ],
+          "cpuMedian": 0.983849479254587,
+          "cpuCI95": [
+            0.9718387445671216,
+            0.9921960581110091
+          ]
+        },
+        "R/A": {
+          "wallMedian": 1.090850510106646,
+          "wallCI95": [
+            1.0731848603041083,
+            1.1001341017977886
+          ],
+          "cpuMedian": 1.090880169928999,
+          "cpuCI95": [
+            1.07363429248142,
+            1.100320478148197
+          ]
+        },
+        "R/A2": {
+          "wallMedian": 1.1032051233084563,
+          "wallCI95": [
+            1.0885051040634504,
+            1.11537375522651
+          ],
+          "cpuMedian": 1.103305195060286,
+          "cpuCI95": [
+            1.0884593153458577,
+            1.1157469988689974
+          ]
+        },
+        "R/B": {
+          "wallMedian": 1.0961937899112204,
+          "wallCI95": [
+            1.0794553890793928,
+            1.09913940237232
+          ],
+          "cpuMedian": 1.0960147221443932,
+          "cpuCI95": [
+            1.080029258383314,
+            1.0992577780116426
+          ]
+        },
+        "R/F": {
+          "wallMedian": 1.07027448310591,
+          "wallCI95": [
+            1.05928017814417,
+            1.0805566426644648
+          ],
+          "cpuMedian": 1.0701692116923514,
+          "cpuCI95": [
+            1.059465616005448,
+            1.0808585477620483
+          ]
+        }
+      }
+    }
+  }
+}

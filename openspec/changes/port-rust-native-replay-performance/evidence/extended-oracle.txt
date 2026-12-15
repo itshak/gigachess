@@ -1,0 +1,10 @@
+{
+  backranks: 960,
+  positions: 2880,
+  transitions: 67110,
+  castles: 3822,
+  adversarial: 2482,
+  oraclePositions: 6081,
+  oracleTransitions: 125585,
+  realGamePositions: 719
+}

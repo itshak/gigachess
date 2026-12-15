@@ -21,10 +21,12 @@ function* backranks(){
 function rank(cells){let out='',gap=0;for(const c of cells){if(!c)gap++;else{if(gap)out+=gap;gap=0;out+=c;}}return out+(gap?gap:'');}
 let positions=0,transitions=0,castles=0;
 const oracle=process.env.BOARD96_ORACLE,inputs=[],outputs=[],labels=[];
+let oracleTransitions=0,realGamePositions=0;
 const hex=b=>Buffer.from(b).toString('hex');
 function verifyRust(b,fen){
  if(!oracle)return;
  const moves=[...b.legalMoves()];if(b.isLegal(65535))moves.push(65535);moves.sort((a,b)=>a-b);
+ oracleTransitions+=moves.length;
  inputs.push(hex(b.toBinary()));labels.push(fen);
  const c=b.clone();let line='';
  for(const word of moves){b.copyInto(c);c.playTrusted(word);line+=word.toString(16).padStart(4,'0')+':'+hex(c.toBinary())+';';}
@@ -71,6 +73,24 @@ if(oracle){
    let b;try{b=Board96.fromFen(fen);}catch{continue;}
    verifyRust(b,fen);adversarial++;
  }
+ // Add a deterministic multi-ply sequence from the actual CC0 real corpus.
+ if(process.env.BOARD96_ORACLE_EXTENDED==='1'){
+  const {realCorpus}=await import('../bench/compact-core/real-corpus.mjs');
+  const {games}=await realCorpus(256);
+  for(const words of games.slice(0,12)){
+   const b=Board96.fromFen();
+   for(const word of words){
+    verifyRust(b,b.toFen());realGamePositions++;
+    const prior=b.toBinary(),undo=b.clone(),san=b.toSan(word);
+    assert.equal(b.parseSan(san),word);assert.equal(b.parseUci(b.toUci(word)),word);
+    b.makeMove(word,undo);const after=b.toBinary();
+    b.unmakeMove(undo);assert.deepEqual(b.toBinary(),prior);
+    b.playTrusted(word);assert.deepEqual(b.toBinary(),after);
+   }
+   verifyRust(b,b.toFen());realGamePositions++;
+  }
+  assert(oracleTransitions>=68000);
+ }
  const p=spawnSync(oracle,[],{input:inputs.join('\n')+'\n',encoding:'utf8',maxBuffer:80*1024*1024});
  assert.equal(p.status,0,p.stderr);
  const rows=p.stdout.trimEnd().split('\n');assert.equal(rows.length,outputs.length);
@@ -81,4 +101,4 @@ if(oracle){
  }
  assert.equal(differences.length,0,JSON.stringify(differences.slice(0,5),null,2));
 }
-console.log({backranks:count,positions,transitions,castles,adversarial,oraclePositions:inputs.length});
+console.log({backranks:count,positions,transitions,castles,adversarial,oraclePositions:inputs.length,oracleTransitions,realGamePositions});

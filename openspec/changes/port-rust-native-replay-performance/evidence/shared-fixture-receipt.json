@@ -1,0 +1,41 @@
+{
+  "rust": "76dab009047e4e852b204f230fa4eb25ac49e82c",
+  "fixtures": [
+    {
+      "file": "board96-v1.tsv",
+      "jsSHA256": "821d1c954933ee6c68914caba1ca38e6c10baedb5586f9b2be8a14b6d0e51c3f",
+      "rustSHA256": "821d1c954933ee6c68914caba1ca38e6c10baedb5586f9b2be8a14b6d0e51c3f",
+      "byteEqual": true
+    },
+    {
+      "file": "replay-state-v1.tsv",
+      "jsSHA256": "5719b181cae3a7f5399886ad28607f2d6f0787930e6a64d1e6086f18b87d85a3",
+      "rustSHA256": "5719b181cae3a7f5399886ad28607f2d6f0787930e6a64d1e6086f18b87d85a3",
+      "byteEqual": true
+    },
+    {
+      "file": "explicit-variant-v1.tsv",
+      "jsSHA256": "7abb4169487ddef28cc8dfeb68a6954b560c222eae17cfde8b396b19a93be65d",
+      "rustSHA256": "7abb4169487ddef28cc8dfeb68a6954b560c222eae17cfde8b396b19a93be65d",
+      "byteEqual": true
+    },
+    {
+      "file": "move-event-v1.tsv",
+      "jsSHA256": "b4f7c84e040057feeba698398b2773dae1de035560932d8f4e8cc1e9a73de21e",
+      "rustSHA256": "b4f7c84e040057feeba698398b2773dae1de035560932d8f4e8cc1e9a73de21e",
+      "byteEqual": true
+    },
+    {
+      "file": "native-geometry-v1.tsv",
+      "jsSHA256": "099818cb6750a0c4ef5993d4b9b12b6e25766d9c5b1954da497a0f101b53f5be",
+      "rustSHA256": "099818cb6750a0c4ef5993d4b9b12b6e25766d9c5b1954da497a0f101b53f5be",
+      "byteEqual": true
+    },
+    {
+      "file": "native-geometry-see-v1.tsv",
+      "jsSHA256": "e7dc6cb87d5cec4b3b4c6b78f8a8daf6031f349cbd461b960217c82596e20f74",
+      "rustSHA256": "e7dc6cb87d5cec4b3b4c6b78f8a8daf6031f349cbd461b960217c82596e20f74",
+      "byteEqual": true
+    }
+  ]
+}

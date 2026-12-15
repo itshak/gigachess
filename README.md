@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>High-performance pure JavaScript/TypeScript chess library.</strong>
-  <br>Board96 in 0.7.0; versioned 0.6.0 benchmarks reached up to 164× chess.js and 13× chessops perft throughput.<br>
+  <br>Native Board96 · Rust interoperability · high-throughput checked and trusted replay.<br>
   Full chess rules. Zero runtime dependencies. No WebAssembly.
 </p>
 
@@ -29,8 +29,17 @@ accessibility-focused chess apps.
 
 [Migration and API examples](docs/MIGRATION-v0.8.0.md) ·
 [Qualification evidence](openspec/changes/port-rust-native-replay-performance/implementation-progress.md).
-This branch is unpublished; the following competitor tables remain historical
-until exact 0.8.0 qualification is complete.
+This branch is unpublished. On one million real source records (67.5 million
+plies), checked endpoint replay achieved 1.16× and trusted endpoint replay
+2.20–2.34× throughput versus published 0.7.1. Certified position observation
+achieved 14.33–17.31× versus the candidate's full-snapshot control (same logical
+output; admission excluded; three measured blocks).
+
+![Certified logical-position observation](assets/benchmark-080-projection.svg)
+
+[Complete candidate benchmark tables, including losses and methodology](docs/BENCHMARKS-v0.8.0.md).
+The historical 0.6.0 tables below are not 0.8.0 measurements. Final engineering
+acceptance is pending.
 
 ## Measured performance
 

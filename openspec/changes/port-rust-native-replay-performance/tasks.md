@@ -1,6 +1,6 @@
 ## 1. Baseline and correctness inventory
 
-- [ ] 1.1 Verify published npm 0.7.1 integrity, gitHead, tag, current main and Rust exact pins; record install receipts, toolchain versions and source diff.
+- [x] 1.1 Verify published npm 0.7.1 integrity, gitHead, tag, current main and Rust exact pins; record install receipts, toolchain versions and source diff.
 - [ ] 1.2 Read audit.md, full Rust GC050-001–018 findings, release commits, shared specs and research dossiers; complete release-by-release ledger with source locations, JS applicability, independent repro, disposition and tests, including non-release fixes.
 - [ ] 1.3 Reconcile explicit variant branch acce4f3 and historical native-only OpenSpec without rewriting prior acceptance; verify exact fixtures and unresolved downstream tasks.
 - [ ] 1.4 Freeze same-scope npm/source A/A2 baseline, 24 official gates, real corpus manifests and raw output signatures; verify package root/core/fast and independent oracles.
@@ -14,7 +14,7 @@
 - [x] 2.5 Fix checked packed byte conversion and strict moves2 SAN export (GC050-004/005), odd lengths and odd offsets, detached/shared/resizable buffer policy, malformed-first vs trailing error precedence; verify exact errors and no partial success.
 - [ ] 2.6 Audit GC050-006/007 movetext grammar and error scope, attached annotations/numbers, zero castles, NAG, nested variation/comments, malformed delimiters; verify strict mainline parity, existing tolerant PGN/adapter contract, complete tree annotation preservation.
 - [ ] 2.7 Reconcile every remaining GC050 review finding, debug/ownership and logical vs cached equality, hypothetical occupancy and package provenance; record explicit JS-specific fixes or justified not-applicable verdicts.
-- [ ] 2.8 Run npm test/typecheck/build, extended perft/movegen, all 960 starts and independent multi-ply 68K+ oracle, per-ply Board96/FEN/SAN/UCI/key/checkers/undo and random differential. Record exact correctness-only checkpoint, zero unresolved factual mismatch.
+- [x] 2.8 Run npm test/typecheck/build, extended perft/movegen, all 960 starts and independent multi-ply 68K+ oracle, per-ply Board96/FEN/SAN/UCI/key/checkers/undo and random differential. Record exact correctness-only checkpoint, zero unresolved factual mismatch.
 
 ## 3. Shared native primitives
 
@@ -34,7 +34,7 @@
 - [x] 4.5 Isolate demand-specific hash/checker work with private state, explicit refresh and fresh legality where needed; test every cache-dependent boundary, lazy table readiness and no stale public Board. Reject if gains do not justify complexity.
 - [x] 4.6 Implement checked single-pass chain lane and full-record observer with checked tail/minimal tail, cancellation and error staging; compare prefix-only vs same-scope full validation, malformed suffix and atomic/AbortSignal equivalent tests.
 - [x] 4.7 Evaluate Rust checked-plane negative result as a control only if useful; do not adopt without independent JS evidence. Preserve adverse/inconclusive arms and all raw A/A2/B samples.
-- [ ] 4.8 Promote winning arms from real-256 to 25K then 100K; compare exact integrated candidate with constituent controls and published package; million bulk projection for qualified finalists.
+- [x] 4.8 Promote winning arms from real-256 to 25K then 100K; compare exact integrated candidate with constituent controls and published package; million bulk projection for qualified finalists.
 
 ## 5. Notation and actual consumers
 
@@ -46,10 +46,12 @@
 
 ## 6. Integrated qualification and independent review
 
-- [ ] 6.1 Run exact candidate correctness matrix (Node22/24, Linux x64/ARM64, Windows, macOS ARM64, Chromium/Firefox/WebKit, Bun/Deno where supported); capture failures and unavailable runners.
+- [x] 6.1 Run exact candidate correctness matrix (Node22/24, Linux x64/ARM64, Windows, macOS ARM64, Chromium/Firefox/WebKit, Bun/Deno where supported); capture failures and unavailable runners.
 - [ ] 6.2 Run calibrated paired benchmarks with 30 shuffled blocks, cold/warm, CPU/wall, p50/p95, CI, GC/heap/RSS/bundle, official 24 gates and complete existing primitive regression controls; use same scope and digest, report all losses.
 - [ ] 6.3 Run pinned competitor and representative consumer tests with matching semantics and clean installed tarball; record declarations, exports, startup, zero deps and provenance; distinguish WASM and cached results.
 - [ ] 6.4 Review exact final source and benchmark manifests independently; disposition every hypothesis and correctness item, no unresolved rule/ownership defects, explicit owner decision for any residual performance exception.
 - [ ] 6.5 Prepare API/semver/migration/changelog and synchronized shared fixture updates, downstream handoff and rollback plan; no merge/tag/npm publish without explicit separate authorization.
 
 Evidence and remaining composite-task dispositions: [final qualification handoff](final-qualification-handoff.md). Checked items do not imply final release acceptance.
+
+Current completed-evidence and residual-exception disposition: [final remediation checkpoint](final-remediation-checkpoint.md) and [GC050-001–018](gc050-final-disposition.md).

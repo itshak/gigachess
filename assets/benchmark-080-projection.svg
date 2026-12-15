@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 260" role="img" aria-labelledby="title desc">
+<title id="title">Certified logical-position observation on one million real source records</title>
+<desc id="desc">Linux x64 full snapshot 92.54 seconds, projection 5.35 seconds, 17.31 times faster. Linux ARM64 full snapshot 62.76 seconds, projection 4.38 seconds, 14.33 times faster. Admission excluded, three measured blocks, identical logical output and endpoints.</desc>
+<rect width="720" height="260" rx="10" fill="#f8fafc"/>
+<g font-family="system-ui,sans-serif" fill="#182c37">
+<text x="24" y="30" font-size="18" font-weight="700">Certified position observation — elapsed seconds</text>
+<text x="24" y="52" font-size="12">67.5 million plies · lower is better · record admission excluded</text>
+<text x="24" y="81" font-size="14" font-weight="600">Linux x64 · 17.31×</text>
+<text x="24" y="105" font-size="12">Full snapshots</text><rect x="143" y="90" width="462.7" height="19" rx="3" fill="#64748b"/><text x="613" y="105" font-size="12">92.54 s</text>
+<text x="24" y="132" font-size="12">Projection</text><rect x="143" y="117" width="26.75" height="19" rx="3" fill="#087f78"/><text x="178" y="132" font-size="12">5.35 s</text>
+<text x="24" y="165" font-size="14" font-weight="600">Linux ARM64 · 14.33×</text>
+<text x="24" y="189" font-size="12">Full snapshots</text><rect x="143" y="174" width="313.8" height="19" rx="3" fill="#64748b"/><text x="465" y="189" font-size="12">62.76 s</text>
+<text x="24" y="216" font-size="12">Projection</text><rect x="143" y="201" width="21.9" height="19" rx="3" fill="#087f78"/><text x="173" y="216" font-size="12">4.38 s</text>
+<text x="24" y="244" font-size="12">Same logical output and endpoints · three measured blocks · Round 17</text></g></svg>
