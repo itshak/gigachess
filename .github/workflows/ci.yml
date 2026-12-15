@@ -61,6 +61,7 @@ jobs:
           node --expose-gc bench/compact-core/owned-replay-screen.mjs > tmp/replay-screen/evidence/admitted.json
           node --expose-gc bench/compact-core/prepared-start-screen.mjs > tmp/replay-screen/evidence/prepared-start.json
           node --expose-gc bench/compact-core/primitive-regression.mjs A=tmp/replay-screen/npm/package/dist A2=tmp/replay-screen/npm/a2/dist B=dist > tmp/replay-screen/evidence/primitives.json
+          node --expose-gc bench/compact-core/projected-replay-screen.mjs > tmp/replay-screen/evidence/projected.json
 
       - name: Certified replay paired screen against Round 7
         if: github.ref == 'refs/heads/implementation/port-rust-native-replay-performance'

@@ -141,9 +141,16 @@ export interface ValidatedReplay {
   endPosition(): Board96;
   scan(observer: (position: Board96, event: MoveEvent | undefined, ply: number) => boolean | void,
        signal?: AbortSignal): ReplayScanResult;
+  scan(projection:ReplayProjection,signal?:AbortSignal):ReplayScanResult;
   scanKeys(observer: (ply: number, word: number | undefined, hashLo: number, hashHi: number, checkersLo: number, checkersHi: number) => boolean | void,
            signal?: AbortSignal): ReplayScanResult;
 }
+/** Demand-specific scan; no cached Board escapes during projection.
+ * Position workspace: 20 numeric words, 0..15 masks, 16..19 metadata,
+ * not a byte wire format. Fixed ArrayBuffer; reused per callback. */
+export type ReplayProjection =
+  | {kind:"events";observer:(event:MoveEvent|undefined,ply:number)=>boolean|void}
+  | {kind:"positions";out:Uint32Array;observer:(ply:number,word:number|undefined)=>boolean|void};
 export interface ReplayScanResult {
   readonly completed: boolean;
   readonly visitedPlies: number;
@@ -172,6 +179,17 @@ function copyReplayWords(input:Uint16Array|Uint8Array,withFacts=false):Uint16Arr
   if(input instanceof Uint16Array)words.set(input);
   else{const view=new DataView(input.buffer,input.byteOffset,input.byteLength);for(let i=0;i<words.length;i++)words[i]=view.getUint16(i*2,true);}
   return words;
+}
+/** Exact prevalidated event without inspecting or mutating a board. */
+function certifiedEvent(word:number,fact:number,side:NativeColor):MoveEvent{
+  if(word===65535)return {side,encoded:word,action:{kind:"null"}};
+  const role=(fact&7) as 0|1|2|3|4|5,from=word&63,encodedTo=(word>>>6)&63,victim=(fact>>>3)&7;
+  if(fact&64){
+    const rank=from&56,kingSide=(encodedTo&7)>(from&7);
+    return {side,encoded:word,action:{kind:"piece",mover:{role,color:side},from,to:rank+(kingSide?6:2),resultingRole:5,castleRook:{from:encodedTo,to:rank+(kingSide?5:3)}}};
+  }
+  const capture=victim===7?undefined:{square:(fact&128)?encodedTo+(side?-8:8):encodedTo,piece:{role:victim as 0|1|2|3|4|5,color:(1-side) as NativeColor}};
+  return {side,encoded:word,action:{kind:"piece",mover:{role,color:side},from,to:encodedTo,resultingRole:((word>>>12)||role) as 0|1|2|3|4|5,...(capture?{captured:capture}:{})}};
 }
 function checkCancelled(signal?: AbortSignal): void {
   if(signal?.aborted)throw signal.reason ?? Error("Replay aborted");
@@ -575,26 +593,15 @@ export class Board96 {
       if(words.length){b.hashReady=false;for(let i=0;i<words.length;i++)b.positionTransition(words[i],facts[i]);b.refresh();}
       return b;
     };
-    const scan=(observer: (position:Board96,event:MoveEvent|undefined,ply:number)=>boolean|void,signal?:AbortSignal):ReplayScanResult=>{
+    const scan=(observer: ((position:Board96,event:MoveEvent|undefined,ply:number)=>boolean|void)|ReplayProjection,signal?:AbortSignal):ReplayScanResult=>{
+      if(typeof observer!=="function")return Board96.scanProjection(start,words,facts,observer,signal);
       const b=start.clone();let ply=0;
       checkCancelled(signal);
       let stop=observer(b.clone(),undefined,0)===false;
       checkCancelled(signal);
       for(;ply<words.length&&!stop;){
-        const word=words[ply],fact=facts[ply],side=b.turn,role=(fact&7) as 0|1|2|3|4|5;
-        let event:MoveEvent;
-        if(word===65535)event={side,encoded:word,action:{kind:"null"}};
-        else{
-          const from=word&63,encodedTo=(word>>>6)&63,victim=(fact>>>3)&7;
-          if(fact&64){
-            const rank=from&56,kingSide=(encodedTo&7)>(from&7);
-            event={side,encoded:word,action:{kind:"piece",mover:{role,color:side},from,to:rank+(kingSide?6:2),resultingRole:5,castleRook:{from:encodedTo,to:rank+(kingSide?5:3)}}};
-          }else{
-            const capture=victim===7?undefined:{square:(fact&128)?encodedTo+(side?-8:8):encodedTo,piece:{role:victim as 0|1|2|3|4|5,color:(1-side) as NativeColor}};
-            event={side,encoded:word,action:{kind:"piece",mover:{role,color:side},from,to:encodedTo,resultingRole:((word>>>12)||role) as 0|1|2|3|4|5,...(capture?{captured:capture}:{})}};
-          }
-        }
-        b.transition(word,word===65535?-1:role);ply++;
+        const word=words[ply],fact=facts[ply],event=certifiedEvent(word,fact,b.turn);
+        b.transition(word,word===65535?-1:fact&7);ply++;
         stop=observer(b.clone(),event,ply)===false;checkCancelled(signal);
       }
       return {completed:ply===words.length,visitedPlies:ply,board:b};
@@ -611,6 +618,38 @@ export class Board96 {
       return {completed:ply===words.length,visitedPlies:ply,board:b};
     };
     return Object.freeze({length:words.length,endPosition,scan,scanKeys});
+  }
+  private static scanProjection(start:Board96,words:Uint16Array,facts:Uint8Array,request:ReplayProjection,signal?:AbortSignal):ReplayScanResult{
+    if(request.kind==="events"){
+      const observer=request.observer,b=start.clone();let ply=0,side=b.turn;
+      checkCancelled(signal);let stop=observer(undefined,0)===false;checkCancelled(signal);
+      // Events depend only on the certified facts and alternating side.
+      // Replay the visited prefix once afterwards to return a coherent board.
+      for(;ply<words.length&&!stop;){
+        const event=certifiedEvent(words[ply],facts[ply],side);side=(1-side) as NativeColor;ply++;
+        stop=observer(event,ply)===false;checkCancelled(signal);
+      }
+      if(ply){b.hashReady=false;for(let i=0;i<ply;i++)b.positionTransition(words[i],facts[i]);b.refresh();}
+      return {completed:ply===words.length,visitedPlies:ply,board:b};
+    }
+    if(request.kind==="positions"){
+      const {out,observer}=request;
+      if(!(out instanceof Uint32Array)||out.length!==20||!(out.buffer instanceof ArrayBuffer)||
+         (out.buffer as ArrayBuffer & {resizable?:boolean}).resizable)throw Error("Replay position workspace");
+      const b=start.clone();let ply=0;
+      const observe=(word:number|undefined)=>{
+        // Exact logical Board96 words 0..19, never hash/checker caches.
+        if(out.length!==20)throw Error("Replay position workspace detached");
+        for(let i=0;i<20;i++)out[i]=b.words[i];
+        return observer(ply,word)===false;
+      };
+      checkCancelled(signal);let stop=observe(undefined);checkCancelled(signal);
+      if(!stop&&words.length)b.hashReady=false;
+      for(;ply<words.length&&!stop;){const word=words[ply];b.positionTransition(word,facts[ply]);ply++;stop=observe(word);checkCancelled(signal);}
+      if(ply)b.refresh();
+      return {completed:ply===words.length,visitedPlies:ply,board:b};
+    }
+    throw Error("Replay projection kind");
   }
   /** One checked traversal with owned callbacks and explicit validation scope.
    * Returning false stops observation. Full scope still checks the suffix.
