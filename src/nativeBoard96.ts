@@ -46,10 +46,7 @@ const hit=(bb:SquareSet,s:number)=>!!((bb.lo&lo[s])|(bb.hi&hi[s]));
 function roleAt(w:Uint32Array,s:number):number {
   const h=s>>>5,b=1<<(s&31);
   if(!((w[O+h]|w[O+2+h])&b))return -1;
-  const shift=s&31;
-  return (((w[N+h]|w[R+h]|w[K+h])>>>shift)&1)|
-         ((((w[B+h]|w[R+h])>>>shift)&1)<<1)|
-         ((((w[Q+h]|w[K+h])>>>shift)&1)<<2);
+  return w[P+h]&b?0:w[N+h]&b?1:w[B+h]&b?2:w[R+h]&b?3:w[Q+h]&b?4:5;
 }
 function clear(w:Uint32Array,i:number,s:number){w[i]&=~lo[s];w[i+1]&=~hi[s];}
 function put(w:Uint32Array,i:number,s:number){w[i]|=lo[s];w[i+1]|=hi[s];}

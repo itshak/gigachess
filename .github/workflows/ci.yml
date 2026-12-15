@@ -60,6 +60,7 @@ jobs:
           node --expose-gc bench/compact-core/replay-port-screen.mjs A=tmp/replay-screen/npm/package/dist A2=tmp/replay-screen/npm/a2/dist B=dist > tmp/replay-screen/evidence/published.json
           node --expose-gc bench/compact-core/owned-replay-screen.mjs > tmp/replay-screen/evidence/admitted.json
           node --expose-gc bench/compact-core/prepared-start-screen.mjs > tmp/replay-screen/evidence/prepared-start.json
+          node --expose-gc bench/compact-core/primitive-regression.mjs A=tmp/replay-screen/npm/package/dist A2=tmp/replay-screen/npm/a2/dist B=dist > tmp/replay-screen/evidence/primitives.json
 
       - name: Certified replay paired screen against Round 7
         if: github.ref == 'refs/heads/implementation/port-rust-native-replay-performance'
@@ -99,3 +100,81 @@ jobs:
         with:
           name: replay-port-${{ matrix.os }}-node-${{ matrix.node-version }}
           path: tmp/replay-screen/evidence/
+
+  rust-oracle:
+    if: github.ref == 'refs/heads/implementation/port-rust-native-replay-performance'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: itshak/gigachess-rs
+          ref: 76dab009047e4e852b204f230fa4eb25ac49e82c
+          path: tmp/rust-oracle
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Build exact published Rust oracle
+        run: |
+          mkdir -p tmp/oracle-evidence
+          git -C tmp/rust-oracle rev-parse HEAD > tmp/oracle-evidence/rust-revision.txt
+          cargo build --manifest-path tmp/rust-oracle/Cargo.toml --locked --release --example board96_oracle
+      - name: Independent Chess960 and adversarial Board96 differential
+        env:
+          BOARD96_ORACLE: ${{ github.workspace }}/tmp/rust-oracle/target/release/examples/board96_oracle
+        run: |
+          set -o pipefail
+          node tests/board96-960.mjs | tee tmp/oracle-evidence/board96-960.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: replay-rust-oracle
+          path: tmp/oracle-evidence/
+
+  real-100k:
+    if: github.ref == 'refs/heads/implementation/port-rust-native-replay-performance'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Obtain pinned archive and published control
+        run: |
+          mkdir -p tmp/large/evidence tmp/large/npm
+          curl --fail --location --retry 3 -o tmp/large/lichess.pgn.zst https://database.lichess.org/standard/lichess_db_standard_rated_2013-01.pgn.zst
+          echo 'aa40b3671fa3cf1072eb182892cd90b0e1e003a4a5943492f64b77e7f3fd1635  tmp/large/lichess.pgn.zst' | sha256sum -c -
+          zstd -d -f tmp/large/lichess.pgn.zst -o tmp/large/lichess.pgn
+          npm pack gigachess@0.7.1 --pack-destination tmp/large/npm --json > tmp/large/evidence/npm-pack.json
+          node -e 'const fs=require("node:fs"),crypto=require("node:crypto");if("sha512-"+crypto.createHash("sha512").update(fs.readFileSync("tmp/large/npm/gigachess-0.7.1.tgz")).digest("base64")!=="sha512-18du0WSMd/ADA6lPM+Of6xsDlkUSIzCy52Y//fpHB9fQVXpHl8r4lRPmAa50YndSXL05rQmoCZpbiUWQGvJpyA==")throw Error("registry integrity")'
+          tar -xzf tmp/large/npm/gigachess-0.7.1.tgz -C tmp/large/npm
+          cp -a tmp/large/npm/package tmp/large/npm/a2
+      - name: Paired 100K native replay and retained memory
+        env:
+          REPLAY_GAMES: '100000'
+          REPLAY_PGN: tmp/large/lichess.pgn
+          REPLAY_BLOCKS: '20'
+          REPLAY_REPS: '1'
+          REPLAY_LANES: checkedWords,trustedWords,checkedOdd,trustedOdd
+        run: |
+          node --expose-gc bench/compact-core/replay-port-screen.mjs A=tmp/large/npm/package/dist A2=tmp/large/npm/a2/dist B=dist > tmp/large/evidence/published-100k.json
+          node --expose-gc bench/compact-core/replay-memory.mjs dist > tmp/large/evidence/memory-100k.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: replay-100k-${{ matrix.os }}
+          path: tmp/large/evidence/
