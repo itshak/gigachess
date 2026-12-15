@@ -1,7 +1,7 @@
 {
   "name": "gigachess",
-  "version": "0.7.1",
-  "description": "Native 96-byte Rust-compatible chess positions, pure TypeScript rules, Chess960, SAN/PGN and compact binary replay. MIT, zero runtime dependencies.",
+  "version": "0.8.0",
+  "description": "High-performance native Board96 chess rules and binary replay in pure TypeScript. Rust interoperability, Chess960, SAN/PGN, geometry and SEE. MIT, zero runtime dependencies.",
   "type": "module",
   "license": "MIT",
   "author": "Itshak <aistreltsov@outlook.com>",
@@ -26,6 +26,9 @@
   "sideEffects": false,
   "files": [
     "dist",
+    "THIRD_PARTY_NOTICES.md",
+    "CHANGELOG.md",
+    "docs/MIGRATION-v0.8.0.md",
     "!dist/rookMagicBlob.*",
     "!dist/bishopMagicBlob.*",
     "!dist/legacy-fast",

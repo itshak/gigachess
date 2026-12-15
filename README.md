@@ -20,6 +20,18 @@
 
 ---
 
+## 0.8.0 development candidate
+
+Native Board96 supports validated replay records, prepared starts, event and
+logical-position projections, exact SEE, geometry and conservative reachability.
+Designed for game databases, viewers, opening explorers, position analysis and
+accessibility-focused chess apps.
+
+[Migration and API examples](docs/MIGRATION-v0.8.0.md) ·
+[Qualification evidence](openspec/changes/port-rust-native-replay-performance/implementation-progress.md).
+This branch is unpublished; the following competitor tables remain historical
+until exact 0.8.0 qualification is complete.
+
 ## Measured performance
 
 In the historical 0.6.0 measurements, GigaChess leads every supported pure-JS workload in our independent

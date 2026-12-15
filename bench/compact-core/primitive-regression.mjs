@@ -10,7 +10,7 @@ const variants=await Promise.all(process.argv.slice(2).map(async arg=>{
  const [name,dir]=arg.split("="),api=await import(pathToFileURL(resolve(dir,"index.js")).href);
  await Promise.all([api.ensureMagicTablesLoaded(),api.ensureZobristLoaded()]);return {name,api};
 }));
-assert(variants.length>=2);
+assert(variants.length>=2||process.env.PRIMITIVE_WORKER==="1");
 const fens=[],words=[];
 for(const g of games){const b=variants[0].api.Board96.fromFen();for(let i=0;i<g.length;i++){if(i%11===0){fens.push(b.toFen());words.push(g[i]);}b.playTrusted(g[i]);}}
 for(const v of variants){
@@ -34,6 +34,24 @@ const sans=variants[0].boards.map((b,i)=>b.toSan(words[i]));for(const v of varia
 const blocks=Number(process.env.REPLAY_BLOCKS??20),median=a=>[...a].sort((a,b)=>a-b)[a.length>>1],results={};let sink=0;
 const multiplier=Number(process.env.PRIMITIVE_REPS_MULTIPLIER??1);
 assert(Number.isSafeInteger(multiplier)&&multiplier>=1);
+if(process.env.PRIMITIVE_WORKER==="1"){
+ assert.equal(variants.length,1);
+ const v=variants[0],name=process.env.PRIMITIVE_LANES,lane=lanes[name];
+ assert(lane);
+ const n=lane.count??fens.length,reps=lane.reps*multiplier;
+ const h=createHash("sha256");
+ for(let i=0;i<n;i++)h.update(JSON.stringify((lane.verify??lane.run)(v,i))+"\n");
+ const input=createHash("sha256").update(JSON.stringify([fens,words,sans])).digest("hex");
+ process.on("message",message=>{
+  if(message==="stop"){process.disconnect();return;}
+  assert.equal(message,"sample");
+  const cpu=process.cpuUsage(),t=performance.now();let sum=0;
+  for(let r=0;r<reps;r++)for(let i=0;i<n;i++)sum=(Math.imul(sum,31)+(lane.run(v,i)??-1))|0;
+  const wallMs=performance.now()-t,c=process.cpuUsage(cpu);
+  process.send({wallMs,cpuMs:(c.user+c.system)/1000,sink:sum,memory:process.memoryUsage()});
+ });
+ process.send({ready:true,pid:process.pid,node:process.version,platform:process.platform,arch:process.arch,corpus:digest,input,digest:h.digest("hex"),count:n,reps});
+}else{
 for(const [name,lane] of Object.entries(lanes)){
  if(process.env.PRIMITIVE_LANES&&!process.env.PRIMITIVE_LANES.split(",").includes(name))continue;
  const n=lane.count??fens.length, digests={},reps=lane.reps*multiplier;
@@ -52,3 +70,5 @@ for(const [name,lane] of Object.entries(lanes)){
  results[name]={count:n,reps,raw,paired,medianMs:ms,speedup:Object.fromEntries(variants.map(v=>[v.name,ms[variants[0].name]/ms[v.name]])),digests};
 }
 console.log(JSON.stringify({node:process.version,platform:process.platform,arch:process.arch,blocks,positions:fens.length,corpus:digest,results,sink},null,2));
+
+}

@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.8.0] — Unreleased
+
+### Added
+- Explicit Standard/Chess960 identity and checked native Board96 boundaries.
+- Native move facts, hypothetical occupancy, geometry, exact and threshold move/square SEE, conservative reachability.
+- Owned validated records, prepared starts, checked prefix/full observation and event/logical-position projections.
+
+### Changed
+- Direct LE packed replay with unaligned byte views; demand-specific cache maintenance and fused SAN/replay.
+- One native Board96 engine and unchanged binary contract.
+- Attribution and migration documentation in the npm archive.
+
+### Qualification
+- Final primitive nonregression, million-scale projection and independent review remain outstanding.
+- [Migration guide](docs/MIGRATION-v0.8.0.md). No publication authorized.
+
 ## [0.7.1] - 2026-12-04
 
 ### Fixed

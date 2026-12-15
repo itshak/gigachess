@@ -63,7 +63,7 @@ jobs:
           node --expose-gc bench/compact-core/primitive-regression.mjs A=tmp/replay-screen/npm/package/dist A2=tmp/replay-screen/npm/a2/dist B=dist > tmp/replay-screen/evidence/primitives.json
           node --expose-gc bench/compact-core/projected-replay-screen.mjs > tmp/replay-screen/evidence/projected.json
 
-      - name: Focused isolated primitive repeat
+      - name: Focused same-process primitive repeat
         if: github.ref == 'refs/heads/implementation/port-rust-native-replay-performance' && (startsWith(matrix.os, 'macos') || startsWith(matrix.os, 'windows') || (matrix.os == 'ubuntu-latest' && matrix.node-version == '22.x'))
         shell: bash
         env:
@@ -303,7 +303,14 @@ jobs:
           bun install --frozen-lockfile
           cd packages/react
           bun run test test/core/adapters/gigachess.test.ts test/core/differential/vs-gigachess.test.ts | tee ../../../consumer-evidence/gigaboard-baseline.txt
-          bun add "${GITHUB_WORKSPACE}/tmp/consumer-evidence/gigachess-0.7.1.tgz"
+          # Keep the frozen consumer graph; replace only the dependency-free candidate.
+          target="$(node --input-type=module -e "import {realpathSync} from 'node:fs';import {fileURLToPath} from 'node:url';console.log(realpathSync(fileURLToPath(import.meta.resolve('gigachess'))).split('/dist/')[0])")"
+          test -f "$target/package.json"
+          mv "$target" "$target.gigachess-baseline"
+          mkdir "$target"
+          tar -xzf "${GITHUB_WORKSPACE}/tmp/consumer-evidence/gigachess-0.8.0.tgz" --strip-components=1 -C "$target"
+          cmp "$target/dist/nativeBoard96.js" "${GITHUB_WORKSPACE}/dist/nativeBoard96.js"
+          git diff --exit-code -- ../../bun.lock ../../package.json package.json
           node "${GITHUB_WORKSPACE}/bench/compact-core/migrate-consumer.mjs" gigaboard ../..
           git diff -- test/core/null-move.test.ts > ../../../consumer-evidence/gigaboard-migration.patch
           bun run typecheck | tee ../../../consumer-evidence/gigaboard-typecheck.txt
@@ -347,7 +354,7 @@ jobs:
           node -e 'const p=require(process.env.GITHUB_WORKSPACE+"/package.json");if(Object.keys(p.dependencies||{}).length||Object.keys(p.peerDependencies||{}).length||p.scripts?.postinstall||p.scripts?.install)throw Error("candidate requires installation resolution")'
           mv node_modules/gigachess ../locked-coach-gigachess
           mkdir node_modules/gigachess
-          tar -xzf "${GITHUB_WORKSPACE}/tmp/consumer-evidence/gigachess-0.7.1.tgz" --strip-components=1 -C node_modules/gigachess
+          tar -xzf "${GITHUB_WORKSPACE}/tmp/consumer-evidence/gigachess-0.8.0.tgz" --strip-components=1 -C node_modules/gigachess
           sha256sum node_modules/gigachess/dist/nativeBoard96.js > ../consumer-evidence/coach-installed-sha256.txt
           cmp node_modules/gigachess/dist/nativeBoard96.js "${GITHUB_WORKSPACE}/dist/nativeBoard96.js"
           node "${GITHUB_WORKSPACE}/bench/compact-core/migrate-consumer.mjs" chesscoachpal .
@@ -382,7 +389,7 @@ jobs:
           set -o pipefail
           mkdir -p tmp/runtime-package tmp/runtime-installed tmp/runtime-evidence
           npm pack --pack-destination tmp/runtime-package --json > tmp/runtime-evidence/package.json
-          npm install --prefix tmp/runtime-installed --ignore-scripts --no-audit --no-fund ./tmp/runtime-package/gigachess-0.7.1.tgz
+          npm install --prefix tmp/runtime-installed --ignore-scripts --no-audit --no-fund ./tmp/runtime-package/gigachess-0.8.0.tgz
           cp bench/compact-core/release-smoke.mjs tmp/runtime-installed/smoke.mjs
           cd tmp/runtime-installed
           node --version | tee ../runtime-evidence/node-version.txt
@@ -396,3 +403,109 @@ jobs:
         with:
           name: replay-installed-runtimes
           path: tmp/runtime-evidence/
+
+  final-competitors:
+    if: github.ref == 'refs/heads/implementation/port-rust-native-replay-performance'
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, windows-11-arm, macos-15]
+    runs-on: ${{ matrix.os }}
+    env:
+      GIT_LFS_SKIP_SMUDGE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/checkout@v4
+        with:
+          repository: drumevp/chess-engine
+          ref: 0bfd032c197dde4dddfcf0810f036cdf78bb8b45
+          path: tmp/drumevp
+          lfs: false
+          persist-credentials: false
+      - name: Pin peer tools and registry package
+        shell: bash
+        run: |
+          mkdir -p tmp/peer-tools tmp/peer-package tmp/evidence
+          npm install --prefix tmp/peer-tools --ignore-scripts --no-audit --no-fund tsx@4.20.6
+          npm pack @drumevp/chess-engine@1.3.2 --pack-destination tmp/peer-package
+          tar -xzf tmp/peer-package/drumevp-chess-engine-1.3.2.tgz -C tmp/peer-package
+      - name: Correctness-gated native peer comparisons
+        shell: bash
+        run: |
+          git rev-parse HEAD > tmp/evidence/commit.txt
+          node --expose-gc --import ./tmp/peer-tools/node_modules/tsx/dist/loader.mjs bench/bench-competitive.mjs --drumevp tmp/drumevp --published tmp/peer-package/package/dist/index.js --gigachess-native96 --quick --runs 5 --json tmp/evidence/competitive-native96.json
+          node --expose-gc bench/vs-ultrachess.mjs --iters 20000 --runs 7 --save tmp/evidence/wasm-warm.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compact-core-peers-${{ matrix.os }}
+          path: tmp/evidence/
+  final-deep-perft:
+    if: github.ref == 'refs/heads/implementation/port-rust-native-replay-performance'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: |
+          mkdir -p tmp/evidence
+          git rev-parse HEAD > tmp/evidence/commit.txt
+          node bench/compact-core/deep-perft.mjs --native96 > tmp/evidence/deep-perft96.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compact-core-deep-perft
+          path: tmp/evidence/
+  final-isolated-primitives:
+    if: github.ref == 'refs/heads/implementation/port-rust-native-replay-performance'
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-15, windows-latest]
+        node-version: [22.x, 24.x]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Independent published controls and immutable fallback
+        shell: bash
+        run: |
+          mkdir -p tmp/isolated/A tmp/isolated/A2 tmp/isolated/F tmp/isolated/evidence
+          git rev-parse HEAD > tmp/isolated/evidence/commit.txt
+          for arm in A A2; do
+            npm pack gigachess@0.7.1 --pack-destination "tmp/isolated/$arm" --json > "tmp/isolated/evidence/$arm-pack.json"
+            node -e 'const fs=require("node:fs"),c=require("node:crypto");const h="sha512-"+c.createHash("sha512").update(fs.readFileSync(process.argv[1])).digest("base64");if(h!=="sha512-18du0WSMd/ADA6lPM+Of6xsDlkUSIzCy52Y//fpHB9fQVXpHl8r4lRPmAa50YndSXL05rQmoCZpbiUWQGvJpyA==")throw Error(h)' "tmp/isolated/$arm/gigachess-0.7.1.tgz"
+            tar -xzf "tmp/isolated/$arm/gigachess-0.7.1.tgz" -C "tmp/isolated/$arm"
+          done
+          git fetch --depth=1 origin 738eeb654ce64f302858006dd8e8486e76a5c2a0
+          git archive 738eeb654ce64f302858006dd8e8486e76a5c2a0 | tar -x -C tmp/isolated/F
+          npm ci --prefix tmp/isolated/F
+          npm run build --prefix tmp/isolated/F
+          echo 738eeb654ce64f302858006dd8e8486e76a5c2a0 > tmp/isolated/evidence/fallback.txt
+      - name: Four independent V8 processes per lane
+        shell: bash
+        run: |
+          node --expose-gc bench/compact-core/primitive-isolated.mjs A=tmp/isolated/A/package/dist A2=tmp/isolated/A2/package/dist B=dist F=tmp/isolated/F/dist > tmp/isolated/evidence/isolated.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: final-isolated-${{ matrix.os }}-${{ matrix.node-version }}
+          path: tmp/isolated/evidence/
