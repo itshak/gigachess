@@ -10,6 +10,10 @@ on:
       bounded_remediation:
         type: boolean
         default: false
+      bounded_variant:
+        type: choice
+        options: [combined, hash-only]
+        default: combined
 
 jobs:
   test:
@@ -521,8 +525,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, windows-latest, ubuntu-latest]
-        node-version: [22.x, 24.x]
+        include: ${{ fromJSON(inputs.bounded_variant == 'hash-only' && '[{"os":"windows-latest","node-version":"24.x"},{"os":"macos-15","node-version":"24.x"},{"os":"ubuntu-latest","node-version":"22.x"}]' || '[{"os":"macos-15","node-version":"22.x"},{"os":"macos-15","node-version":"24.x"},{"os":"windows-latest","node-version":"22.x"},{"os":"windows-latest","node-version":"24.x"},{"os":"ubuntu-latest","node-version":"22.x"},{"os":"ubuntu-latest","node-version":"24.x"}]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -539,7 +542,12 @@ jobs:
           git rev-parse HEAD:src > tmp/bounded/evidence/preferred-src-tree.txt
           npm run build
           cp -a dist tmp/bounded/B
-          git apply openspec/changes/port-rust-native-replay-performance/evidence/bounded-remediation.patch
+          cp -a dist tmp/bounded/B2
+          patch=openspec/changes/port-rust-native-replay-performance/evidence/bounded-remediation.patch
+          if [[ "${{ inputs.bounded_variant }}" == "hash-only" ]]; then
+            patch=openspec/changes/port-rust-native-replay-performance/evidence/bounded-hash-only.patch
+          fi
+          git apply "$patch"
           git diff -- src > tmp/bounded/evidence/experiment.patch
           npm run build
           node tests/rust-review-boundaries.mjs > tmp/bounded/evidence/word-parity.txt
@@ -561,9 +569,9 @@ jobs:
           PRIMITIVE_LANES: legality,binaryRead,binaryWrite,fenParse,fenWrite,perft,sanParse,sanWrite
         run: |
           node --expose-gc bench/compact-core/primitive-isolated.mjs A=tmp/bounded/A/package/dist A2=tmp/bounded/A2/package/dist B=tmp/bounded/B F=tmp/bounded/F/dist R=dist > tmp/bounded/evidence/isolated.json
-          REPLAY_BLOCKS=20 node --expose-gc bench/compact-core/replay-port-screen.mjs A=tmp/bounded/B A2=tmp/bounded/F/dist B=dist > tmp/bounded/evidence/replay-ab.json
+          REPLAY_BLOCKS=20 node --expose-gc bench/compact-core/replay-port-screen.mjs A=tmp/bounded/B A2=tmp/bounded/B2 B=dist > tmp/bounded/evidence/replay-ab.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: bounded-remediation-${{ matrix.os }}-${{ matrix.node-version }}
+          name: bounded-${{ inputs.bounded_variant }}-${{ matrix.os }}-${{ matrix.node-version }}
           path: tmp/bounded/evidence/

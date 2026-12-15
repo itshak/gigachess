@@ -1,0 +1,1 @@
+Installed root/fast/compatibility package smoke passed

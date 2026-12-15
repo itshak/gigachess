@@ -1,0 +1,56 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/home/runner/work/gigachess/gigachess/tmp/consumer-gigaboard/packages/react[39m
+
+ [32m✓[39m test/core/board-model.test.ts [2m([22m[2m40 tests[22m[2m)[22m[32m 53[2mms[22m[39m
+ [32m✓[39m test/core/null-move.test.ts [2m([22m[2m37 tests[22m[2m)[22m[33m 424[2mms[22m[39m
+   [33m[2m✓[22m[39m null-move word vocabulary[2m > [22mno legal packed word collides with the sentinel [33m 355[2mms[22m[39m
+ [32m✓[39m test/core/adapters/gigachess.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 1377[2mms[22m[39m
+   [33m[2m✓[22m[39m native packed legal moves match the previous verbose adapter across positions [33m 370[2mms[22m[39m
+   [33m[2m✓[22m[39m native execution parity with the GigaChess facade[2m > [22mmatches position, SAN, check, terminal state, hash and reverse replay [33m 946[2mms[22m[39m
+ [32m✓[39m test/drag.test.tsx [2m([22m[2m15 tests[22m[2m)[22m[33m 1089[2mms[22m[39m
+ [32m✓[39m test/arrows.test.tsx [2m([22m[2m18 tests[22m[2m)[22m[33m 1193[2mms[22m[39m
+ [32m✓[39m test/move-sound.test.tsx [2m([22m[2m16 tests[22m[2m)[22m[32m 45[2mms[22m[39m
+ [32m✓[39m test/animation.test.tsx [2m([22m[2m12 tests[22m[2m)[22m[33m 1108[2mms[22m[39m
+ [32m✓[39m test/board-editor.test.tsx [2m([22m[2m13 tests[22m[2m)[22m[33m 396[2mms[22m[39m
+ [32m✓[39m test/core/arrow-model.test.ts [2m([22m[2m28 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m test/integrated-arrows.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 471[2mms[22m[39m
+ [32m✓[39m test/controlled-analysis.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 565[2mms[22m[39m
+ [32m✓[39m test/chessboard.test.tsx [2m([22m[2m21 tests[22m[2m)[22m[33m 1619[2mms[22m[39m
+ [32m✓[39m test/null-move-ui.test.tsx [2m([22m[2m12 tests[22m[2m)[22m[33m 1086[2mms[22m[39m
+ [32m✓[39m test/render-budget.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 765[2mms[22m[39m
+ [32m✓[39m test/promotion.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[33m 1215[2mms[22m[39m
+ [32m✓[39m test/core/animation-planner.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m test/drawable.test.tsx [2m([22m[2m12 tests[22m[2m)[22m[33m 648[2mms[22m[39m
+ [32m✓[39m test/core/subscribe-store.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m test/controlled-capture-sound.test.tsx [2m([22m[2m15 tests[22m[2m)[22m[33m 663[2mms[22m[39m
+ [32m✓[39m test/interaction-hardening.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 582[2mms[22m[39m
+ [32m✓[39m test/themes.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+ [32m✓[39m test/square-textures.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 436[2mms[22m[39m
+ [32m✓[39m test/hooks.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[32m 52[2mms[22m[39m
+ [32m✓[39m test/server.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[32m 107[2mms[22m[39m
+ [32m✓[39m test/keyboard.test.tsx [2m([22m[2m13 tests[22m[2m)[22m[33m 1037[2mms[22m[39m
+ [32m✓[39m test/core/drag-controller.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m test/highlights.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 966[2mms[22m[39m
+   [33m[2m✓[22m[39m illegal flash[2m > [22mclears after the hold window [33m 410[2mms[22m[39m
+ [32m✓[39m test/view-only.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 539[2mms[22m[39m
+ [32m✓[39m test/premove.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 529[2mms[22m[39m
+ [32m✓[39m test/pieces-smoke.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m test/cursor.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 482[2mms[22m[39m
+ [32m✓[39m test/core/legal-move-index.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m test/geometry.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m test/move-haptics.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 36[2mms[22m[39m
+ [32m✓[39m test/live-region.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 432[2mms[22m[39m
+ [32m✓[39m test/move-feedback.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m test/core/types.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m test/controlled-feedback.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m test/core/premove-buffer.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m test/themes-smoke.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m test/core/adapter-board-read.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 180[2mms[22m[39m
+ [32m✓[39m test/core/differential/vs-gigachess.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 15588[2mms[22m[39m
+   [33m[2m✓[22m[39m differential: @gigaboard/core planAnimations vs gigachess[2m > [22m1000 random games agree on every ply [33m 15587[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m42 passed[39m[22m[90m (42)[39m
+[2m      Tests [22m [1m[32m489 passed[39m[22m[90m (489)[39m
+[2m   Start at [22m 10:36:28
+[2m   Duration [22m 29.44s[2m (transform 1.18s, setup 5.26s, collect 5.02s, tests 33.84s, environment 13.58s, prepare 3.53s)[22m
+

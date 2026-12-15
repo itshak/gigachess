@@ -1,0 +1,41 @@
+diff --git a/packages/react/test/core/null-move.test.ts b/packages/react/test/core/null-move.test.ts
+index 13a74dc..20bb026 100644
+--- a/packages/react/test/core/null-move.test.ts
++++ b/packages/react/test/core/null-move.test.ts
+@@ -133,22 +133,22 @@ describe("engine adapter — pass transition", () => {
+     }
+   });
+ 
+-  it("advances both clocks, incrementing the fullmove whoever passed", () => {
++  it("increments halfmove after either pass and fullmove after Black", () => {
+     const engine = createGigachessAdapter();
+     try {
+       const start = clocks(engine.fen());
+-      // White passes: a pass is a FULL move, so the number advances too.
++      // White passes: the fullmove number stays unchanged.
+       engine.makeNullMove?.();
+       const afterWhite = clocks(engine.fen());
+       expect(afterWhite.halfmove).toBe(start.halfmove + 1);
+-      expect(afterWhite.fullmove).toBe(start.fullmove + 1);
++      expect(afterWhite.fullmove).toBe(start.fullmove);
+       expect(engine.turn()).toBe(Color.Black);
+ 
+-      // Black passes: the same rule applies on the way back.
++      // Black passes: the fullmove number advances.
+       engine.makeNullMove?.();
+       const afterBlack = clocks(engine.fen());
+       expect(afterBlack.halfmove).toBe(start.halfmove + 2);
+-      expect(afterBlack.fullmove).toBe(start.fullmove + 2);
++      expect(afterBlack.fullmove).toBe(start.fullmove + 1);
+       expect(engine.turn()).toBe(Color.White);
+     } finally {
+       engine.dispose();
+@@ -488,7 +488,7 @@ describe("board model — coherent state across a pass", () => {
+       expect(fields[1]).toBe("b");
+       expect(fields[3]).toBe("-");
+       expect(fields[4]).toBe("1"); // halfmove + 1
+-      expect(fields[5]).toBe("2"); // fullmove + 1
++      expect(fields[5]).toBe("1"); // White does not advance fullmove
+     } finally {
+       model.dispose();
+     }
