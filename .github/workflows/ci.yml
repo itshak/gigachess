@@ -292,6 +292,8 @@ jobs:
           cd packages/react
           bun run test test/core/adapters/gigachess.test.ts test/core/differential/vs-gigachess.test.ts | tee ../../../consumer-evidence/gigaboard-baseline.txt
           bun add "${GITHUB_WORKSPACE}/tmp/consumer-evidence/gigachess-0.7.1.tgz"
+          node "${GITHUB_WORKSPACE}/bench/compact-core/migrate-consumer.mjs" gigaboard ../..
+          git diff -- test/core/null-move.test.ts > ../../../consumer-evidence/gigaboard-migration.patch
           bun run typecheck | tee ../../../consumer-evidence/gigaboard-typecheck.txt
           bun run test | tee ../../../consumer-evidence/gigaboard-candidate.txt
       - uses: actions/upload-artifact@v4
@@ -328,8 +330,12 @@ jobs:
           git rev-parse HEAD > ../consumer-evidence/coach-revision.txt
           npm ci
           npm test -- lib/lichess-puzzles.test.ts | tee ../consumer-evidence/coach-baseline.txt
+          npm run typecheck > ../consumer-evidence/coach-baseline-typecheck.txt 2>&1 || true
           npm install --no-save --package-lock=false "${GITHUB_WORKSPACE}/tmp/consumer-evidence/gigachess-0.7.1.tgz"
-          npm run typecheck | tee ../consumer-evidence/coach-typecheck.txt
+          node "${GITHUB_WORKSPACE}/bench/compact-core/migrate-consumer.mjs" chesscoachpal .
+          git diff -- lib/chess-pgn-review.ts lib/lichess-puzzles.ts > ../consumer-evidence/coach-migration.patch
+          npm run typecheck > ../consumer-evidence/coach-typecheck.txt 2>&1 || true
+          diff -u ../consumer-evidence/coach-baseline-typecheck.txt ../consumer-evidence/coach-typecheck.txt
           npm test | tee ../consumer-evidence/coach-candidate.txt
       - uses: actions/upload-artifact@v4
         if: always()

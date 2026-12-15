@@ -1,0 +1,9 @@
+
+> chesscoachpal@0.1.2 typecheck
+> tsc --noEmit
+
+lib/chess-pgn-review.ts(26,14): error TS2673: Constructor of class 'Board96' is private and only accessible within the class declaration.
+lib/chess-pgn-review.ts(40,10): error TS2554: Expected 2 arguments, but got 1.
+lib/lichess-puzzles.ts(94,32): error TS2551: Property 'fullmoves' does not exist on type 'Board96'. Did you mean 'fullmove'?
+lib/lichess-puzzles.ts(103,9): error TS2554: Expected 2 arguments, but got 1.
+lib/payments.ts(38,5): error TS2322: Type '"2026-06-24.dahlia"' is not assignable to type '"2026-08-26.dahlia"'.
