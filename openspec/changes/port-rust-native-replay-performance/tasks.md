@@ -11,38 +11,38 @@
 - [ ] 2.2 Port GC050-001 castling-from-check and all three occupancy witnesses, both colors and all king/rook file pairs; prove JS checked play, generator, perft, SAN, replay and adapters agree with independent oracle. Fix only failing paths.
 - [ ] 2.3 Reproduce GC050-002/003, strict FEN/fields/binary/setup boundaries, phantom EP, wrong victim/occupied target/rank, inactive king, X-FEN and Shredder-FEN; verify accepted noncapturable EP and pinned EP hash/repetition.
 - [ ] 2.4 Reconcile null clocks and pass legality, reserved word/promotion bits, square/index bounds, caller buffers and hash/cache invariants; verify shared replay-state/keys/moves2/Board96 vectors, 65536 words per representative start and saturation/undo.
-- [ ] 2.5 Fix checked packed byte conversion and strict moves2 SAN export (GC050-004/005), odd lengths and odd offsets, detached/shared/resizable buffer policy, malformed-first vs trailing error precedence; verify exact errors and no partial success.
+- [x] 2.5 Fix checked packed byte conversion and strict moves2 SAN export (GC050-004/005), odd lengths and odd offsets, detached/shared/resizable buffer policy, malformed-first vs trailing error precedence; verify exact errors and no partial success.
 - [ ] 2.6 Audit GC050-006/007 movetext grammar and error scope, attached annotations/numbers, zero castles, NAG, nested variation/comments, malformed delimiters; verify strict mainline parity, existing tolerant PGN/adapter contract, complete tree annotation preservation.
 - [ ] 2.7 Reconcile every remaining GC050 review finding, debug/ownership and logical vs cached equality, hypothetical occupancy and package provenance; record explicit JS-specific fixes or justified not-applicable verdicts.
 - [ ] 2.8 Run npm test/typecheck/build, extended perft/movegen, all 960 starts and independent multi-ply 68K+ oracle, per-ply Board96/FEN/SAN/UCI/key/checkers/undo and random differential. Record exact correctness-only checkpoint, zero unresolved factual mismatch.
 
 ## 3. Shared native primitives
 
-- [ ] 3.1 Add native move facts and checked/trusted distinctions with unchanged move-event-v1.tsv; verify mover/role/capture/EP/actual castling endpoints/null and malformed actions.
-- [ ] 3.2 Add native geometry, role counts, legal capture origins, pins, x-rays/lines/uncovered attacks, hypothetical occupancy and legal EP using existing split32 primitives; verify native-geometry vectors and independent oracle.
-- [ ] 3.3 Implement exact move/square SEE with Legal/Geometric modes, optional decline, promotion and validated values; verify native-geometry-see vectors and exhaustive small capture trees.
+- [x] 3.1 Add native move facts and checked/trusted distinctions with unchanged move-event-v1.tsv; verify mover/role/capture/EP/actual castling endpoints/null and malformed actions.
+- [x] 3.2 Add native geometry, role counts, legal capture origins, pins, x-rays/lines/uncovered attacks, hypothetical occupancy and legal EP using existing split32 primitives; verify native-geometry vectors and independent oracle.
+- [x] 3.3 Implement exact move/square SEE with Legal/Geometric modes, optional decline, promotion and validated values; verify native-geometry-see vectors and exhaustive small capture trees.
 - [ ] 3.4 Implement exact threshold comparisons and no-recapture terminal fast path, screen both against exact-score predicates on real captures, EP, promotions and pathological branching; verify no approximation and archive paired data.
-- [ ] 3.5 Port conservative reachability including aggregate promotion deficit and active rook-origin subset; verify true descendants never pruned across random games/variations and explicit impossible cases.
+- [x] 3.5 Port conservative reachability including aggregate promotion deficit and active rook-origin subset; verify true descendants never pruned across random games/variations and explicit impossible cases.
 - [ ] 3.6 Qualify public exports/types, pure-TS dependency graph and per-primitive performance; preserve old API and update portable conformance hashes.
 
 ## 4. Replay experiments (one hypothesis per patch)
 
-- [ ] 4.1 Benchmark direct LE byte readers vs existing aligned and unaligned-copy lanes; validate exact ranges and framing; retain only measured gains.
-- [ ] 4.2 Implement/prototype private owned start+record admission, one-time validated start and safe repeated scans; test mutation/aliasing/reentrancy/callback error/shared buffer policy and quantify actual allocation, admission and break-even.
-- [ ] 4.3 Ablate known-role/capture reuse, branch-free occupied role lookup vs chain, ordinary quiet/capture kernel, special fallback and no-Undo transition; record which are already present, compare full-state and restricted sinks separately.
-- [ ] 4.4 Implement fused certified full-event, projected and position-only replay; compare allocation-free primitive sinks vs object output, initial endpoint and early stop, exact per-ply parity.
-- [ ] 4.5 Isolate demand-specific hash/checker work with private state, explicit refresh and fresh legality where needed; test every cache-dependent boundary, lazy table readiness and no stale public Board. Reject if gains do not justify complexity.
-- [ ] 4.6 Implement checked single-pass chain lane and full-record observer with checked tail/minimal tail, cancellation and error staging; compare prefix-only vs same-scope full validation, malformed suffix and atomic/AbortSignal equivalent tests.
-- [ ] 4.7 Evaluate Rust checked-plane negative result as a control only if useful; do not adopt without independent JS evidence. Preserve adverse/inconclusive arms and all raw A/A2/B samples.
+- [x] 4.1 Benchmark direct LE byte readers vs existing aligned and unaligned-copy lanes; validate exact ranges and framing; retain only measured gains.
+- [x] 4.2 Implement/prototype private owned start+record admission, one-time validated start and safe repeated scans; test mutation/aliasing/reentrancy/callback error/shared buffer policy and quantify actual allocation, admission and break-even.
+- [x] 4.3 Ablate known-role/capture reuse, branch-free occupied role lookup vs chain, ordinary quiet/capture kernel, special fallback and no-Undo transition; record which are already present, compare full-state and restricted sinks separately.
+- [x] 4.4 Implement fused certified full-event, projected and position-only replay; compare allocation-free primitive sinks vs object output, initial endpoint and early stop, exact per-ply parity.
+- [x] 4.5 Isolate demand-specific hash/checker work with private state, explicit refresh and fresh legality where needed; test every cache-dependent boundary, lazy table readiness and no stale public Board. Reject if gains do not justify complexity.
+- [x] 4.6 Implement checked single-pass chain lane and full-record observer with checked tail/minimal tail, cancellation and error staging; compare prefix-only vs same-scope full validation, malformed suffix and atomic/AbortSignal equivalent tests.
+- [x] 4.7 Evaluate Rust checked-plane negative result as a control only if useful; do not adopt without independent JS evidence. Preserve adverse/inconclusive arms and all raw A/A2/B samples.
 - [ ] 4.8 Promote winning arms from real-256 to 25K then 100K; compare exact integrated candidate with constituent controls and published package; million bulk projection for qualified finalists.
 
 ## 5. Notation and actual consumers
 
 - [ ] 5.1 Screen Rust 0.5.1 FEN direct byte/role decode against already optimized JS scanner and shared-start template; measure cold and arbitrary-start clone/parse.
-- [ ] 5.2 Reuse successful SAN admission on unchanged board and split body/suffix; compare no duplicate transition/legality with exact notation and error digests.
+- [x] 5.2 Reuse successful SAN admission on unchanged board and split body/suffix; compare no duplicate transition/legality with exact notation and error digests.
 - [ ] 5.3 Audit nativeChess and chesstree per-move clones/FEN, repeated state reconstruction, variation origin and metadata; screen safe reuse, verify complete tree and compatibility adapter parity.
 - [ ] 5.4 Coordinate real GigaBoard, BlindBase and ChessCoachPal consumer cases and candidate pins; benchmark representative native/adapter/UI work on authorized environments; no private CI data.
-- [ ] 5.5 Keep planner/index/cursor work in ChessDB/PlyByte or their consumer layers; verify no database-specific dependency in core.
+- [x] 5.5 Keep planner/index/cursor work in ChessDB/PlyByte or their consumer layers; verify no database-specific dependency in core.
 
 ## 6. Integrated qualification and independent review
 
@@ -51,3 +51,5 @@
 - [ ] 6.3 Run pinned competitor and representative consumer tests with matching semantics and clean installed tarball; record declarations, exports, startup, zero deps and provenance; distinguish WASM and cached results.
 - [ ] 6.4 Review exact final source and benchmark manifests independently; disposition every hypothesis and correctness item, no unresolved rule/ownership defects, explicit owner decision for any residual performance exception.
 - [ ] 6.5 Prepare API/semver/migration/changelog and synchronized shared fixture updates, downstream handoff and rollback plan; no merge/tag/npm publish without explicit separate authorization.
+
+Evidence and remaining composite-task dispositions: [final qualification handoff](final-qualification-handoff.md). Checked items do not imply final release acceptance.

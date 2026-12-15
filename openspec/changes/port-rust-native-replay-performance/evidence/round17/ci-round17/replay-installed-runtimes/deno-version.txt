@@ -1,0 +1,3 @@
+deno 2.6.0 (stable, release, x86_64-unknown-linux-gnu)
+v8 14.2.231.17-rusty
+typescript 5.9.2

@@ -1,0 +1,4 @@
+
+> chesscoachpal@0.1.2 typecheck
+> tsc --noEmit
+
