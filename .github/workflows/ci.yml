@@ -554,9 +554,9 @@ jobs:
           npm run build
           cp -a dist tmp/bounded/B
           cp -a dist tmp/bounded/B2
-          patch=openspec/changes/port-rust-native-replay-performance/evidence/bounded-remediation.patch
+          patch=openspec/changes/archive/2026-12-15-port-rust-native-replay-performance/evidence/bounded-remediation.patch
           if [[ "${{ inputs.bounded_variant }}" == "hash-only" ]]; then
-            patch=openspec/changes/port-rust-native-replay-performance/evidence/bounded-hash-only.patch
+            patch=openspec/changes/archive/2026-12-15-port-rust-native-replay-performance/evidence/bounded-hash-only.patch
           fi
           git apply "$patch"
           git diff -- src > tmp/bounded/evidence/experiment.patch

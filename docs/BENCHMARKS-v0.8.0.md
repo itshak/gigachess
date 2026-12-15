@@ -108,7 +108,7 @@ constructed board, and raw move-list representations differ.
 UltraChess leads warmed move generation and perft in these measurements.
 The GigaChess first-use advantage is a single-host measurement, not a
 universal latency guarantee. Raw local receipts:
-[prepublication refresh](../openspec/changes/port-rust-native-replay-performance/evidence/final-peer-refresh-local/).
+[prepublication refresh](../openspec/changes/archive/2026-12-15-port-rust-native-replay-performance/evidence/final-peer-refresh-local/).
 The requested five-platform refresh completed: [run 49594738645](https://github.com/itshak/gigachess/actions/runs/49594738645).
 
 
@@ -131,7 +131,7 @@ differ. Ratios are median paired throughput, GigaChess / UltraChess.
 Local diagnostics use warmed engines; FEN construction includes WASM
 handle disposal, and replay uses the public checked SAN paths. Not a
 claim about all real-game corpora, browser performance or raw WASM ABI.
-Raw receipt: [wasm-real.json](../openspec/changes/port-rust-native-replay-performance/evidence/final-peer-refresh-local/wasm-real.json).
+Raw receipt: [wasm-real.json](../openspec/changes/archive/2026-12-15-port-rust-native-replay-performance/evidence/final-peer-refresh-local/wasm-real.json).
 
 ### Hosted prepublication refresh — all five peer configurations
 
