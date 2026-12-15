@@ -64,7 +64,7 @@ jobs:
           node --expose-gc bench/compact-core/projected-replay-screen.mjs > tmp/replay-screen/evidence/projected.json
 
       - name: Focused isolated primitive repeat
-        if: github.ref == 'refs/heads/implementation/port-rust-native-replay-performance' && (startsWith(matrix.os, 'macos') || startsWith(matrix.os, 'windows'))
+        if: github.ref == 'refs/heads/implementation/port-rust-native-replay-performance' && (startsWith(matrix.os, 'macos') || startsWith(matrix.os, 'windows') || (matrix.os == 'ubuntu-latest' && matrix.node-version == '22.x'))
         shell: bash
         env:
           REPLAY_BLOCKS: '30'
@@ -264,6 +264,7 @@ jobs:
         run: |
           git rev-parse HEAD > tmp/million/evidence/commit.txt
           node --max-old-space-size=4096 --expose-gc bench/compact-core/replay-port-screen.mjs A=tmp/million/npm/package/dist A2=tmp/million/npm/a2/dist B=dist > tmp/million/evidence/published-million.json
+          PROJECTED_LANES=positions/complete/certified REPLAY_BLOCKS=3 REPLAY_WARMUPS=1 node --max-old-space-size=4096 --expose-gc bench/compact-core/projected-replay-screen.mjs > tmp/million/evidence/projected-million.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -359,3 +360,39 @@ jobs:
         with:
           name: replay-consumer-chesscoachpal
           path: tmp/consumer-evidence/
+
+  installed-runtimes:
+    if: github.ref == 'refs/heads/implementation/port-rust-native-replay-performance'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.10
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.6.0
+      - run: npm ci && npm run build
+      - name: Installed tarball runtime and export checks
+        run: |
+          set -o pipefail
+          mkdir -p tmp/runtime-package tmp/runtime-installed tmp/runtime-evidence
+          npm pack --pack-destination tmp/runtime-package --json > tmp/runtime-evidence/package.json
+          npm install --prefix tmp/runtime-installed --ignore-scripts --no-audit --no-fund ./tmp/runtime-package/gigachess-0.7.1.tgz
+          cp bench/compact-core/release-smoke.mjs tmp/runtime-installed/smoke.mjs
+          cd tmp/runtime-installed
+          node --version | tee ../runtime-evidence/node-version.txt
+          node smoke.mjs | tee ../runtime-evidence/node.txt
+          bun --version | tee ../runtime-evidence/bun-version.txt
+          bun smoke.mjs | tee ../runtime-evidence/bun.txt
+          deno --version | tee ../runtime-evidence/deno-version.txt
+          deno run --allow-read --allow-env --node-modules-dir=manual smoke.mjs | tee ../runtime-evidence/deno.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: replay-installed-runtimes
+          path: tmp/runtime-evidence/

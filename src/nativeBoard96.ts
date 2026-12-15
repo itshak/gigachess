@@ -105,8 +105,11 @@ function legal(w:Uint32Array,m:Uint32Array,word:number,knownRole=-1):boolean{
   if(!Number.isInteger(word)||word<0||word>65535)return false;
   if(word===65535)return !(w[C]|w[C+1]);
   const side=byte(m,70),enemy=1-side,own=O+2*side,opp=O+2*enemy,from=word&63,to=(word>>>6)&63,promo=word>>>12;
-  if(from===to||promo>4||!((w[own]&lo[from])|(w[own+1]&hi[from])))return false;
-  const role=knownRole<0?roleAt(w,from):knownRole,ks=byte(m,64+side);
+  const half=from>>>5,mask=1<<(from&31);
+  if(from===to||promo>4||!(w[own+half]&mask))return false;
+  // The own-color mask has established occupancy, so avoid a second
+  // occupied lookup when resolving the role for a checked move.
+  const role=knownRole<0?(w[P+half]&mask?0:w[N+half]&mask?1:w[B+half]&mask?2:w[R+half]&mask?3:w[Q+half]&mask?4:5):knownRole,ks=byte(m,64+side);
   if(role<0||(promo!==0)!==(role===0&&(to>>>3)===(side?7:0)))return false;
   if(role===5){const i=castleIndex(m,side,from,to);if(i>=0)return castleLegal(w,m,side,from,to,i);}
   if((w[own]&lo[to])|(w[own+1]&hi[to])|(w[opp]&w[K]&lo[to])|(w[opp+1]&w[K+1]&hi[to]))return false;

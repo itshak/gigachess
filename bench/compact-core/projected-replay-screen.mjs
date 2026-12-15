@@ -16,8 +16,10 @@ function logicalProject(b){
  out[18]=((b.epSquare??255)|(b.halfmove<<16))>>>0;
  out[19]=b.fullmove|(+b.isChess960<<16);
 }
-const blocks=Number(process.env.REPLAY_BLOCKS??30),reps=Number(process.env.REPLAY_REPS??3),median=a=>[...a].sort((a,b)=>a-b)[a.length>>1],results={};let sink=0;
+const blocks=Number(process.env.REPLAY_BLOCKS??30),reps=Number(process.env.REPLAY_REPS??3),warmups=Number(process.env.REPLAY_WARMUPS??3),median=a=>[...a].sort((a,b)=>a-b)[a.length>>1],results={};let sink=0;
 for(const cold of [false,true])for(const early of [false,true])for(const kind of ["events","positions"]){
+ const lane=[kind,early?"early8":"complete",cold?"admit":"certified"].join("/");
+ if(process.env.PROJECTED_LANES&&!process.env.PROJECTED_LANES.split(",").includes(lane))continue;
  const limit=early?8:Infinity;
  const run=(arm,i,emit)=>{
   const r=cold?start.admit(games[i]):records[i];
@@ -35,14 +37,14 @@ for(const cold of [false,true])for(const early of [false,true])for(const kind of
   digests[arm]=h.digest("hex");
  }
  assert.equal(digests.full,digests.projected);
- for(let k=-3;k<blocks;k++)for(const arm of (k%2?arms:[...arms].reverse())){
+ for(let k=-warmups;k<blocks;k++)for(const arm of (k%2?arms:[...arms].reverse())){
   let s=0;const t=performance.now();
   for(let j=0;j<reps;j++)for(let i=0;i<games.length;i++){
    const r=run(arm,i,(x,ply,w)=>{if(kind==="events")s^=(x?.encoded??0)^ply;else s^=x[0]^x[8]^x[17]^x[19]^ply^(w??0);});s^=r.board.zobristLo;
   }
   sink^=s;if(k>=0)raw[arm].push(performance.now()-t);
  }
- results[[kind,early?"early8":"complete",cold?"admit":"certified"].join("/")]={
+ results[lane]={
   raw,medianMs:{full:median(raw.full),projected:median(raw.projected)},speedup:median(raw.full)/median(raw.projected),digests};
 }
 console.log(JSON.stringify({node:process.version,arch:process.arch,platform:process.platform,corpus:digest,games:games.length,plies:games.reduce((n,g)=>n+g.length,0),blocks,reps,results,sink},null,2));

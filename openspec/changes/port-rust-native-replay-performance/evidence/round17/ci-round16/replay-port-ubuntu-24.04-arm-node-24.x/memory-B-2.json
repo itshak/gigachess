@@ -1,0 +1,32 @@
+{
+  "node": "v24.23.0",
+  "platform": "linux",
+  "arch": "arm64",
+  "corpus": "faedd63d0ab81187c32216e5095e1d9f448fdd4af98931d76db8c7e2b3ad16ea",
+  "games": 25000,
+  "plies": 1658987,
+  "admissionMs": 386.45033999999987,
+  "before": {
+    "rss": 186900480,
+    "heapTotal": 85774336,
+    "heapUsed": 15679904,
+    "external": 7828872,
+    "arrayBuffers": 3799309
+  },
+  "after": {
+    "rss": 260169728,
+    "heapTotal": 166191104,
+    "heapUsed": 30482680,
+    "external": 12938389,
+    "arrayBuffers": 8908786
+  },
+  "delta": {
+    "rss": 73269248,
+    "heapTotal": 80416768,
+    "heapUsed": 14802776,
+    "external": 5109517,
+    "arrayBuffers": 5109477
+  },
+  "retainedBytesPerGame": 796.49012,
+  "endpointDigest": "19b45939d216684b6ffc6946bcc4d0d565b75d5f7efa804e0a616ad6ecaf8f64"
+}

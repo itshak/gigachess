@@ -1,0 +1,44 @@
+diff --git a/lib/chess-pgn-review.ts b/lib/chess-pgn-review.ts
+index bbe945c..550059d 100644
+--- a/lib/chess-pgn-review.ts
++++ b/lib/chess-pgn-review.ts
+@@ -23,7 +23,7 @@ export function validGamePgn(pgn:string):boolean{
+  let board:Board;
+  try{
+   if(initialFen){fenBoard(initialFen);board=Board.fromFen(initialFen);}
+-  else board=new Board();
++  else board=Board.fromFen();
+  }catch{return false;}
+  let totalPlies=0;
+  const visit=(moves:typeof parsed.value.moves,state:Board,depth:number):boolean=>{
+@@ -37,7 +37,7 @@ export function validGamePgn(pgn:string):boolean{
+    if(entry.san==="--"||entry.san==="Z0")return false;
+    const move=state.parseSan(entry.san);
+    if(move===null)return false;
+-   state.makeMove(move);
++   if(!state.play(move))return false;
+    totalPlies++;
+    if(totalPlies>8192)return false;
+   }
+diff --git a/lib/lichess-puzzles.ts b/lib/lichess-puzzles.ts
+index 471f9ae..e2f1515 100644
+--- a/lib/lichess-puzzles.ts
++++ b/lib/lichess-puzzles.ts
+@@ -91,7 +91,7 @@ export function validatePuzzleSanContinuation(fen:string,movetext:string){
+   const label=/^([1-9]\d{0,3})\.(\.\.)?$/.exec(token);
+   if(label){
+    if(awaitingSan)invalid("A numbered move must contain legal SAN");
+-   if(Number(label[1])!==board.fullmoves||Boolean(label[2])!==(board.turn===1))
++   if(Number(label[1])!==board.fullmove||Boolean(label[2])!==(board.turn===0))
+     invalid("Move number or side does not match the reviewed FEN");
+    awaitingSan=true;continue;
+   }
+@@ -100,7 +100,7 @@ export function validatePuzzleSanContinuation(fen:string,movetext:string){
+   const move=board.parseSan(token.replace(/[!?]{1,2}$/,""));
+   if(move===null)throw new PuzzleReviewError("VALIDATION_ERROR",
+    "Puzzle continuation has an illegal or ambiguous SAN move at ply "+(plies+1));
+-  board.makeMove(move);plies++;awaitingSan=false;
++  if(!board.play(move))invalid("Illegal continuation move");plies++;awaitingSan=false;
+  }
+  if(!plies||awaitingSan)invalid("Puzzle continuation needs a complete legal move");
+  return {legalPlyCount:plies,endingFen:board.toFen()};
