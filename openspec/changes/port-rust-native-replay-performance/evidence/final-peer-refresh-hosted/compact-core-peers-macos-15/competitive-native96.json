@@ -1,0 +1,1049 @@
+{
+  "gigachessMode": "Board96",
+  "node": "v24.23.0",
+  "platform": "darwin",
+  "arch": "arm64",
+  "cpu": "Apple M1 (Virtual)",
+  "memoryGiB": 7,
+  "date": "2026-12-15T17:08:22.969Z",
+  "runs": 5,
+  "mode": "quick",
+  "drumevp": {
+    "version": "1.3.2",
+    "revision": "0bfd032c197dde4dddfcf0810f036cdf78bb8b45",
+    "publishedEntry": "tmp/peer-package/package/dist/index.js"
+  },
+  "corpus": {
+    "perftSha256": "cb27ea3a61e11e8466ab4f76305e5db8f5de47eb413a723398217d490dfdab41",
+    "wacSha256": "54a984ab7a1ba74ae021ab2a646fc157933995722b90321ea9de9a33d1ed381c",
+    "positions": 821,
+    "seed": "0x5e1ec7e5"
+  },
+  "correctness": {
+    "legal": {
+      "nativeChecks": 821,
+      "nativeErrors": 0,
+      "samples": 821,
+      "rejections": 0,
+      "fenErrors": 0,
+      "moveErrors": 0,
+      "publishedMoveErrors": 0,
+      "publishedFenErrors": 0,
+      "epPresentationDifferences": 0
+    },
+    "replay": {
+      "gamesOk": 6,
+      "plies": 550,
+      "replayErrors": 0,
+      "epReplayDifferences": 30
+    },
+    "invalid": {
+      "invalidFen": [
+        {
+          "name": "missing-king",
+          "drumevpRejects": true,
+          "chessJsRejects": true
+        },
+        {
+          "name": "duplicate-king",
+          "drumevpRejects": false,
+          "chessJsRejects": true
+        },
+        {
+          "name": "adjacent-kings",
+          "drumevpRejects": false,
+          "chessJsRejects": false
+        },
+        {
+          "name": "pawn-on-back-rank",
+          "drumevpRejects": false,
+          "chessJsRejects": true
+        },
+        {
+          "name": "invalid-turn",
+          "drumevpRejects": true,
+          "chessJsRejects": true
+        },
+        {
+          "name": "invalid-ep-rank",
+          "drumevpRejects": false,
+          "chessJsRejects": true
+        },
+        {
+          "name": "extra-field",
+          "drumevpRejects": true,
+          "chessJsRejects": true
+        },
+        {
+          "name": "opponent-in-check",
+          "drumevpRejects": false,
+          "chessJsRejects": false
+        }
+      ],
+      "invalidMoves": [
+        {
+          "uci": "e1e5",
+          "rejected": true,
+          "unchanged": true
+        },
+        {
+          "uci": "c1h6",
+          "rejected": true,
+          "unchanged": true
+        },
+        {
+          "uci": "e7e5",
+          "rejected": true,
+          "unchanged": true
+        }
+      ]
+    },
+    "perft": {
+      "refChecks": 15,
+      "refErrors": 0,
+      "corpusChecks": 120,
+      "corpusErrors": 0,
+      "skips": 0,
+      "verified": 120
+    },
+    "passed": true,
+    "failures": 0,
+    "unsupportedOrRejectedCorpusFens": 0
+  },
+  "timings": {
+    "legal-movegen-positions": {
+      "gigachess-encoded": {
+        "medianMs": 0.2992,
+        "p10Ms": 0.2689,
+        "p90Ms": 0.6352,
+        "unitsPerSec": 802230,
+        "rawMs": [
+          0.2761,
+          2.7572,
+          0.6352,
+          0.2992,
+          0.2689
+        ],
+        "rawCpuMs": [
+          0.407,
+          5.67,
+          0.671,
+          0.317,
+          0.286
+        ],
+        "cpuUnitsPerSec": 589681
+      },
+      "drumevp-raw-movegen": {
+        "medianMs": 0.6983,
+        "p10Ms": 0.5852,
+        "p90Ms": 1.501,
+        "unitsPerSec": 343675,
+        "rawMs": [
+          1.501,
+          1.6915,
+          0.5852,
+          0.6332,
+          0.6983
+        ],
+        "rawCpuMs": [
+          1.604,
+          3.624,
+          0.605,
+          0.628,
+          0.727
+        ],
+        "cpuUnitsPerSec": 330124
+      },
+      "drumevp-published-fresh-engine": {
+        "medianMs": 3.4006,
+        "p10Ms": 2.3527,
+        "p90Ms": 4.6504,
+        "unitsPerSec": 70576,
+        "rawMs": [
+          3.4006,
+          4.6504,
+          5.7927,
+          2.3527,
+          2.8955
+        ],
+        "rawCpuMs": [
+          8.135,
+          8.297,
+          10.417,
+          4.724,
+          5.019
+        ],
+        "cpuUnitsPerSec": 29502
+      },
+      "chessops-dests": {
+        "medianMs": 0.7272,
+        "p10Ms": 0.5698,
+        "p90Ms": 0.8242,
+        "unitsPerSec": 330029,
+        "rawMs": [
+          3.2074,
+          0.7272,
+          0.7012,
+          0.8242,
+          0.5698
+        ],
+        "rawCpuMs": [
+          7.645,
+          0.742,
+          0.792,
+          2.219,
+          0.66
+        ],
+        "cpuUnitsPerSec": 303030
+      },
+      "chess.js-SAN": {
+        "medianMs": 62.5031,
+        "p10Ms": 49.6822,
+        "p90Ms": 73.4639,
+        "unitsPerSec": 3840,
+        "rawMs": [
+          54.5705,
+          62.5031,
+          73.4639,
+          86.587,
+          49.6822
+        ],
+        "rawCpuMs": [
+          57.155,
+          69.265,
+          76.957,
+          94.632,
+          54.919
+        ],
+        "cpuUnitsPerSec": 3465
+      }
+    },
+    "fresh-preconstructed-legal-movegen-positions": {
+      "gigachess": {
+        "medianMs": 0.2332,
+        "p10Ms": 0.1958,
+        "p90Ms": 0.7653,
+        "unitsPerSec": 1029124,
+        "rawMs": [
+          0.2332,
+          1.8453,
+          0.7653,
+          0.1979,
+          0.1958
+        ],
+        "rawCpuMs": [
+          0.499,
+          5.137,
+          1.048,
+          0.213,
+          0.209
+        ],
+        "cpuUnitsPerSec": 480962
+      },
+      "drumevp-no-cache-source": {
+        "medianMs": 0.638,
+        "p10Ms": 0.5723,
+        "p90Ms": 0.7115,
+        "unitsPerSec": 376176,
+        "rawMs": [
+          0.638,
+          0.7809,
+          0.5865,
+          0.5723,
+          0.7115
+        ],
+        "rawCpuMs": [
+          0.841,
+          1.315,
+          0.617,
+          0.587,
+          1.334
+        ],
+        "cpuUnitsPerSec": 285375
+      },
+      "drumevp-no-cache-published": {
+        "medianMs": 0.7585,
+        "p10Ms": 0.5437,
+        "p90Ms": 0.7687,
+        "unitsPerSec": 316431,
+        "rawMs": [
+          0.7687,
+          0.7171,
+          2.0641,
+          0.7585,
+          0.5437
+        ],
+        "rawCpuMs": [
+          0.839,
+          0.78,
+          3.931,
+          0.79,
+          0.814
+        ],
+        "cpuUnitsPerSec": 294840
+      }
+    },
+    "cached-move-list-positions": {
+      "drumevp-cached": {
+        "medianMs": 0.0195,
+        "p10Ms": 0.0179,
+        "p90Ms": 0.0221,
+        "unitsPerSec": 12307692,
+        "rawMs": [
+          0.0179,
+          0.0221,
+          0.019,
+          0.0195,
+          0.0276
+        ],
+        "rawCpuMs": [
+          0.03,
+          0.037,
+          0.033,
+          0.033,
+          0.042
+        ],
+        "cpuUnitsPerSec": 7272727
+      },
+      "gigachess-regenerate": {
+        "medianMs": 0.4118,
+        "p10Ms": 0.1903,
+        "p90Ms": 0.4312,
+        "unitsPerSec": 582760,
+        "rawMs": [
+          0.4118,
+          0.4312,
+          0.4968,
+          0.1903,
+          0.326
+        ],
+        "rawCpuMs": [
+          0.612,
+          0.463,
+          0.52,
+          0.209,
+          0.349
+        ],
+        "cpuUnitsPerSec": 518359
+      }
+    },
+    "fen-parse-and-write-positions": {
+      "gigachess": {
+        "medianMs": 0.6656,
+        "p10Ms": 0.6264,
+        "p90Ms": 0.6859,
+        "unitsPerSec": 525822,
+        "rawMs": [
+          0.6656,
+          0.6859,
+          0.6376,
+          0.7575,
+          0.6264
+        ],
+        "rawCpuMs": [
+          1.943,
+          0.708,
+          0.657,
+          0.799,
+          0.662
+        ],
+        "cpuUnitsPerSec": 494350
+      },
+      "drumevp": {
+        "medianMs": 3.608,
+        "p10Ms": 2.6537,
+        "p90Ms": 4.1374,
+        "unitsPerSec": 97007,
+        "rawMs": [
+          2.6537,
+          2.715,
+          3.608,
+          5.3687,
+          4.1374
+        ],
+        "rawCpuMs": [
+          5.296,
+          3.777,
+          9.132,
+          11.427,
+          9.995
+        ],
+        "cpuUnitsPerSec": 38327
+      },
+      "drumevp-published": {
+        "medianMs": 4.2733,
+        "p10Ms": 2.8427,
+        "p90Ms": 6.3671,
+        "unitsPerSec": 81904,
+        "rawMs": [
+          2.8427,
+          6.5276,
+          3.2698,
+          6.3671,
+          4.2733
+        ],
+        "rawCpuMs": [
+          4.733,
+          11.799,
+          7.148,
+          11.862,
+          9.37
+        ],
+        "cpuUnitsPerSec": 37353
+      },
+      "chess.js": {
+        "medianMs": 12.2037,
+        "p10Ms": 4.9629,
+        "p90Ms": 14.3803,
+        "unitsPerSec": 28680,
+        "rawMs": [
+          17.7715,
+          4.9629,
+          12.2037,
+          10.1733,
+          14.3803
+        ],
+        "rawCpuMs": [
+          22.503,
+          8.812,
+          28.254,
+          10.692,
+          17.734
+        ],
+        "cpuUnitsPerSec": 19736
+      }
+    },
+    "uci-game-replay-plies": {
+      "drumevp-validated": {
+        "medianMs": 2.1379,
+        "p10Ms": 1.6245,
+        "p90Ms": 2.3457,
+        "unitsPerSec": 257265,
+        "rawMs": [
+          2.3457,
+          4.515,
+          1.703,
+          1.6245,
+          2.1379
+        ],
+        "rawCpuMs": [
+          4.562,
+          7.733,
+          2.926,
+          1.636,
+          5.137
+        ],
+        "cpuUnitsPerSec": 120561
+      },
+      "drumevp-published-validated": {
+        "medianMs": 4.2585,
+        "p10Ms": 2.1594,
+        "p90Ms": 4.9625,
+        "unitsPerSec": 129155,
+        "rawMs": [
+          4.2585,
+          2.4998,
+          6.1995,
+          2.1594,
+          4.9625
+        ],
+        "rawCpuMs": [
+          10.358,
+          6.708,
+          15.189,
+          5.039,
+          10.409
+        ],
+        "cpuUnitsPerSec": 53099
+      },
+      "chess.js-validated": {
+        "medianMs": 162.4935,
+        "p10Ms": 139.7682,
+        "p90Ms": 177.5206,
+        "unitsPerSec": 3385,
+        "rawMs": [
+          139.7682,
+          150.011,
+          162.4935,
+          221.9812,
+          177.5206
+        ],
+        "rawCpuMs": [
+          144.804,
+          153.209,
+          162.313,
+          222.468,
+          189.541
+        ],
+        "cpuUnitsPerSec": 3389
+      },
+      "gigachess-validated": {
+        "medianMs": 0.4736,
+        "p10Ms": 0.2219,
+        "p90Ms": 1.1893,
+        "unitsPerSec": 1161357,
+        "rawMs": [
+          0.2219,
+          1.1893,
+          0.2482,
+          1.4698,
+          0.4736
+        ],
+        "rawCpuMs": [
+          0.235,
+          2.472,
+          0.265,
+          3.924,
+          0.433
+        ],
+        "cpuUnitsPerSec": 1270208
+      }
+    },
+    "mixed-perft-nodes": {
+      "gigachess": {
+        "medianMs": 1.389,
+        "p10Ms": 1.3535,
+        "p90Ms": 2.4548,
+        "unitsPerSec": 58497047,
+        "rawMs": [
+          2.9727,
+          1.389,
+          1.3686,
+          2.4548,
+          1.3535
+        ],
+        "rawCpuMs": [
+          4.236,
+          1.41,
+          1.385,
+          2.686,
+          1.379
+        ],
+        "cpuUnitsPerSec": 57624113
+      },
+      "drumevp-no-hash": {
+        "medianMs": 4.8364,
+        "p10Ms": 2.4158,
+        "p90Ms": 5.5425,
+        "unitsPerSec": 16799627,
+        "rawMs": [
+          5.5425,
+          5.7935,
+          2.4158,
+          2.5219,
+          4.8364
+        ],
+        "rawCpuMs": [
+          13.978,
+          9.004,
+          5.995,
+          2.711,
+          7.226
+        ],
+        "cpuUnitsPerSec": 11244118
+      },
+      "drumevp-full-hash": {
+        "medianMs": 6.5096,
+        "p10Ms": 3.7196,
+        "p90Ms": 9.4012,
+        "unitsPerSec": 12481598,
+        "rawMs": [
+          4.1604,
+          6.5096,
+          9.4012,
+          16.9455,
+          3.7196
+        ],
+        "rawCpuMs": [
+          6.46,
+          14.802,
+          12.894,
+          34.21,
+          7.142
+        ],
+        "cpuUnitsPerSec": 6301380
+      },
+      "drumevp-published": {
+        "medianMs": 5.1251,
+        "p10Ms": 2.2045,
+        "p90Ms": 7.1897,
+        "unitsPerSec": 15853272,
+        "rawMs": [
+          7.1897,
+          5.1251,
+          7.8267,
+          4.1485,
+          2.2045
+        ],
+        "rawCpuMs": [
+          11.842,
+          9.552,
+          17.277,
+          8.718,
+          2.229
+        ],
+        "cpuUnitsPerSec": 8506072
+      },
+      "chessops": {
+        "medianMs": 18.2803,
+        "p10Ms": 10.564,
+        "p90Ms": 19.4546,
+        "unitsPerSec": 4444677,
+        "rawMs": [
+          20.2283,
+          18.2803,
+          14.5576,
+          19.4546,
+          10.564
+        ],
+        "rawCpuMs": [
+          27.923,
+          40.666,
+          34.614,
+          22.173,
+          13.131
+        ],
+        "cpuUnitsPerSec": 2909788
+      }
+    },
+    "deep-perft-start-d4-nodes": {
+      "gigachess": {
+        "medianMs": 3.2501,
+        "p10Ms": 2.5024,
+        "p90Ms": 4.2655,
+        "unitsPerSec": 60700296,
+        "rawMs": [
+          2.5024,
+          2.5921,
+          4.2655,
+          4.5149,
+          3.2501
+        ],
+        "rawCpuMs": [
+          2.525,
+          5.263,
+          9.448,
+          8.43,
+          5.814
+        ],
+        "cpuUnitsPerSec": 33932061
+      },
+      "drumevp-no-hash": {
+        "medianMs": 5.4709,
+        "p10Ms": 4.9221,
+        "p90Ms": 5.8246,
+        "unitsPerSec": 36059958,
+        "rawMs": [
+          8.1562,
+          5.4709,
+          4.9221,
+          5.8246,
+          5.4364
+        ],
+        "rawCpuMs": [
+          12.34,
+          5.349,
+          7.705,
+          9.951,
+          8.371
+        ],
+        "cpuUnitsPerSec": 23567196
+      },
+      "drumevp-full-hash": {
+        "medianMs": 8.8957,
+        "p10Ms": 5.9667,
+        "p90Ms": 9.7952,
+        "unitsPerSec": 22176995,
+        "rawMs": [
+          9.7952,
+          5.9667,
+          8.8957,
+          12.3391,
+          7.5623
+        ],
+        "rawCpuMs": [
+          9.817,
+          9.12,
+          13.501,
+          15.692,
+          13.434
+        ],
+        "cpuUnitsPerSec": 14685202
+      },
+      "drumevp-published": {
+        "medianMs": 6.1385,
+        "p10Ms": 4.8605,
+        "p90Ms": 11.408,
+        "unitsPerSec": 32138093,
+        "rawMs": [
+          6.1385,
+          12.3607,
+          4.9296,
+          4.8605,
+          11.408
+        ],
+        "rawCpuMs": [
+          15.501,
+          17.758,
+          8.047,
+          11.21,
+          16.262
+        ],
+        "cpuUnitsPerSec": 12726985
+      },
+      "chessops": {
+        "medianMs": 41.3347,
+        "p10Ms": 36.6256,
+        "p90Ms": 45.1935,
+        "unitsPerSec": 4772769,
+        "rawMs": [
+          36.6256,
+          45.1935,
+          41.3347,
+          38.4937,
+          49.6365
+        ],
+        "rawCpuMs": [
+          35.931,
+          48.122,
+          45.133,
+          42.601,
+          53.53
+        ],
+        "cpuUnitsPerSec": 4371103
+      }
+    },
+    "deep-perft-kiwipete-d4-nodes": {
+      "gigachess": {
+        "medianMs": 64.4288,
+        "p10Ms": 35.7737,
+        "p90Ms": 65.0253,
+        "unitsPerSec": 63412731,
+        "rawMs": [
+          64.4288,
+          53.673,
+          86.6746,
+          65.0253,
+          35.7737
+        ],
+        "rawCpuMs": [
+          67.182,
+          59.23,
+          92.028,
+          70.584,
+          41.284
+        ],
+        "cpuUnitsPerSec": 60813953
+      },
+      "drumevp-no-hash": {
+        "medianMs": 127.3465,
+        "p10Ms": 98.3501,
+        "p90Ms": 127.3839,
+        "unitsPerSec": 32082570,
+        "rawMs": [
+          127.3465,
+          127.3839,
+          111.8044,
+          129.5575,
+          98.3501
+        ],
+        "rawCpuMs": [
+          132.33,
+          138.407,
+          117.19,
+          143.634,
+          98.059
+        ],
+        "cpuUnitsPerSec": 30874352
+      },
+      "drumevp-full-hash": {
+        "medianMs": 119.4268,
+        "p10Ms": 95.9793,
+        "p90Ms": 126.5069,
+        "unitsPerSec": 34210104,
+        "rawMs": [
+          126.5069,
+          107.1547,
+          139.649,
+          119.4268,
+          95.9793
+        ],
+        "rawCpuMs": [
+          135.822,
+          117.814,
+          150.162,
+          129.137,
+          102.99
+        ],
+        "cpuUnitsPerSec": 31637741
+      },
+      "drumevp-published": {
+        "medianMs": 98.8716,
+        "p10Ms": 87.1946,
+        "p90Ms": 121.8072,
+        "unitsPerSec": 41322301,
+        "rawMs": [
+          98.8716,
+          87.1946,
+          121.8072,
+          91.3506,
+          154.1531
+        ],
+        "rawCpuMs": [
+          107.983,
+          94.546,
+          124.619,
+          104.462,
+          155.222
+        ],
+        "cpuUnitsPerSec": 37835613
+      },
+      "chessops": {
+        "medianMs": 719.7277,
+        "p10Ms": 679.7945,
+        "p90Ms": 745.3244,
+        "unitsPerSec": 5676595,
+        "rawMs": [
+          745.3244,
+          719.7277,
+          803.251,
+          679.7945,
+          681.8684
+        ],
+        "rawCpuMs": [
+          647.878,
+          620.634,
+          701.484,
+          871.508,
+          684.261
+        ],
+        "cpuUnitsPerSec": 5970825
+      }
+    },
+    "deep-perft-pos3-d4-nodes": {
+      "gigachess": {
+        "medianMs": 2.427,
+        "p10Ms": 0.9539,
+        "p90Ms": 2.6755,
+        "unitsPerSec": 17815718,
+        "rawMs": [
+          0.9539,
+          1.09,
+          2.6755,
+          3.8456,
+          2.427
+        ],
+        "rawCpuMs": [
+          0.998,
+          1.074,
+          4.172,
+          5.47,
+          4.276
+        ],
+        "cpuUnitsPerSec": 10363854
+      },
+      "drumevp-no-hash": {
+        "medianMs": 1.8225,
+        "p10Ms": 1.586,
+        "p90Ms": 6.4007,
+        "unitsPerSec": 23724020,
+        "rawMs": [
+          1.5902,
+          1.586,
+          6.4674,
+          6.4007,
+          1.8225
+        ],
+        "rawCpuMs": [
+          3.228,
+          4.209,
+          8.271,
+          9.695,
+          3.764
+        ],
+        "cpuUnitsPerSec": 10272749
+      },
+      "drumevp-full-hash": {
+        "medianMs": 3.1303,
+        "p10Ms": 1.9778,
+        "p90Ms": 3.3069,
+        "unitsPerSec": 13812584,
+        "rawMs": [
+          2.1125,
+          3.1303,
+          3.3069,
+          1.9778,
+          6.1951
+        ],
+        "rawCpuMs": [
+          4.965,
+          6.693,
+          3.579,
+          5.338,
+          10.032
+        ],
+        "cpuUnitsPerSec": 8100037
+      },
+      "drumevp-published": {
+        "medianMs": 2.7101,
+        "p10Ms": 1.5222,
+        "p90Ms": 5.1757,
+        "unitsPerSec": 15954246,
+        "rawMs": [
+          2.7101,
+          1.6123,
+          5.1757,
+          7.4887,
+          1.5222
+        ],
+        "rawCpuMs": [
+          6.127,
+          1.63,
+          5.558,
+          12.213,
+          1.537
+        ],
+        "cpuUnitsPerSec": 7779417
+      },
+      "chessops": {
+        "medianMs": 11.8281,
+        "p10Ms": 11.0158,
+        "p90Ms": 12.1081,
+        "unitsPerSec": 3655537,
+        "rawMs": [
+          12.1081,
+          11.8281,
+          11.4001,
+          62.2265,
+          11.0158
+        ],
+        "rawCpuMs": [
+          14.833,
+          22.078,
+          12.822,
+          20.925,
+          14.005
+        ],
+        "cpuUnitsPerSec": 2914987
+      }
+    },
+    "deep-perft-pos5-d4-nodes": {
+      "gigachess": {
+        "medianMs": 51.4235,
+        "p10Ms": 36.9047,
+        "p90Ms": 53.9322,
+        "unitsPerSec": 40905136,
+        "rawMs": [
+          36.9047,
+          53.9322,
+          45.9088,
+          58.2673,
+          51.4235
+        ],
+        "rawCpuMs": [
+          43.319,
+          58.27,
+          52.036,
+          65.944,
+          56.334
+        ],
+        "cpuUnitsPerSec": 37339564
+      },
+      "drumevp-no-hash": {
+        "medianMs": 54.9095,
+        "p10Ms": 43.0312,
+        "p90Ms": 55.2218,
+        "unitsPerSec": 38308253,
+        "rawMs": [
+          55.2218,
+          54.9095,
+          59.6623,
+          50.7145,
+          43.0312
+        ],
+        "rawCpuMs": [
+          59.472,
+          58.347,
+          61.496,
+          53.172,
+          45.998
+        ],
+        "cpuUnitsPerSec": 36051331
+      },
+      "drumevp-full-hash": {
+        "medianMs": 56.6374,
+        "p10Ms": 45.3036,
+        "p90Ms": 57.4805,
+        "unitsPerSec": 37139557,
+        "rawMs": [
+          56.6374,
+          61.146,
+          57.4805,
+          47.0873,
+          45.3036
+        ],
+        "rawCpuMs": [
+          69.102,
+          70.184,
+          66.418,
+          54.575,
+          52.928
+        ],
+        "cpuUnitsPerSec": 31670436
+      },
+      "drumevp-published": {
+        "medianMs": 48.6192,
+        "p10Ms": 40.2031,
+        "p90Ms": 64.185,
+        "unitsPerSec": 43264526,
+        "rawMs": [
+          47.1417,
+          65.5867,
+          48.6192,
+          64.185,
+          40.2031
+        ],
+        "rawCpuMs": [
+          50.201,
+          71.38,
+          51.4,
+          70.115,
+          43.542
+        ],
+        "cpuUnitsPerSec": 40923872
+      },
+      "chessops": {
+        "medianMs": 288.9783,
+        "p10Ms": 263.7965,
+        "p90Ms": 311.1416,
+        "unitsPerSec": 7279047,
+        "rawMs": [
+          288.9783,
+          263.7965,
+          327.2684,
+          311.1416,
+          281.7768
+        ],
+        "rawCpuMs": [
+          294.827,
+          268.468,
+          330.103,
+          314.217,
+          284.03
+        ],
+        "cpuUnitsPerSec": 7134648
+      }
+    }
+  },
+  "failures": [],
+  "caveats": [
+    "Perft/FEN/SAN EPD sources include 4-field EPD notation, converted to 6-field FEN before invoking the standard-only competitor.",
+    "Drumevp perft explicitly SKIPS Zobrist maintenance. Both no-hash and full-hash (diagnostic upstream make) perft timings are included; GigaChess uses its public Board.perft.",
+    "Chess.js suppresses phantom EP targets in serialized FEN, while drumevp may preserve them after a double pawn push. FEN board/turn/castling/clocks are checked separately; EP presentation differences are counted and legal en-passant moves are checked independently.",
+    "Drumevp has 32-bit packed moves, standard chess only, no comparable SAN/PGN or Chess960 API; report N/A, not a win.",
+    "Drumevp cached move list is a cache lookup, not a new legal-move generation; comparison deliberately separate.",
+    "Cross-library perft counts prove aggregate node parity, NOT equal per-position legal moves or input validation.",
+    "Warm-up excludes 2 preliminary passes; 7 (or --runs N) samples rotate engine order and report medians/p10/p90. Shared-server contention can affect results; repeat independently for significance.",
+    "Move list generation is not API-identical: chess.js emits SAN, chessops provides destination bitsets (promotions unexpanded), GigaChess/drumevp return packed moves. Never treat those four numbers as a pure movegen microbenchmark."
+  ]
+}

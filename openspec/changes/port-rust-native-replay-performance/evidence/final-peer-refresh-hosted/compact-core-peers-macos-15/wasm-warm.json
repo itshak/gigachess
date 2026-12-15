@@ -1,0 +1,37 @@
+{
+  "node": "v24.23.0",
+  "platform": "darwin",
+  "arch": "arm64",
+  "fenWrite": {
+    "gigachess_ns": 748.4166500000015,
+    "ultrachess_ns": 410.2979000000005,
+    "ratio": 1.8240811127719654
+  },
+  "fenParse": {
+    "gigachess_ns": 355.3312499999947,
+    "ultrachess_ns": 1362.5208499999985,
+    "ratio": 0.2607895871831944
+  },
+  "movegen_startpos": {
+    "gigachess_ns": 764.7541000000047,
+    "ultrachess_ns": 412.9541999999901,
+    "ratio": 1.851910211834685
+  },
+  "movegen_kiwipete": {
+    "gigachess_ns": 807.5374999999894,
+    "ultrachess_ns": 883.6750000000166,
+    "ratio": 0.9138399298384297
+  },
+  "isCheck": {
+    "gigachess_ns": 2.800000000002001,
+    "ultrachess_ns": 23.51250000000391,
+    "ratio": 0.11908559276986859
+  },
+  "perft_d4": {
+    "gigachess_ms": 7.4800420000001395,
+    "gigachess_mnps": 26.37431714955562,
+    "ultrachess_ms": 3.0142499999999472,
+    "ultrachess_mnps": 65.44944845318187,
+    "parity": true
+  }
+}

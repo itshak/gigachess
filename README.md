@@ -5,7 +5,7 @@
 <h1 align="center">GigaChess</h1>
 
 <p align="center">
-  <strong>High-performance pure JavaScript/TypeScript chess library.</strong>
+  <strong>One of the fastest pure JavaScript/TypeScript chess libraries.</strong>
   <br>Native Board96 · Rust interoperability · high-throughput checked and trusted replay.<br>
   Full chess rules. Zero runtime dependencies. No WebAssembly.
 </p>
@@ -50,7 +50,7 @@ than UltraChess; with both optional tables loaded, about 10× sooner.
 This is time to usable output, not import time alone or a universal
 browser/network latency claim. Warm WASM perft and move generation can
 be much faster. See [all warm and cold results](docs/BENCHMARKS-v0.8.0.md#rustwebassembly-comparison).
-The final multi-platform refresh is in progress; these are local results.
+Across five hosted Linux/Windows/macOS configurations, the first legal list arrived 28.36–59.79× sooner than either UltraChess entry.
 
 ### Real-game replay
 
@@ -60,27 +60,27 @@ throughput versus published 0.7.1. Certified position observation achieved
 14.54–19.02× versus the candidate's full-snapshot control (same logical
 output; admission excluded; three measured blocks).
 
-![Certified logical-position observation](assets/benchmark-080-projection.svg)
+![Round 17 certified logical-position observation](assets/benchmark-080-projection.svg)
 
 ### Measured pure-JavaScript performance
 
-Previously qualified 0.8.0 runtime, five Node 24 configurations
+Fresh final 0.8.0 qualification, five Node 24 configurations
 (Linux x64/ARM64, Windows x64/ARM64, macOS ARM64). Higher is better;
 ranges include slower configurations. Output representations differ for
 native move lists and are not directly equivalent.
 
 | Workload | chess.js 1.4.0 | chessops 0.15.1 | drumevp 1.3.2 |
 |---|---:|---:|---:|
-| Native move list (API-specific output) | 88.14–150.83× | 2.34–3.24× | 6.76–8.55× |
-| FEN round trip | 2.16–6.69× | — | 1.60–3.61× |
-| Validated UCI replay | 294.49–767.35× | — | 8.53–11.07× |
-| Mixed perft | — | 4.01–7.24× | 1.55–1.96× |
-| Starting-position perft d4 | — | 7.89–13.28× | 1.48–2.59× |
+| Native move list (API-specific output) | 91.86–208.91× | 2.21–2.55× | 6.51–11.37× |
+| FEN round trip | 4.36–18.33× | — | 2.76–6.42× |
+| Validated UCI replay | 343.09–469.96× | — | 8.18–9.74× |
+| Mixed perft | — | 5.54–13.16× | 1.76–3.69× |
+| Starting-position perft d4 | — | 10.23–13.87× | 1.89–2.18× |
 
 Cached drumevp move-list retrieval is faster than fresh generation;
-some mixed-perft and existing-primitive comparisons also lose. No claim
+some endgame/promotion perft and existing-primitive comparisons also lose. No claim
 of universal nonregression. See the [full results and limitations](docs/BENCHMARKS-v0.8.0.md).
-The fresh prepublication refresh is pending.
+Final refresh: 6/6 jobs and 120/120 official gates passed.
 
 - **Pure TypeScript, zero runtime dependencies:** no WASM or native binaries.
 - **Complete chess rules:** standard chess, Chess960, SAN, UCI, FEN, PGN and annotated study trees.
@@ -125,9 +125,7 @@ Both entry points work without awaiting attack tables; the synchronous fallback 
 
 ## 📦 Installation
 
-The current npm release is **0.7.1** until 0.8.0 publication completes.
-This branch documents the independently accepted 0.8.0 implementation;
-older benchmark reports remain version-specific.
+Install the current release from npm. This README documents version 0.8.0; older benchmark reports remain version-specific.
 
 ```bash
 npm install gigachess

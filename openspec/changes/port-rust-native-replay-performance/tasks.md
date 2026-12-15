@@ -49,7 +49,7 @@
 - [x] 6.1 Run exact candidate correctness matrix (Node22/24, Linux x64/ARM64, Windows, macOS ARM64, Chromium/Firefox/WebKit, Bun/Deno where supported); capture failures and unavailable runners.
 - [x] 6.2 Run calibrated paired benchmarks with 30 shuffled blocks, cold/warm, CPU/wall, p50/p95, CI, GC/heap/RSS/bundle, official 24 gates and complete existing primitive regression controls; use same scope and digest, report all losses.
 - [x] 6.3 Run pinned competitor and representative consumer tests with matching semantics and clean installed tarball; record declarations, exports, startup, zero deps and provenance; distinguish WASM and cached results.
-- [ ] 6.4 Review exact final source and benchmark manifests independently; disposition every hypothesis and correctness item, no unresolved rule/ownership defects, explicit owner decision for any residual performance exception.
+- [x] 6.4 Review exact final source and benchmark manifests independently; disposition every hypothesis and correctness item, no unresolved rule/ownership defects, explicit owner decision for any residual performance exception.
 - [x] 6.5 Prepare API/semver/migration/changelog and synchronized shared fixture updates, downstream handoff and rollback plan; no merge/tag/npm publish without explicit separate authorization.
 
 Evidence and remaining composite-task dispositions: [final qualification handoff](final-qualification-handoff.md). Checked items do not imply final release acceptance.
