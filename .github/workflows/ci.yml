@@ -7,6 +7,9 @@ on:
     branches: [ main ]
   workflow_dispatch:
     inputs:
+      competitor_refresh:
+        type: boolean
+        default: false
       bounded_remediation:
         type: boolean
         default: false
@@ -17,7 +20,7 @@ on:
 
 jobs:
   test:
-    if: inputs.bounded_remediation != true
+    if: inputs.competitor_refresh != true && inputs.bounded_remediation != true
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     strategy:
@@ -127,7 +130,7 @@ jobs:
           path: tmp/replay-screen/evidence/
 
   rust-oracle:
-    if: inputs.bounded_remediation != true && (github.ref == 'refs/heads/implementation/port-rust-native-replay-performance')
+    if: inputs.competitor_refresh != true && inputs.bounded_remediation != true && (github.ref == 'refs/heads/implementation/port-rust-native-replay-performance')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -168,7 +171,7 @@ jobs:
           path: tmp/oracle-evidence/
 
   real-100k:
-    if: inputs.bounded_remediation != true && (github.ref == 'refs/heads/implementation/port-rust-native-replay-performance')
+    if: inputs.competitor_refresh != true && inputs.bounded_remediation != true && (github.ref == 'refs/heads/implementation/port-rust-native-replay-performance')
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     strategy:
@@ -210,7 +213,7 @@ jobs:
           path: tmp/large/evidence/
 
   replay-browser:
-    if: inputs.bounded_remediation != true && (github.ref == 'refs/heads/implementation/port-rust-native-replay-performance')
+    if: inputs.competitor_refresh != true && inputs.bounded_remediation != true && (github.ref == 'refs/heads/implementation/port-rust-native-replay-performance')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -244,7 +247,7 @@ jobs:
           path: tmp/evidence/
 
   real-million:
-    if: inputs.bounded_remediation != true && (github.ref == 'refs/heads/implementation/port-rust-native-replay-performance')
+    if: inputs.competitor_refresh != true && inputs.bounded_remediation != true && (github.ref == 'refs/heads/implementation/port-rust-native-replay-performance')
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     strategy:
@@ -287,7 +290,7 @@ jobs:
           path: tmp/million/evidence/
 
   consumer-gigaboard:
-    if: inputs.bounded_remediation != true && (github.ref == 'refs/heads/implementation/port-rust-native-replay-performance')
+    if: inputs.competitor_refresh != true && inputs.bounded_remediation != true && (github.ref == 'refs/heads/implementation/port-rust-native-replay-performance')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -337,7 +340,7 @@ jobs:
           path: tmp/consumer-evidence/
 
   consumer-chesscoachpal:
-    if: inputs.bounded_remediation != true && (github.ref == 'refs/heads/implementation/port-rust-native-replay-performance')
+    if: inputs.competitor_refresh != true && inputs.bounded_remediation != true && (github.ref == 'refs/heads/implementation/port-rust-native-replay-performance')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -384,7 +387,7 @@ jobs:
           path: tmp/consumer-evidence/
 
   installed-runtimes:
-    if: inputs.bounded_remediation != true && (github.ref == 'refs/heads/implementation/port-rust-native-replay-performance')
+    if: inputs.competitor_refresh != true && inputs.bounded_remediation != true && (github.ref == 'refs/heads/implementation/port-rust-native-replay-performance')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -457,6 +460,8 @@ jobs:
           git rev-parse HEAD > tmp/evidence/commit.txt
           node --expose-gc --import ./tmp/peer-tools/node_modules/tsx/dist/loader.mjs bench/bench-competitive.mjs --drumevp tmp/drumevp --published tmp/peer-package/package/dist/index.js --gigachess-native96 --quick --runs 5 --json tmp/evidence/competitive-native96.json
           node --expose-gc bench/vs-ultrachess.mjs --iters 20000 --runs 7 --save tmp/evidence/wasm-warm.json
+          node bench/competitive-startup-080.mjs tmp/evidence/startup.json
+          BENCH_ALLOW_NODE=1 node --expose-gc bench/bench-real.mjs --quick | tee tmp/evidence/official-quick.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -484,7 +489,7 @@ jobs:
           name: compact-core-deep-perft
           path: tmp/evidence/
   final-isolated-primitives:
-    if: inputs.bounded_remediation != true && (github.ref == 'refs/heads/implementation/port-rust-native-replay-performance')
+    if: inputs.competitor_refresh != true && inputs.bounded_remediation != true && (github.ref == 'refs/heads/implementation/port-rust-native-replay-performance')
     timeout-minutes: 45
     strategy:
       fail-fast: false
@@ -526,7 +531,7 @@ jobs:
           path: tmp/isolated/evidence/
 
   bounded-remediation:
-    if: inputs.bounded_remediation == true && github.ref == 'refs/heads/implementation/port-rust-native-replay-performance'
+    if: inputs.competitor_refresh != true && inputs.bounded_remediation == true && github.ref == 'refs/heads/implementation/port-rust-native-replay-performance'
     timeout-minutes: 45
     strategy:
       fail-fast: false
