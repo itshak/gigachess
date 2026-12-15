@@ -1,0 +1,1226 @@
+{
+  "node": "v24.24.0",
+  "platform": "linux",
+  "arch": "arm64",
+  "cpu": "unknown",
+  "versions": {
+    "chess.js": "1.4.0",
+    "chessops": "0.15.1",
+    "ultrachess": "1.4.0"
+  },
+  "blocks": 24,
+  "excludesProcessLaunch": true,
+  "scope": "fresh process local import plus first legal list; no network; output representations differ",
+  "samples": {
+    "giga-core-cold": [
+      {
+        "importMs": 19.157526000000004,
+        "readyMs": 19.159726,
+        "firstListMs": 20.140439,
+        "count": 20
+      },
+      {
+        "importMs": 19.056044999999997,
+        "readyMs": 19.058124999999997,
+        "firstListMs": 20.018911000000003,
+        "count": 20
+      },
+      {
+        "importMs": 18.442073999999998,
+        "readyMs": 18.444369000000002,
+        "firstListMs": 19.377558,
+        "count": 20
+      },
+      {
+        "importMs": 18.243536,
+        "readyMs": 18.245632,
+        "firstListMs": 19.173941,
+        "count": 20
+      },
+      {
+        "importMs": 18.824582,
+        "readyMs": 18.827294000000002,
+        "firstListMs": 19.782992999999998,
+        "count": 20
+      },
+      {
+        "importMs": 18.916527,
+        "readyMs": 18.918687000000002,
+        "firstListMs": 19.859011,
+        "count": 20
+      },
+      {
+        "importMs": 18.186996,
+        "readyMs": 18.188556,
+        "firstListMs": 19.123744000000002,
+        "count": 20
+      },
+      {
+        "importMs": 19.363893,
+        "readyMs": 19.366397000000003,
+        "firstListMs": 20.339446,
+        "count": 20
+      },
+      {
+        "importMs": 18.272884,
+        "readyMs": 18.275196000000005,
+        "firstListMs": 19.222295,
+        "count": 20
+      },
+      {
+        "importMs": 18.452775,
+        "readyMs": 18.455119,
+        "firstListMs": 19.394378999999997,
+        "count": 20
+      },
+      {
+        "importMs": 18.410809999999998,
+        "readyMs": 18.413322,
+        "firstListMs": 19.353620999999997,
+        "count": 20
+      },
+      {
+        "importMs": 18.113759999999996,
+        "readyMs": 18.115895999999996,
+        "firstListMs": 19.043997,
+        "count": 20
+      },
+      {
+        "importMs": 18.611652000000003,
+        "readyMs": 18.613636000000003,
+        "firstListMs": 19.567958,
+        "count": 20
+      },
+      {
+        "importMs": 18.378396999999996,
+        "readyMs": 18.380188999999998,
+        "firstListMs": 19.29997,
+        "count": 20
+      },
+      {
+        "importMs": 18.614315999999995,
+        "readyMs": 18.616692,
+        "firstListMs": 19.570589999999996,
+        "count": 20
+      },
+      {
+        "importMs": 19.288453,
+        "readyMs": 19.290772999999998,
+        "firstListMs": 20.255751,
+        "count": 20
+      },
+      {
+        "importMs": 18.930486999999996,
+        "readyMs": 18.933103,
+        "firstListMs": 19.856908,
+        "count": 20
+      },
+      {
+        "importMs": 19.162166000000003,
+        "readyMs": 19.164966000000003,
+        "firstListMs": 20.119336999999998,
+        "count": 20
+      },
+      {
+        "importMs": 18.147320000000004,
+        "readyMs": 18.149192000000003,
+        "firstListMs": 19.091811000000003,
+        "count": 20
+      },
+      {
+        "importMs": 18.879554999999996,
+        "readyMs": 18.882035000000002,
+        "firstListMs": 19.807935999999998,
+        "count": 20
+      },
+      {
+        "importMs": 18.214947000000002,
+        "readyMs": 18.217067,
+        "firstListMs": 19.159447,
+        "count": 20
+      },
+      {
+        "importMs": 18.058390000000003,
+        "readyMs": 18.060574000000003,
+        "firstListMs": 18.995427,
+        "count": 20
+      },
+      {
+        "importMs": 18.413973,
+        "readyMs": 18.416308,
+        "firstListMs": 19.319251,
+        "count": 20
+      },
+      {
+        "importMs": 18.818048,
+        "readyMs": 18.820287000000004,
+        "firstListMs": 19.772069,
+        "count": 20
+      }
+    ],
+    "giga-core-ready": [
+      {
+        "importMs": 18.744788,
+        "readyMs": 51.264194999999994,
+        "firstListMs": 52.299656000000006,
+        "count": 20
+      },
+      {
+        "importMs": 19.191276000000002,
+        "readyMs": 52.14839500000001,
+        "firstListMs": 53.193552,
+        "count": 20
+      },
+      {
+        "importMs": 18.784609,
+        "readyMs": 50.15925899999999,
+        "firstListMs": 51.15693,
+        "count": 20
+      },
+      {
+        "importMs": 18.207851,
+        "readyMs": 49.667287,
+        "firstListMs": 50.69646800000001,
+        "count": 20
+      },
+      {
+        "importMs": 19.133247000000004,
+        "readyMs": 52.072792,
+        "firstListMs": 53.099782,
+        "count": 20
+      },
+      {
+        "importMs": 18.979843,
+        "readyMs": 51.04268300000001,
+        "firstListMs": 52.07388900000001,
+        "count": 20
+      },
+      {
+        "importMs": 18.884818,
+        "readyMs": 51.78128600000001,
+        "firstListMs": 52.829762,
+        "count": 20
+      },
+      {
+        "importMs": 18.157573,
+        "readyMs": 50.498928,
+        "firstListMs": 51.518117999999994,
+        "count": 20
+      },
+      {
+        "importMs": 18.807117,
+        "readyMs": 51.685057,
+        "firstListMs": 52.71995,
+        "count": 20
+      },
+      {
+        "importMs": 18.605308000000004,
+        "readyMs": 50.712112000000005,
+        "firstListMs": 51.738997,
+        "count": 20
+      },
+      {
+        "importMs": 17.862962,
+        "readyMs": 49.128147,
+        "firstListMs": 50.128427,
+        "count": 20
+      },
+      {
+        "importMs": 18.201761999999995,
+        "readyMs": 50.63056699999999,
+        "firstListMs": 51.64710899999999,
+        "count": 20
+      },
+      {
+        "importMs": 18.196602000000002,
+        "readyMs": 50.24206699999999,
+        "firstListMs": 51.26196,
+        "count": 20
+      },
+      {
+        "importMs": 18.327079999999995,
+        "readyMs": 50.393879000000005,
+        "firstListMs": 51.412797000000005,
+        "count": 20
+      },
+      {
+        "importMs": 18.671327,
+        "readyMs": 51.441147,
+        "firstListMs": 52.48134300000001,
+        "count": 20
+      },
+      {
+        "importMs": 19.193252,
+        "readyMs": 52.433216,
+        "firstListMs": 53.451223,
+        "count": 20
+      },
+      {
+        "importMs": 18.758588,
+        "readyMs": 51.106184999999996,
+        "firstListMs": 52.115607999999995,
+        "count": 20
+      },
+      {
+        "importMs": 18.747884000000003,
+        "readyMs": 51.22836799999999,
+        "firstListMs": 52.26181299999999,
+        "count": 20
+      },
+      {
+        "importMs": 18.324067,
+        "readyMs": 50.201691,
+        "firstListMs": 51.213369,
+        "count": 20
+      },
+      {
+        "importMs": 18.908384,
+        "readyMs": 52.11061600000001,
+        "firstListMs": 53.150165,
+        "count": 20
+      },
+      {
+        "importMs": 18.296709,
+        "readyMs": 50.692055,
+        "firstListMs": 51.750297999999994,
+        "count": 20
+      },
+      {
+        "importMs": 18.434987,
+        "readyMs": 50.64709,
+        "firstListMs": 51.665544000000004,
+        "count": 20
+      },
+      {
+        "importMs": 18.575984,
+        "readyMs": 50.718124,
+        "firstListMs": 51.72578,
+        "count": 20
+      },
+      {
+        "importMs": 18.78933,
+        "readyMs": 51.313235000000006,
+        "firstListMs": 52.534959,
+        "count": 20
+      }
+    ],
+    "giga-fast-cold": [
+      {
+        "importMs": 7.5665559999999985,
+        "readyMs": 7.5687159999999984,
+        "firstListMs": 8.440940999999999,
+        "count": 20
+      },
+      {
+        "importMs": 7.579578999999999,
+        "readyMs": 7.581578999999998,
+        "firstListMs": 8.451028,
+        "count": 20
+      },
+      {
+        "importMs": 7.387081000000002,
+        "readyMs": 7.389097,
+        "firstListMs": 8.257938,
+        "count": 20
+      },
+      {
+        "importMs": 7.691787999999999,
+        "readyMs": 7.6943480000000015,
+        "firstListMs": 8.562789000000002,
+        "count": 20
+      },
+      {
+        "importMs": 7.509025000000001,
+        "readyMs": 7.511465000000001,
+        "firstListMs": 8.374651,
+        "count": 20
+      },
+      {
+        "importMs": 7.5612449999999995,
+        "readyMs": 7.563804999999999,
+        "firstListMs": 8.443444999999997,
+        "count": 20
+      },
+      {
+        "importMs": 7.650846999999999,
+        "readyMs": 7.652815,
+        "firstListMs": 8.539414,
+        "count": 20
+      },
+      {
+        "importMs": 7.436561999999999,
+        "readyMs": 7.438673999999999,
+        "firstListMs": 8.299178999999999,
+        "count": 20
+      },
+      {
+        "importMs": 7.615413,
+        "readyMs": 7.618421000000001,
+        "firstListMs": 8.493549000000002,
+        "count": 20
+      },
+      {
+        "importMs": 7.6552260000000025,
+        "readyMs": 7.65765,
+        "firstListMs": 8.529346,
+        "count": 20
+      },
+      {
+        "importMs": 7.533227,
+        "readyMs": 7.535715,
+        "firstListMs": 8.395700000000001,
+        "count": 20
+      },
+      {
+        "importMs": 7.451625,
+        "readyMs": 7.453712000000003,
+        "firstListMs": 8.307682,
+        "count": 20
+      },
+      {
+        "importMs": 7.5781600000000005,
+        "readyMs": 7.580472,
+        "firstListMs": 8.409580000000002,
+        "count": 20
+      },
+      {
+        "importMs": 7.4801269999999995,
+        "readyMs": 7.482022000000001,
+        "firstListMs": 8.345071,
+        "count": 20
+      },
+      {
+        "importMs": 7.3821259999999995,
+        "readyMs": 7.384164999999999,
+        "firstListMs": 8.220496999999998,
+        "count": 20
+      },
+      {
+        "importMs": 7.5488859999999995,
+        "readyMs": 7.551061999999998,
+        "firstListMs": 8.397320999999998,
+        "count": 20
+      },
+      {
+        "importMs": 7.549413999999999,
+        "readyMs": 7.551605000000002,
+        "firstListMs": 8.407408,
+        "count": 20
+      },
+      {
+        "importMs": 7.352684,
+        "readyMs": 7.354660000000003,
+        "firstListMs": 8.225149000000002,
+        "count": 20
+      },
+      {
+        "importMs": 7.553270000000001,
+        "readyMs": 7.555645999999999,
+        "firstListMs": 8.418895,
+        "count": 20
+      },
+      {
+        "importMs": 7.5114490000000025,
+        "readyMs": 7.513377000000002,
+        "firstListMs": 8.373507,
+        "count": 20
+      },
+      {
+        "importMs": 7.480354999999999,
+        "readyMs": 7.482514999999999,
+        "firstListMs": 8.321013999999998,
+        "count": 20
+      },
+      {
+        "importMs": 7.642496000000001,
+        "readyMs": 7.644952,
+        "firstListMs": 8.533047,
+        "count": 20
+      },
+      {
+        "importMs": 7.424606999999998,
+        "readyMs": 7.4270710000000015,
+        "firstListMs": 8.286361,
+        "count": 20
+      },
+      {
+        "importMs": 7.434797,
+        "readyMs": 7.4371410000000004,
+        "firstListMs": 8.315784,
+        "count": 20
+      }
+    ],
+    "giga-fast-ready": [
+      {
+        "importMs": 7.329045000000001,
+        "readyMs": 39.573209000000006,
+        "firstListMs": 40.421699000000004,
+        "count": 20
+      },
+      {
+        "importMs": 7.507728999999998,
+        "readyMs": 40.582408,
+        "firstListMs": 41.433521999999996,
+        "count": 20
+      },
+      {
+        "importMs": 7.512456999999998,
+        "readyMs": 41.184749,
+        "firstListMs": 42.056405999999996,
+        "count": 20
+      },
+      {
+        "importMs": 7.518936,
+        "readyMs": 40.876699,
+        "firstListMs": 41.711959,
+        "count": 20
+      },
+      {
+        "importMs": 7.519840000000002,
+        "readyMs": 41.203531,
+        "firstListMs": 42.101026000000005,
+        "count": 20
+      },
+      {
+        "importMs": 7.859423999999997,
+        "readyMs": 41.092916,
+        "firstListMs": 41.94171,
+        "count": 20
+      },
+      {
+        "importMs": 7.582395000000002,
+        "readyMs": 40.932542,
+        "firstListMs": 41.831133,
+        "count": 20
+      },
+      {
+        "importMs": 7.383486000000001,
+        "readyMs": 39.673973000000004,
+        "firstListMs": 40.544422,
+        "count": 20
+      },
+      {
+        "importMs": 7.443608999999999,
+        "readyMs": 40.187895,
+        "firstListMs": 41.042545,
+        "count": 20
+      },
+      {
+        "importMs": 7.526204,
+        "readyMs": 39.650215,
+        "firstListMs": 40.534726000000006,
+        "count": 20
+      },
+      {
+        "importMs": 7.263231000000001,
+        "readyMs": 39.161699,
+        "firstListMs": 39.997606000000005,
+        "count": 20
+      },
+      {
+        "importMs": 7.580375,
+        "readyMs": 40.150226,
+        "firstListMs": 41.012322999999995,
+        "count": 20
+      },
+      {
+        "importMs": 7.604517999999999,
+        "readyMs": 40.241068,
+        "firstListMs": 41.106925,
+        "count": 20
+      },
+      {
+        "importMs": 7.522804000000001,
+        "readyMs": 39.968935,
+        "firstListMs": 40.834824000000005,
+        "count": 20
+      },
+      {
+        "importMs": 7.512709000000001,
+        "readyMs": 39.936105999999995,
+        "firstListMs": 40.764053000000004,
+        "count": 20
+      },
+      {
+        "importMs": 7.434597999999998,
+        "readyMs": 39.944232,
+        "firstListMs": 40.771932,
+        "count": 20
+      },
+      {
+        "importMs": 7.664078,
+        "readyMs": 40.93339999999999,
+        "firstListMs": 41.82216799999999,
+        "count": 20
+      },
+      {
+        "importMs": 7.419415000000001,
+        "readyMs": 39.121155,
+        "firstListMs": 40.059359,
+        "count": 20
+      },
+      {
+        "importMs": 7.557285,
+        "readyMs": 40.736661999999995,
+        "firstListMs": 41.605839,
+        "count": 20
+      },
+      {
+        "importMs": 7.671142,
+        "readyMs": 41.103787999999994,
+        "firstListMs": 41.96515000000001,
+        "count": 20
+      },
+      {
+        "importMs": 7.410568000000001,
+        "readyMs": 39.801618,
+        "firstListMs": 40.68813,
+        "count": 20
+      },
+      {
+        "importMs": 7.507009,
+        "readyMs": 39.861678,
+        "firstListMs": 40.703873,
+        "count": 20
+      },
+      {
+        "importMs": 7.493698999999999,
+        "readyMs": 39.714633,
+        "firstListMs": 40.566362999999996,
+        "count": 20
+      },
+      {
+        "importMs": 7.517015000000001,
+        "readyMs": 39.97619,
+        "firstListMs": 40.859345,
+        "count": 20
+      }
+    ],
+    "ultra-default": [
+      {
+        "importMs": 3.0583310000000026,
+        "readyMs": 303.712099,
+        "firstListMs": 304.301225,
+        "count": 20
+      },
+      {
+        "importMs": 3.2240070000000003,
+        "readyMs": 303.033996,
+        "firstListMs": 303.61475399999995,
+        "count": 20
+      },
+      {
+        "importMs": 3.0879049999999992,
+        "readyMs": 304.31562399999996,
+        "firstListMs": 304.933171,
+        "count": 20
+      },
+      {
+        "importMs": 3.160851000000001,
+        "readyMs": 637.402869,
+        "firstListMs": 637.9693560000001,
+        "count": 20
+      },
+      {
+        "importMs": 3.1014480000000013,
+        "readyMs": 303.01595,
+        "firstListMs": 303.601364,
+        "count": 20
+      },
+      {
+        "importMs": 3.2187829999999984,
+        "readyMs": 308.293264,
+        "firstListMs": 308.918299,
+        "count": 20
+      },
+      {
+        "importMs": 3.1850020000000008,
+        "readyMs": 303.394331,
+        "firstListMs": 304.000735,
+        "count": 20
+      },
+      {
+        "importMs": 3.143115999999999,
+        "readyMs": 303.98344699999996,
+        "firstListMs": 304.596098,
+        "count": 20
+      },
+      {
+        "importMs": 3.23442,
+        "readyMs": 305.66857300000004,
+        "firstListMs": 306.292415,
+        "count": 20
+      },
+      {
+        "importMs": 3.3071990000000007,
+        "readyMs": 303.438607,
+        "firstListMs": 304.011149,
+        "count": 20
+      },
+      {
+        "importMs": 3.1451780000000014,
+        "readyMs": 302.38857900000005,
+        "firstListMs": 302.993127,
+        "count": 20
+      },
+      {
+        "importMs": 3.0099160000000005,
+        "readyMs": 303.62677699999995,
+        "firstListMs": 304.20445500000005,
+        "count": 20
+      },
+      {
+        "importMs": 3.078839000000002,
+        "readyMs": 303.073009,
+        "firstListMs": 303.685749,
+        "count": 20
+      },
+      {
+        "importMs": 3.1331629999999997,
+        "readyMs": 305.36328299999997,
+        "firstListMs": 305.94113699999997,
+        "count": 20
+      },
+      {
+        "importMs": 3.0932460000000006,
+        "readyMs": 303.016582,
+        "firstListMs": 303.606275,
+        "count": 20
+      },
+      {
+        "importMs": 3.2454680000000025,
+        "readyMs": 304.266251,
+        "firstListMs": 304.920723,
+        "count": 20
+      },
+      {
+        "importMs": 3.227615,
+        "readyMs": 304.609783,
+        "firstListMs": 305.34333,
+        "count": 20
+      },
+      {
+        "importMs": 3.1854729999999982,
+        "readyMs": 303.15446399999996,
+        "firstListMs": 303.767251,
+        "count": 20
+      },
+      {
+        "importMs": 3.290977999999999,
+        "readyMs": 304.537468,
+        "firstListMs": 305.125729,
+        "count": 20
+      },
+      {
+        "importMs": 3.0331009999999985,
+        "readyMs": 302.931248,
+        "firstListMs": 303.532245,
+        "count": 20
+      },
+      {
+        "importMs": 3.204080000000001,
+        "readyMs": 302.72243100000003,
+        "firstListMs": 303.35424900000004,
+        "count": 20
+      },
+      {
+        "importMs": 3.0580190000000016,
+        "readyMs": 302.556195,
+        "firstListMs": 303.15925599999997,
+        "count": 20
+      },
+      {
+        "importMs": 3.2350220000000007,
+        "readyMs": 304.518157,
+        "firstListMs": 305.139305,
+        "count": 20
+      },
+      {
+        "importMs": 3.102871999999998,
+        "readyMs": 303.274768,
+        "firstListMs": 303.882332,
+        "count": 20
+      }
+    ],
+    "ultra-inline": [
+      {
+        "importMs": 6.503985,
+        "readyMs": 304.550174,
+        "firstListMs": 305.14355600000005,
+        "count": 20
+      },
+      {
+        "importMs": 6.698467999999998,
+        "readyMs": 302.06696999999997,
+        "firstListMs": 302.666567,
+        "count": 20
+      },
+      {
+        "importMs": 6.526040000000002,
+        "readyMs": 304.515649,
+        "firstListMs": 305.11709299999995,
+        "count": 20
+      },
+      {
+        "importMs": 6.508496999999998,
+        "readyMs": 304.45191700000004,
+        "firstListMs": 305.001974,
+        "count": 20
+      },
+      {
+        "importMs": 6.402928999999997,
+        "readyMs": 304.426016,
+        "firstListMs": 305.017173,
+        "count": 20
+      },
+      {
+        "importMs": 6.596602000000001,
+        "readyMs": 303.913044,
+        "firstListMs": 304.49487400000004,
+        "count": 20
+      },
+      {
+        "importMs": 6.619752999999999,
+        "readyMs": 304.178201,
+        "firstListMs": 304.785477,
+        "count": 20
+      },
+      {
+        "importMs": 6.546662999999999,
+        "readyMs": 304.13145299999996,
+        "firstListMs": 304.70300399999996,
+        "count": 20
+      },
+      {
+        "importMs": 6.686472000000002,
+        "readyMs": 304.87618999999995,
+        "firstListMs": 305.42510200000004,
+        "count": 20
+      },
+      {
+        "importMs": 6.585217,
+        "readyMs": 303.620018,
+        "firstListMs": 304.21783100000005,
+        "count": 20
+      },
+      {
+        "importMs": 6.4296679999999995,
+        "readyMs": 304.61269,
+        "firstListMs": 305.235444,
+        "count": 20
+      },
+      {
+        "importMs": 6.72223,
+        "readyMs": 303.354174,
+        "firstListMs": 303.920412,
+        "count": 20
+      },
+      {
+        "importMs": 6.481415000000002,
+        "readyMs": 304.555093,
+        "firstListMs": 305.10720499999996,
+        "count": 20
+      },
+      {
+        "importMs": 6.577943999999999,
+        "readyMs": 304.026332,
+        "firstListMs": 304.605186,
+        "count": 20
+      },
+      {
+        "importMs": 6.4707209999999975,
+        "readyMs": 305.147155,
+        "firstListMs": 305.743407,
+        "count": 20
+      },
+      {
+        "importMs": 6.667298000000002,
+        "readyMs": 304.69284400000004,
+        "firstListMs": 305.281761,
+        "count": 20
+      },
+      {
+        "importMs": 6.661125999999999,
+        "readyMs": 303.59608,
+        "firstListMs": 304.19462,
+        "count": 20
+      },
+      {
+        "importMs": 6.780054,
+        "readyMs": 304.05404699999997,
+        "firstListMs": 304.629254,
+        "count": 20
+      },
+      {
+        "importMs": 6.709883000000001,
+        "readyMs": 304.820648,
+        "firstListMs": 305.405846,
+        "count": 20
+      },
+      {
+        "importMs": 6.829665999999996,
+        "readyMs": 304.67725,
+        "firstListMs": 305.232906,
+        "count": 20
+      },
+      {
+        "importMs": 6.634473,
+        "readyMs": 303.757709,
+        "firstListMs": 304.356905,
+        "count": 20
+      },
+      {
+        "importMs": 6.488658000000001,
+        "readyMs": 304.14272,
+        "firstListMs": 304.714479,
+        "count": 20
+      },
+      {
+        "importMs": 6.574211999999999,
+        "readyMs": 303.693265,
+        "firstListMs": 304.284702,
+        "count": 20
+      },
+      {
+        "importMs": 6.625623999999998,
+        "readyMs": 303.925208,
+        "firstListMs": 304.502886,
+        "count": 20
+      }
+    ],
+    "chessjs": [
+      {
+        "importMs": 6.0318439999999995,
+        "readyMs": 6.0318439999999995,
+        "firstListMs": 10.661988999999998,
+        "count": 20
+      },
+      {
+        "importMs": 6.158034999999998,
+        "readyMs": 6.158034999999998,
+        "firstListMs": 10.810282,
+        "count": 20
+      },
+      {
+        "importMs": 6.195,
+        "readyMs": 6.195,
+        "firstListMs": 10.923098,
+        "count": 20
+      },
+      {
+        "importMs": 6.015029000000002,
+        "readyMs": 6.015029000000002,
+        "firstListMs": 10.595034000000002,
+        "count": 20
+      },
+      {
+        "importMs": 5.993767000000002,
+        "readyMs": 5.993767000000002,
+        "firstListMs": 10.584779000000001,
+        "count": 20
+      },
+      {
+        "importMs": 5.995541999999997,
+        "readyMs": 5.995541999999997,
+        "firstListMs": 10.659308999999997,
+        "count": 20
+      },
+      {
+        "importMs": 6.337406000000001,
+        "readyMs": 6.337406000000001,
+        "firstListMs": 11.091110000000004,
+        "count": 20
+      },
+      {
+        "importMs": 6.1865520000000025,
+        "readyMs": 6.1865520000000025,
+        "firstListMs": 10.958327000000004,
+        "count": 20
+      },
+      {
+        "importMs": 6.104690999999999,
+        "readyMs": 6.104690999999999,
+        "firstListMs": 10.792524999999998,
+        "count": 20
+      },
+      {
+        "importMs": 6.014273999999997,
+        "readyMs": 6.014273999999997,
+        "firstListMs": 10.679509999999997,
+        "count": 20
+      },
+      {
+        "importMs": 7.247272000000002,
+        "readyMs": 7.247272000000002,
+        "firstListMs": 12.527375,
+        "count": 20
+      },
+      {
+        "importMs": 6.036823999999999,
+        "readyMs": 6.036823999999999,
+        "firstListMs": 10.668230999999999,
+        "count": 20
+      },
+      {
+        "importMs": 5.921985000000003,
+        "readyMs": 5.921985000000003,
+        "firstListMs": 10.478261000000003,
+        "count": 20
+      },
+      {
+        "importMs": 6.044678999999999,
+        "readyMs": 6.044678999999999,
+        "firstListMs": 10.691589,
+        "count": 20
+      },
+      {
+        "importMs": 6.211652000000001,
+        "readyMs": 6.211652000000001,
+        "firstListMs": 11.079017,
+        "count": 20
+      },
+      {
+        "importMs": 5.979516,
+        "readyMs": 5.979516,
+        "firstListMs": 10.529425000000003,
+        "count": 20
+      },
+      {
+        "importMs": 6.274290000000001,
+        "readyMs": 6.274290000000001,
+        "firstListMs": 11.092166000000002,
+        "count": 20
+      },
+      {
+        "importMs": 6.313600000000001,
+        "readyMs": 6.313600000000001,
+        "firstListMs": 11.157841000000001,
+        "count": 20
+      },
+      {
+        "importMs": 6.226094,
+        "readyMs": 6.226094,
+        "firstListMs": 10.942753,
+        "count": 20
+      },
+      {
+        "importMs": 6.340157999999999,
+        "readyMs": 6.340157999999999,
+        "firstListMs": 11.162105,
+        "count": 20
+      },
+      {
+        "importMs": 6.101654,
+        "readyMs": 6.101654,
+        "firstListMs": 10.802931000000001,
+        "count": 20
+      },
+      {
+        "importMs": 6.244901000000002,
+        "readyMs": 6.244901000000002,
+        "firstListMs": 10.990701000000005,
+        "count": 20
+      },
+      {
+        "importMs": 6.135580999999998,
+        "readyMs": 6.135580999999998,
+        "firstListMs": 10.800388000000002,
+        "count": 20
+      },
+      {
+        "importMs": 6.016325000000002,
+        "readyMs": 6.016325000000002,
+        "firstListMs": 10.697715000000002,
+        "count": 20
+      }
+    ],
+    "chessops": [
+      {
+        "importMs": 10.484185999999998,
+        "readyMs": 10.484185999999998,
+        "firstListMs": 12.627182000000001,
+        "count": 20
+      },
+      {
+        "importMs": 9.943337000000003,
+        "readyMs": 9.943337000000003,
+        "firstListMs": 11.933952999999999,
+        "count": 20
+      },
+      {
+        "importMs": 10.669283999999998,
+        "readyMs": 10.669283999999998,
+        "firstListMs": 12.813536999999997,
+        "count": 20
+      },
+      {
+        "importMs": 10.269409,
+        "readyMs": 10.269409,
+        "firstListMs": 12.390896000000001,
+        "count": 20
+      },
+      {
+        "importMs": 10.568363999999999,
+        "readyMs": 10.568363999999999,
+        "firstListMs": 12.674028000000003,
+        "count": 20
+      },
+      {
+        "importMs": 10.210421,
+        "readyMs": 10.210421,
+        "firstListMs": 12.32518,
+        "count": 20
+      },
+      {
+        "importMs": 10.200637999999998,
+        "readyMs": 10.200637999999998,
+        "firstListMs": 12.337155000000003,
+        "count": 20
+      },
+      {
+        "importMs": 10.577661000000003,
+        "readyMs": 10.577661000000003,
+        "firstListMs": 12.701530000000002,
+        "count": 20
+      },
+      {
+        "importMs": 10.365083999999996,
+        "readyMs": 10.365083999999996,
+        "firstListMs": 12.514167999999998,
+        "count": 20
+      },
+      {
+        "importMs": 10.187258,
+        "readyMs": 10.187258,
+        "firstListMs": 12.231820999999997,
+        "count": 20
+      },
+      {
+        "importMs": 9.79831,
+        "readyMs": 9.79831,
+        "firstListMs": 11.850063999999996,
+        "count": 20
+      },
+      {
+        "importMs": 9.880672,
+        "readyMs": 9.880672,
+        "firstListMs": 11.921418999999997,
+        "count": 20
+      },
+      {
+        "importMs": 10.516473999999999,
+        "readyMs": 10.516473999999999,
+        "firstListMs": 12.618776,
+        "count": 20
+      },
+      {
+        "importMs": 11.047059000000004,
+        "readyMs": 11.047059000000004,
+        "firstListMs": 13.119675999999998,
+        "count": 20
+      },
+      {
+        "importMs": 10.308504999999997,
+        "readyMs": 10.308504999999997,
+        "firstListMs": 12.403056,
+        "count": 20
+      },
+      {
+        "importMs": 10.629184000000002,
+        "readyMs": 10.629184000000002,
+        "firstListMs": 12.800818999999997,
+        "count": 20
+      },
+      {
+        "importMs": 10.477219000000002,
+        "readyMs": 10.477219000000002,
+        "firstListMs": 12.633039,
+        "count": 20
+      },
+      {
+        "importMs": 10.674764000000003,
+        "readyMs": 10.674764000000003,
+        "firstListMs": 12.798634,
+        "count": 20
+      },
+      {
+        "importMs": 10.725760999999999,
+        "readyMs": 10.725760999999999,
+        "firstListMs": 12.854967000000002,
+        "count": 20
+      },
+      {
+        "importMs": 10.653852999999998,
+        "readyMs": 10.653852999999998,
+        "firstListMs": 12.820816999999998,
+        "count": 20
+      },
+      {
+        "importMs": 10.206119000000005,
+        "readyMs": 10.206119000000005,
+        "firstListMs": 12.340908000000002,
+        "count": 20
+      },
+      {
+        "importMs": 10.230003999999997,
+        "readyMs": 10.230003999999997,
+        "firstListMs": 12.332531999999997,
+        "count": 20
+      },
+      {
+        "importMs": 10.213797,
+        "readyMs": 10.213797,
+        "firstListMs": 12.271272000000003,
+        "count": 20
+      },
+      {
+        "importMs": 10.538422,
+        "readyMs": 10.538422,
+        "firstListMs": 12.634331999999997,
+        "count": 20
+      }
+    ]
+  },
+  "summary": {
+    "giga-core-cold": {
+      "importMs": 18.5322135,
+      "readyMs": 18.5343775,
+      "firstListMs": 19.4811685
+    },
+    "giga-core-ready": {
+      "importMs": 18.708057500000002,
+      "readyMs": 50.88040350000001,
+      "firstListMs": 51.9120935
+    },
+    "giga-fast-cold": {
+      "importMs": 7.5410565,
+      "readyMs": 7.543388499999999,
+      "firstListMs": 8.3965105
+    },
+    "giga-fast-ready": {
+      "importMs": 7.514862000000001,
+      "readyMs": 40.063208,
+      "firstListMs": 40.935834
+    },
+    "ultra-default": {
+      "importMs": 3.153014500000001,
+      "readyMs": 303.532692,
+      "firstListMs": 304.107802
+    },
+    "ultra-inline": {
+      "importMs": 6.5909095,
+      "readyMs": 304.1604605,
+      "firstListMs": 304.749978
+    },
+    "chessjs": {
+      "importMs": 6.120135999999999,
+      "readyMs": 6.120135999999999,
+      "firstListMs": 10.801659500000001
+    },
+    "chessops": {
+      "importMs": 10.421151499999999,
+      "readyMs": 10.421151499999999,
+      "firstListMs": 12.566472
+    }
+  }
+}

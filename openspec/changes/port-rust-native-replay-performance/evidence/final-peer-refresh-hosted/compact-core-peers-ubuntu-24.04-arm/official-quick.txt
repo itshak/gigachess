@@ -1,0 +1,108 @@
+bench-real — GigaChess vs chessops@0.15.1 + chess.js@1.4.0 baselines (Node v24.24.0, mode=quick)
+suites: sliding, perft, pgn-stream, fen-san-uci, dests-terminal, bundle, chessjs, workstation-real
+
+=== suite: sliding (occupancies from perft(2) trees, target 100,000 unique) ===
+  harvested 6,184 unique real occupancies in 0.0s (dedup key lo*2^32+hi)
+  note: perft(2) corpus exhausted at 6,184 unique occupancies (target 100,000, design D3 exhaustion path)
+  parity: 10000/10000 attack sets bit-identical (gigachess Black Magic vs chessops HQ)
+  [pre-load naive fallback] 3,125 occupancies × 64 squares = 200,000 attack calls per run
+  [pre-load naive fallback] gigachess : 37.9 MAttacks/s (median 5.3 ms, p10 5.2 / p90 5.4, 20 runs, 3 warmups excluded)
+  [pre-load naive fallback] chessops  : 7.5 MAttacks/s (median 26.7 ms, p10 26.5 / p90 28.4)
+  magic tables loaded via ensureMagicTablesLoaded() in 46.6 ms (blob decode + dynamic import)
+  [loaded blob magic] 3,125 occupancies × 64 squares = 200,000 attack calls per run
+  [loaded blob magic] gigachess : 34.0 MAttacks/s (median 5.9 ms, p10 5.8 / p90 5.9, 20 runs, 3 warmups excluded)
+  [loaded blob magic] chessops  : 7.5 MAttacks/s (median 26.6 ms, p10 26.6 / p90 26.7)
+
+=== suite: perft (126 perftsuite FENs + 150 WAC FENs, depth cap 4, quick) ===
+    parity: FEN 25/276 (96 comparisons)       parity: FEN 50/276 (196 comparisons)       parity: FEN 75/276 (296 comparisons)       parity: FEN 100/276 (396 comparisons)       parity: FEN 125/276 (496 comparisons)       parity: FEN 150/276 (550 comparisons)       parity: FEN 175/276 (600 comparisons)       parity: FEN 200/276 (650 comparisons)       parity: FEN 225/276 (700 comparisons)       parity: FEN 250/276 (750 comparisons)       parity: FEN 275/276 (800 comparisons)       parity: FEN 276/276 (802 comparisons)                                                                 parity: 804/804 FEN/depth node counts equal vs chessops
+    gigachess run  1/20 — 208 ms       gigachess run  2/20 — 208 ms       gigachess run  3/20 — 208 ms       gigachess run  4/20 — 207 ms       gigachess run  5/20 — 207 ms       gigachess run  6/20 — 207 ms       gigachess run  7/20 — 207 ms       gigachess run  8/20 — 207 ms       gigachess run  9/20 — 207 ms       gigachess run 10/20 — 207 ms       gigachess run 11/20 — 210 ms       gigachess run 12/20 — 215 ms       gigachess run 13/20 — 213 ms       gigachess run 14/20 — 211 ms       gigachess run 15/20 — 207 ms       gigachess run 16/20 — 207 ms       gigachess run 17/20 — 206 ms       gigachess run 18/20 — 207 ms       gigachess run 19/20 — 207 ms       gigachess run 20/20 — 206 ms                                                                   chessops run  1/20 — 1881 ms       chessops run  2/20 — 1879 ms       chessops run  3/20 — 1872 ms       chessops run  4/20 — 1877 ms       chessops run  5/20 — 1897 ms       chessops run  6/20 — 1870 ms       chessops run  7/20 — 1875 ms       chessops run  8/20 — 1853 ms       chessops run  9/20 — 1868 ms       chessops run 10/20 — 1863 ms       chessops run 11/20 — 1861 ms       chessops run 12/20 — 1861 ms       chessops run 13/20 — 1860 ms       chessops run 14/20 — 1858 ms       chessops run 15/20 — 1860 ms       chessops run 16/20 — 1862 ms       chessops run 17/20 — 1860 ms       chessops run 18/20 — 1862 ms       chessops run 19/20 — 1860 ms       chessops run 20/20 — 1861 ms                                                                 corpus: 276 FENs, 12,420,039 nodes per run at cap depth
+  gigachess : 59,922,760 nodes/s (median 207 ms, p10 207 / p90 213, 20 runs, 3 warmups excluded)
+  chessops  : 6,671,577 nodes/s (median 1862 ms, p10 1860 / p90 1881)
+  speedup   : 798.2%
+
+=== suite: pgn-stream (1,000 games, 0.7 MB, chunks 4k/16k/64k) ===
+  corpus: lichess_db_standard_rated_2013-01.pgn.zst (first 1000 games, sha256-pinned)
+  parity: gigachess parsed 1000/1000, chessops parsed 1000/1000, SAN streams + round-trips compared per legal game
+  chunk 4096: gigachess 88,086 games/s (61.3 MB/s) vs chessops 30,617 games/s → 187.7% (median of 20, p10 11 / p90 12 vs 32/33, 3 warmups excluded)
+  chunk 16384: gigachess 89,065 games/s (62.0 MB/s) vs chessops 30,480 games/s → 192.2% (median of 20, p10 11 / p90 11 vs 32/35, 3 warmups excluded)
+  chunk 65536: gigachess 89,089 games/s (62.0 MB/s) vs chessops 30,666 games/s → 190.5% (median of 20, p10 11 / p90 11 vs 32/34, 3 warmups excluded)
+  peak heap (post-GC checkpoints, 16k chunks): gigachess 133 MB vs chessops 133 MB → 100.0%
+
+=== suite: fen-san-uci (1,202 FENs incl. 3 Chess960/X-FEN samples) ===
+  corpus: lichess_db_standard_rated_2013-01.pgn.zst (first 1000 games, sha256-pinned)
+  FEN round-trip: 1201 compared, makeFen byte-identical (failures: 0)
+  SAN make: 8689/8689 identical | SAN parse: 8689/8689 | UCI (ADR-013 normalized): 8689/8689
+  parse agreement: 1201/1202 (gigachess rejects 1 FENs chessops accepts)
+    bbqnnrkr/pppppppp/8/8/8/8/PPPPPPPP/BBQNNRKR w HAha - 0 1: parse agreement broken (gigachess ok=false, chessops ok=true)
+  FEN parse+make throughput: gigachess 449,276/s vs chessops 136,134/s → 230.0% (median of 20, 3 warmups excluded)
+
+=== suite: dests-terminal (target 1,200 unique positions from real games) ===
+  corpus: lichess_db_standard_rated_2013-01.pgn.zst (first 1000 games, sha256-pinned)
+  replayed 1,200 unique positions
+  parity: 100% — dests, isLegal, and all terminal predicates identical across 1200 positions (34,143 moves)
+  dests throughput (allDests per position): gigachess 595,548/s vs chessops 246,645/s → 141.5% (median of 20, 3 warmups excluded)
+
+=== suite: bundle (esbuild minified + gzip, splitting; unified package gate) ===
+  gigachess (full)                 static 45,608 B raw → 18,052 B gz | lazy chunks 22,165 B gz | total 40,217 B gz
+  chess.js (1.4.0)                 static 36,604 B raw → 12,822 B gz
+  chessops (core bare)             static 17,008 B raw → 5,345 B gz
+  chessops (full: chess+fen+san)   static 23,208 B raw → 7,445 B gz
+  gigachess vs chess.js: 140.8% of size (18,052 B vs 12,822 B gz)
+  full (incl. lazy table chunks) total: 40,217 B gz
+  lazy table check: static entry excludes magic-table bytes ✓
+
+=== suite: chessjs (1000 corpus FENs, 1000 games) ===
+  corpus: lichess_db_standard_rated_2013-01.pgn.zst (first 1000 games, sha256-pinned)
+  parity: fen 1000/1000, SAN 1000/1000, verbose 1000/1000, replay clean on 3 streams
+  PARITY OK — 100.000% (≥99.9%); perft vs chess.js: N/A (chess.js has no perft API)
+  FEN parse+make: gigachess 278,593/s vs chess.js 64,710/s → 4.31x (median of 20, 3 warmups excluded)
+  SAN make + dests: gigachess 72,090/s vs chess.js 4,918/s → 14.66x
+  PGN games/s: gigachess 3,055 (2.1 MB/s) vs chess.js loadPgn 398 (0.3 MB/s) → 7.67x (expected ≥1.5x)
+  peakHeap (gigachess PGN replay, post-GC checkpoints): 101 MB
+  results written: bench/results/chessjs-2026-12-15.md
+
+=== suite: blindbase-real (10 pgn games, 1000 dests positions, 10000 uci plies, quick) ===
+    corpus: generating seeded playouts…
+    corpus: 500 repertoire lines, 1000 positions, 10000 uci plies (heap 182 MB)
+    repertoire gigachess run  1/20 — 21 ms       repertoire gigachess run  2/20 — 22 ms       repertoire gigachess run  3/20 — 21 ms       repertoire gigachess run  4/20 — 22 ms       repertoire gigachess run  5/20 — 22 ms       repertoire gigachess run  6/20 — 22 ms       repertoire gigachess run  7/20 — 21 ms       repertoire gigachess run  8/20 — 22 ms       repertoire gigachess run  9/20 — 20 ms       repertoire gigachess run 10/20 — 22 ms       repertoire gigachess run 11/20 — 21 ms       repertoire gigachess run 12/20 — 22 ms       repertoire gigachess run 13/20 — 20 ms       repertoire gigachess run 14/20 — 22 ms       repertoire gigachess run 15/20 — 21 ms       repertoire gigachess run 16/20 — 22 ms       repertoire gigachess run 17/20 — 15 ms       repertoire gigachess run 18/20 — 22 ms       repertoire gigachess run 19/20 — 15 ms       repertoire gigachess run 20/20 — 14 ms                                                                   repertoire chessops run  1/20 — 33 ms       repertoire chessops run  2/20 — 41 ms       repertoire chessops run  3/20 — 33 ms       repertoire chessops run  4/20 — 39 ms       repertoire chessops run  5/20 — 32 ms       repertoire chessops run  6/20 — 41 ms       repertoire chessops run  7/20 — 33 ms       repertoire chessops run  8/20 — 38 ms       repertoire chessops run  9/20 — 32 ms       repertoire chessops run 10/20 — 40 ms       repertoire chessops run 11/20 — 33 ms       repertoire chessops run 12/20 — 38 ms       repertoire chessops run 13/20 — 32 ms       repertoire chessops run 14/20 — 40 ms       repertoire chessops run 15/20 — 33 ms       repertoire chessops run 16/20 — 31 ms       repertoire chessops run 17/20 — 31 ms       repertoire chessops run 18/20 — 29 ms       repertoire chessops run 19/20 — 40 ms       repertoire chessops run 20/20 — 32 ms                                                                 repertoire-build: 21.5 ms vs chessops 33.0 ms -> 1.53x (23203 lines/s, heap 154 MB)
+  reference corpus: lichess_db_standard_rated_2013-01.pgn.zst (first 10 games, sha256-pinned)
+    pgnImport run  1/20 — 7 ms       pgnImport run  2/20 — 7 ms       pgnImport run  3/20 — 7 ms       pgnImport run  4/20 — 4 ms       pgnImport run  5/20 — 7 ms       pgnImport run  6/20 — 7 ms       pgnImport run  7/20 — 7 ms       pgnImport run  8/20 — 3 ms       pgnImport run  9/20 — 7 ms       pgnImport run 10/20 — 7 ms       pgnImport run 11/20 — 7 ms       pgnImport run 12/20 — 7 ms       pgnImport run 13/20 — 7 ms       pgnImport run 14/20 — 7 ms       pgnImport run 15/20 — 7 ms       pgnImport run 16/20 — 7 ms       pgnImport run 17/20 — 7 ms       pgnImport run 18/20 — 3 ms       pgnImport run 19/20 — 7 ms       pgnImport run 20/20 — 3 ms                                                                 reference-tree: 7.01 ms per 10 games -> 1427 games/s (built 10/10, heap 118 MB)
+    dests gigachess run  1/20 — 7 ms       dests gigachess run  2/20 — 9 ms       dests gigachess run  3/20 — 5 ms       dests gigachess run  4/20 — 14 ms       dests gigachess run  5/20 — 10 ms       dests gigachess run  6/20 — 11 ms       dests gigachess run  7/20 — 12 ms       dests gigachess run  8/20 — 7 ms       dests gigachess run  9/20 — 13 ms       dests gigachess run 10/20 — 13 ms       dests gigachess run 11/20 — 8 ms       dests gigachess run 12/20 — 11 ms       dests gigachess run 13/20 — 7 ms       dests gigachess run 14/20 — 6 ms       dests gigachess run 15/20 — 5 ms       dests gigachess run 16/20 — 5 ms       dests gigachess run 17/20 — 5 ms       dests gigachess run 18/20 — 13 ms       dests gigachess run 19/20 — 8 ms       dests gigachess run 20/20 — 12 ms                                                                   dests chessops run  1/20 — 29 ms       dests chessops run  2/20 — 23 ms       dests chessops run  3/20 — 29 ms       dests chessops run  4/20 — 28 ms       dests chessops run  5/20 — 24 ms       dests chessops run  6/20 — 28 ms       dests chessops run  7/20 — 29 ms       dests chessops run  8/20 — 24 ms       dests chessops run  9/20 — 29 ms       dests chessops run 10/20 — 30 ms       dests chessops run 11/20 — 24 ms       dests chessops run 12/20 — 31 ms       dests chessops run 13/20 — 26 ms       dests chessops run 14/20 — 23 ms       dests chessops run 15/20 — 29 ms       dests chessops run 16/20 — 29 ms       dests chessops run 17/20 — 23 ms       dests chessops run 18/20 — 30 ms       dests chessops run 19/20 — 28 ms       dests chessops run 20/20 — 24 ms                                                                 chessground-dests: 9.26 ms vs chessops 28.3 ms -> 3.05x (107966 positions/s, heap 152 MB)
+    uci gigachess run  1/20 — 2 ms       uci gigachess run  2/20 — 2 ms       uci gigachess run  3/20 — 2 ms       uci gigachess run  4/20 — 2 ms       uci gigachess run  5/20 — 2 ms       uci gigachess run  6/20 — 2 ms       uci gigachess run  7/20 — 1 ms       uci gigachess run  8/20 — 2 ms       uci gigachess run  9/20 — 1 ms       uci gigachess run 10/20 — 1 ms       uci gigachess run 11/20 — 1 ms       uci gigachess run 12/20 — 1 ms       uci gigachess run 13/20 — 1 ms       uci gigachess run 14/20 — 1 ms       uci gigachess run 15/20 — 1 ms       uci gigachess run 16/20 — 1 ms       uci gigachess run 17/20 — 1 ms       uci gigachess run 18/20 — 1 ms       uci gigachess run 19/20 — 1 ms       uci gigachess run 20/20 — 1 ms                                                                   uci chessops run  1/20 — 5 ms       uci chessops run  2/20 — 5 ms       uci chessops run  3/20 — 5 ms       uci chessops run  4/20 — 5 ms       uci chessops run  5/20 — 4 ms       uci chessops run  6/20 — 4 ms       uci chessops run  7/20 — 5 ms       uci chessops run  8/20 — 4 ms       uci chessops run  9/20 — 4 ms       uci chessops run 10/20 — 4 ms       uci chessops run 11/20 — 4 ms       uci chessops run 12/20 — 4 ms       uci chessops run 13/20 — 4 ms       uci chessops run 14/20 — 4 ms       uci chessops run 15/20 — 3 ms       uci chessops run 16/20 — 3 ms       uci chessops run 17/20 — 3 ms       uci chessops run 18/20 — 4 ms       uci chessops run 19/20 — 4 ms       uci chessops run 20/20 — 4 ms                                                                 uci-to-san: 1.42 ms vs chessops 3.98 ms -> 2.81x (7064167 plies/s, heap 121 MB)
+
+========================================================================
+GATE SUMMARY (quick mode)
+  sliding          PASS
+    ✓ pre-load naive fallback ≥1.5× chessops MAttacks/s — got 5.06× (want ≥ 1.5×)
+    ✓ loaded blob magic ≥2.4× chessops MAttacks/s — got 4.53× (want ≥ 2.4×)
+    ✓ sliding attack-set parity 100% on first 100k samples — got 10000/10000 (want 10,000 identical)
+  perft            PASS
+    ✓ perft nodes/s >= chessops (parity, target +15%) — got 8.982x (want >= 1.00x (target 1.15x))
+  pgn-stream       PASS
+    ✓ pgn-stream chunk 4096: ≥0% higher games/s than chessops — got 2.877x (want ≥1.00x)
+    ✓ pgn-stream chunk 16384: ≥0% higher games/s than chessops — got 2.922x (want ≥1.00x)
+    ✓ pgn-stream chunk 65536: ≥0% higher games/s than chessops — got 2.905x (want ≥1.00x)
+    ✓ pgn-stream peak heap ≤110% of chessops — got 100.0% (want ≤110%)
+  fen-san-uci      PASS
+    ✓ fen-san-uci parity ≥99% with failures enumerated — got FEN 99.92%, SAN 100.00%, parse 100.00%, UCI 100.00% (want ≥99% each (FEN/SAN make/SAN parse/UCI))
+    ✓ FEN parse+make ≥20% faster than chessops — got 3.300x (want ≥1.20x)
+  dests-terminal   PASS
+    ✓ dests/legal/terminal 100% parity on real-game positions — got 0 mismatches over 1200 positions / 34,143 moves (want 0 mismatches)
+  bundle           PASS
+    ✓ bundle: full static (bundle size gate disabled for max performance) — got 140.8% (18,052 B) (want disabled)
+    ✓ bundle: magic-table bytes lazily loaded outside static entry graph — got lazy loaded (want lazy loaded)
+  chessjs          PASS
+    ✓ chessjs FEN/SAN/verbose/replay parity ≥99.9% (CI-failing) — got 100.000% (want ≥99.9%)
+    ✓ FEN parse+make speed vs chess.js (report-only) — got 4.31x (want report-only)
+    ✓ SAN make + dests speed vs chess.js (report-only) — got 14.66x (want report-only)
+    ✓ PGN streaming speed vs chess.js (report-only, expected ≥1.5x) — got 7.67x (want report-only)
+  workstation-real PASS
+    ✓ repertoire-build parity: identical merged node/edge counts — got 3805 nodes/4319 edges vs 3805/4319 (want identical)
+    ✓ repertoire-build speedup vs chessops >=1.0x — got 1.532x (want >=1.00x)
+    ✓ reference-tree: every game imported with a non-empty tree — got 10/10 (chess.js/chessops expose no variation-tree importer — throughput-only workload) (want 100%)
+    ✓ chessground-dests parity: identical dest maps — got 0 mismatches over 64 positions (want 0 mismatches)
+    ✓ chessground-dests speedup vs chessops >=1.0x — got 3.055x (want >=1.00x)
+    ✓ uci-to-san parity: SAN byte-identical vs chessops — got 0 mismatches over 178 plies (want 0 mismatches)
+    ✓ uci-to-san speedup vs chessops >=1.0x — got 2.813x (want >=1.00x)
+
+24/24 gates passed — all gates met.

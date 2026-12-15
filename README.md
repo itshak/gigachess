@@ -20,7 +20,9 @@
 
 ---
 
-## 0.8.0 development candidate
+## GigaChess 0.8.0
+
+**Pure TypeScript, immediate synchronous first use, and high-throughput chess replay — without WebAssembly.**
 
 Native Board96 supports validated replay records, prepared starts, event and
 logical-position projections, exact SEE, geometry and conservative reachability.
@@ -28,42 +30,63 @@ Designed for game databases, viewers, opening explorers, position analysis and
 accessibility-focused chess apps.
 
 [Migration and API examples](docs/MIGRATION-v0.8.0.md) ·
-[Qualification evidence](openspec/changes/port-rust-native-replay-performance/implementation-progress.md).
-This branch is unpublished. On one million real source records (67.5 million
-plies), checked endpoint replay achieved 1.16× and trusted endpoint replay
-2.20–2.34× throughput versus published 0.7.1. Certified position observation
-achieved 14.33–17.31× versus the candidate's full-snapshot control (same logical
+[Complete benchmark evidence](docs/BENCHMARKS-v0.8.0.md).
+
+### Fast startup, even against Rust/WASM
+
+Fresh local Node 24.13.0 processes on Linux x64 (24 samples per entry,
+local package files; process launch and network transfers excluded):
+
+| Time to first legal-move list | Median |
+|---|---:|
+| GigaChess /fast, synchronous fallback | **12.04 ms** |
+| GigaChess root, synchronous fallback | 26.20 ms |
+| GigaChess /fast, attack and hash tables loaded | 56.95 ms |
+| UltraChess 1.4.0 inline WASM | 587.74 ms |
+| UltraChess 1.4.0 default WASM | 591.67 ms |
+
+On this host, the fast entry produced its first list about 49× sooner
+than UltraChess; with both optional tables loaded, about 10× sooner.
+This is time to usable output, not import time alone or a universal
+browser/network latency claim. Warm WASM perft and move generation can
+be much faster. See [all warm and cold results](docs/BENCHMARKS-v0.8.0.md#rustwebassembly-comparison).
+The final multi-platform refresh is in progress; these are local results.
+
+### Real-game replay
+
+On one million real source records (67.5 million plies), the final 0.8.0
+qualification achieved 1.18–1.20× checked and 1.95–2.31× trusted endpoint
+throughput versus published 0.7.1. Certified position observation achieved
+14.54–19.02× versus the candidate's full-snapshot control (same logical
 output; admission excluded; three measured blocks).
 
 ![Certified logical-position observation](assets/benchmark-080-projection.svg)
 
-[Complete candidate benchmark tables, including losses and methodology](docs/BENCHMARKS-v0.8.0.md).
-The historical 0.6.0 tables below are not 0.8.0 measurements. Final engineering
-acceptance is pending.
+### Measured pure-JavaScript performance
 
-## Measured performance
+Previously qualified 0.8.0 runtime, five Node 24 configurations
+(Linux x64/ARM64, Windows x64/ARM64, macOS ARM64). Higher is better;
+ranges include slower configurations. Output representations differ for
+native move lists and are not directly equivalent.
 
-In the historical 0.6.0 measurements, GigaChess leads every supported pure-JS workload in our independent
-Linux and Windows benchmark matrix, including move generation, notation,
-FEN, game replay and perft. It is built for chess applications, interactive
-boards, analysis tools and high-throughput game databases.
+| Workload | chess.js 1.4.0 | chessops 0.15.1 | drumevp 1.3.2 |
+|---|---:|---:|---:|
+| Native move list (API-specific output) | 88.14–150.83× | 2.34–3.24× | 6.76–8.55× |
+| FEN round trip | 2.16–6.69× | — | 1.60–3.61× |
+| Validated UCI replay | 294.49–767.35× | — | 8.53–11.07× |
+| Mixed perft | — | 4.01–7.24× | 1.55–1.96× |
+| Starting-position perft d4 | — | 7.89–13.28× | 1.48–2.59× |
 
-| Benchmark | vs chess.js | vs chessops |
-|---|---:|---:|
-| Mixed-position perft | **132–164×** | **7.8–9.9×** |
-| Starting-position perft (depth 5) | **80–104×** | **9.6–13.4×** |
-| SAN move lists | **7.4–8.1×** | **2.7–3.1×** |
-| FEN round trip | **4.3–6.3×** | **3.0–3.8×** |
+Cached drumevp move-list retrieval is faster than fresh generation;
+some mixed-perft and existing-primitive comparisons also lose. No claim
+of universal nonregression. See the [full results and limitations](docs/BENCHMARKS-v0.8.0.md).
+The fresh prepublication refresh is pending.
 
-Throughput ratios across five tested Node.js configurations; higher is better.
-Perft measures legal move-tree traversal, not AI search strength.
-[Full results, all competitors and methodology](#performance-comparisons-060).
-
-- **Pure TypeScript, zero runtime dependencies:** no WASM, native binaries or compilation step to begin playing.
+- **Pure TypeScript, zero runtime dependencies:** no WASM or native binaries.
 - **Complete chess rules:** standard chess, Chess960, SAN, UCI, FEN, PGN and annotated study trees.
 - **Developer-friendly:** chess.js and chessops-style interfaces over the same engine, plus a high-throughput stateful Board API.
-- **Compact and correct:** independent packed 16-bit moves, checked replay, incremental Polyglot hashes, FIDE repetition keys and reversible moves.
-- **MIT licensed:** use in open-source or commercial projects.
+- **Compact and correct:** packed 16-bit moves, checked replay, incremental Polyglot hashes, FIDE repetition keys and reversible moves.
+- **MIT licensed:** open-source or commercial use.
 
 ### GigaChess 0.7.0 — shared native Board96
 
@@ -102,9 +125,9 @@ Both entry points work without awaiting attack tables; the synchronous fallback 
 
 ## 📦 Installation
 
-The current npm release is **0.7.1**. The historical 0.6.0 comparisons and
-0.7.0 Board96 qualification below are version-specific, not new measurements
-of 0.7.1.
+The current npm release is **0.7.1** until 0.8.0 publication completes.
+This branch documents the independently accepted 0.8.0 implementation;
+older benchmark reports remain version-specific.
 
 ```bash
 npm install gigachess
@@ -136,33 +159,13 @@ console.log(board.toFen());    // startpos restored
 
 ---
 
-## Performance comparisons (0.6.0)
+## Performance comparisons
 
-![GigaChess benchmark comparison](./assets/benchmark-comparison.png)
-
-Minimum GigaChess throughput advantage over each competitor across five Linux/Windows Node.js configurations. The strongest tested pure-JS competitor, drumevp, is also included: GigaChess is 2.33–3.73× faster in the separate direct move-generation comparison. See the [full benchmark report](docs/BENCHMARKS.md) for ranges, exact workloads, pinned versions and raw measurements.
-
-| Workload | chess.js 1.4.0 | chessops 0.15.1 | drumevp 1.3.2 | drumevp source | GigaChess 0.5.0 |
-|---|---:|---:|---:|---:|---:|
-| Native move list | 1,706.09× | 5.09× | 2.83× | 2.79× | 3.45× |
-| Normalized UCI list | 309.80× | 1.69× | 1.43× | 1.35× | 1.49× |
-| SAN list | 7.44× | 2.72× | — | — | 1.28× |
-| FEN round trip | 4.34× | 3.00× | 1.56× | — | 1.51× |
-| Validated UCI replay | 358.57× | 3.70× | 5.22× | — | 4.71× |
-| Start perft d5 | 79.75× | 9.57× | 1.80× | 1.81× | 4.26× |
-| Kiwipete perft d4 | 103.78× | 9.11× | 1.76× | 1.75× | 4.75× |
-| Endgame perft d5 | 45.86× | 7.60× | 1.35× | 1.37× | 4.79× |
-| Promotion perft d4 | 90.96× | 8.71× | 1.64× | 1.65× | 4.39× |
-| Mixed perft d3 | 132.10× | 7.83× | 1.66× | 1.63× | 3.57× |
-
-The native list workload uses each library's public return type (chess.js produces verbose move objects); normalized UCI and SAN are separate. — means unsupported/not measured. 20,000 positions, 300 validated games, exact move-set and SAN parity. Final Apple Silicon/browser performance remains unverified.
-
-### WebAssembly comparison
-
-UltraChess (Rust/WASM) is a separate runtime category, not part of the
-pure-JS ranking. Its warm perft throughput is higher, while GigaChess leads
-validated replay and offers synchronous first-use without WASM initialization.
-See the [separate warm and cold-start comparisons](docs/BENCHMARKS.md#ultrachess-rustwebassembly-separate-category).
+[Full GigaChess 0.8.0 report](docs/BENCHMARKS-v0.8.0.md) includes
+the pure-JavaScript peer comparisons, separate Rust/WASM results,
+methodology, negative results and raw evidence. Historical 0.6.0
+comparisons remain available in [the historical report](docs/BENCHMARKS.md)
+and are not presented as current measurements.
 
 ---
 
