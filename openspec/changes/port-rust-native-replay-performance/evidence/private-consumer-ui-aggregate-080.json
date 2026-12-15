@@ -1,0 +1,134 @@
+{
+  "scope": "actual private application board stepping, navigation, native adapter and move-input tests; six counterbalanced blocks, independent vitest processes; only test execution durations, no browser/hardware frame timing",
+  "allOutcomesIdentical": true,
+  "raw": {
+    "A": [
+      {
+        "testDurationMs": 1788.694962999999,
+        "passedTests": 32,
+        "failedTests": 0,
+        "suiteCount": 9
+      },
+      {
+        "testDurationMs": 1830.4370350000004,
+        "passedTests": 32,
+        "failedTests": 0,
+        "suiteCount": 9
+      },
+      {
+        "testDurationMs": 1780.989772000001,
+        "passedTests": 32,
+        "failedTests": 0,
+        "suiteCount": 9
+      },
+      {
+        "testDurationMs": 1875.3274720000002,
+        "passedTests": 32,
+        "failedTests": 0,
+        "suiteCount": 9
+      },
+      {
+        "testDurationMs": 1826.16193,
+        "passedTests": 32,
+        "failedTests": 0,
+        "suiteCount": 9
+      },
+      {
+        "testDurationMs": 1781.5593870000002,
+        "passedTests": 32,
+        "failedTests": 0,
+        "suiteCount": 9
+      }
+    ],
+    "A2": [
+      {
+        "testDurationMs": 1790.088166,
+        "passedTests": 32,
+        "failedTests": 0,
+        "suiteCount": 9
+      },
+      {
+        "testDurationMs": 1798.1443189999993,
+        "passedTests": 32,
+        "failedTests": 0,
+        "suiteCount": 9
+      },
+      {
+        "testDurationMs": 1809.6769319999999,
+        "passedTests": 32,
+        "failedTests": 0,
+        "suiteCount": 9
+      },
+      {
+        "testDurationMs": 1783.3460300000006,
+        "passedTests": 32,
+        "failedTests": 0,
+        "suiteCount": 9
+      },
+      {
+        "testDurationMs": 1779.918362,
+        "passedTests": 32,
+        "failedTests": 0,
+        "suiteCount": 9
+      },
+      {
+        "testDurationMs": 1826.409894,
+        "passedTests": 32,
+        "failedTests": 0,
+        "suiteCount": 9
+      }
+    ],
+    "B": [
+      {
+        "testDurationMs": 1811.5541389999999,
+        "passedTests": 32,
+        "failedTests": 0,
+        "suiteCount": 9
+      },
+      {
+        "testDurationMs": 1831.9448260000001,
+        "passedTests": 32,
+        "failedTests": 0,
+        "suiteCount": 9
+      },
+      {
+        "testDurationMs": 1804.6383299999984,
+        "passedTests": 32,
+        "failedTests": 0,
+        "suiteCount": 9
+      },
+      {
+        "testDurationMs": 1763.508280000001,
+        "passedTests": 32,
+        "failedTests": 0,
+        "suiteCount": 9
+      },
+      {
+        "testDurationMs": 1819.4254859999999,
+        "passedTests": 32,
+        "failedTests": 0,
+        "suiteCount": 9
+      },
+      {
+        "testDurationMs": 1788.528732000002,
+        "passedTests": 32,
+        "failedTests": 0,
+        "suiteCount": 9
+      }
+    ]
+  },
+  "BA": 0.9976401267634151,
+  "A2A": 1.0085903124325135,
+  "sourceIdentityVerified": true,
+  "packageInputsVerified": true,
+  "runs": 18,
+  "testExecutions": 576,
+  "candidate": "6a23ed96f9474bdc15de1d080b259032fb268883",
+  "candidatePackageSHA256": "86a521782f15fed9f9d2b22ec6022bf11ddfda70996af4b83c284d0b3c28d85b",
+  "medianTestDurationMs": {
+    "A": 1807.4284464999996,
+    "A2": 1794.1162424999998,
+    "B": 1808.0962344999991
+  },
+  "candidateAgainstDuplicate": 0.9954712747718696
+}

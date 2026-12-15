@@ -50,16 +50,36 @@ New local diagnostic trade-offs: root cold import median 55.44 ms, B/A .750, A2/
 
 Public exact-package tests GigaBoard 489/489 and ChessCoachPal 460/460, original qualification and isolated branches retained. Fresh private immutable-source export and frozen lockfile install of current authorized source, using published 0.7.1 vs only the replaced consolidated 0.8.0 dependency: both typechecks pass; both 406/411 files pass, 3235/3236 tests pass, five identical failing file/test identifiers, zero candidate-only and baseline-only identifiers. Both manifests unchanged; baseline restored. Two performance-related test-file results pass in both arms. Full suite wall clocks 202.48s and 188.62s respectively, not controlled latency proof. Earlier unpinned private snapshot had 22 baseline failures; superseded for exact-source release handoff. A private migration branch based on the immutable tested source exists; private pin and full test logs retained only in authorized private repository/infrastructure. The private baseline remains red; reviewer/app owner must decide whether it blocks adoption. No dependency lockfile change before the actual registry release; all three downstream integration branches exist, no production merges.
 
+### Final controlled application timing receipt
+
+The last engineering evidence supplement is complete. At the same immutable
+private source with frozen dependencies, 18 fresh Vitest processes (six
+counterbalanced A/A2/B blocks) exercised actual board stepping, move navigation,
+native adapter and move-input tests. Each process passed all 32 tests; total
+576/576 test executions, identical outcomes. Median paired B/A throughput
+0.997640, duplicate control A2/A 1.008590, B/A2 0.995471. Median summed test
+durations A 1807.43 ms, A2 1794.12 ms, B 1808.10 ms. No meaningful adverse
+signal in this bounded screen; six blocks do not prove strict statistical
+nonregression or hardware/browser frame latency. All substituted dist files
+were checked against the respective package extractions; the original installed
+0.7.1 was restored and both manifest checksums verified. Raw aggregate without
+private test identifiers in evidence/private-consumer-ui-aggregate-080.json.
+Private logs remain on authorized infrastructure.
+
+Task 5.4 is engineering-complete for representative native/adapter/application
+UI work. Physical desktop frame timing remains outside this measurement scope.
+The pre-existing private failures in the full suite still require disposition.
+
 ## Independent reproduction
 
 1. Check out selected immutable candidate, build with npm ci and npm run build, npm pack --json; compare integrity above. For code identity verify git rev-parse HEAD:src. Inspect evidence/consolidated-pack-receipt.json and exact run 49520196952, plus Round17 49517543476. npm 0.7.1 integrity remains sha512-18du0WSMd/ADA6lPM+Of6xsDlkUSIzCy52Y//fpHB9fQVXpHl8r4lRPmAa50YndSXL05rQmoCZpbiUWQGvJpyA==. The published gitHead/tag tree is identical (see previous dossier).
 2. Use the latest evidence revision for new test harnesses only, verify src tree and package inputs match selected candidate. npm test, npm run test:board96, node tests/final-shared-boundaries.mjs. Build approved Rust 76dab009047e4e852b204f230fa4eb25ac49e82c examples/board96_oracle; BOARD96_ORACLE_EXTENDED=1 BOARD96_ORACLE=/path/to/oracle node tests/board96-960.mjs. Copy tests/movetext-oracle.rs to approved Rust src/bin/movetext_oracle.rs; cargo build --locked --release --bin movetext_oracle; GIGACHESS_MOVETEXT_ORACLE=/path/to/bin node tests/final-movetext-oracle.mjs. No restricted research source is necessary.
 3. Inspect raw final-isolated and bounded-hash-only directories, compare A/A2 controls, CI intervals and exact digests. Reproduce the three local diagnostics using pinned package dist paths, as shown in the scripts. SEE category benchmark uses repo-built dist and CC0 real corpus. Cold import and GC diagnostics are limited to one host; repeat only if reviewer considers the observed costs unacceptable.
 4. Verify migration branches and private aggregate in authorized environment. No private sources/logs in public artifacts. Rerun application checks after actual registry lockfile update.
-5. Review residual tasks 5.4 (controlled application-specific UI timing not separately qualified) and 6.4 (independent numerical, baseline and owner disposition). Implementation agent requests independent decision on whether these diagnostics and existing actual UI tests suffice for release scope, rather than silently closing the missing timing requirement.
+5. Review residual task 6.4 (independent numerical, baseline and owner disposition). Assess the scope and limitations of the now-completed representative UI timing receipt alongside the consumer correctness results. All 35 implementation-agent tasks are checked; independent acceptance is deliberately not self-certified.
 
 ## Release control
 
 No publication, production tag, main merge or OpenSpec archive. Do not resume speculative optimization. Independently review the selected candidate and explicit exceptions; owner must approve before publication. If rejected, retain 0.7.1 and preserved fallback. If approved, validate the exact selected archive, use normal repository publication procedure and verify npm integrity/gitHead. Resolve downstream dependency-only updates after registry availability. Do not overwrite existing published versions.
 
-**HOLD — SPECIFIC REMEDIATION REQUIRED** (independent exception and private baseline disposition, controlled UI performance requirement). Runtime selection and implementation work complete; no additional speculative source change recommended.
+**READY FOR INDEPENDENT ACCEPTANCE.** Engineering implementation and qualification complete. Independent disposition of the explicit performance exceptions and existing private baseline failures remains mandatory. Production release remains on HOLD pending independent acceptance and separate owner authorization. No additional speculative source change recommended.

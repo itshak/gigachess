@@ -41,7 +41,7 @@
 - [x] 5.1 Screen Rust 0.5.1 FEN direct byte/role decode against already optimized JS scanner and shared-start template; measure cold and arbitrary-start clone/parse.
 - [x] 5.2 Reuse successful SAN admission on unchanged board and split body/suffix; compare no duplicate transition/legality with exact notation and error digests.
 - [x] 5.3 Audit nativeChess and chesstree per-move clones/FEN, repeated state reconstruction, variation origin and metadata; screen safe reuse, verify complete tree and compatibility adapter parity.
-- [ ] 5.4 Coordinate real GigaBoard, BlindBase and ChessCoachPal consumer cases and candidate pins; benchmark representative native/adapter/UI work on authorized environments; no private CI data.
+- [x] 5.4 Coordinate real GigaBoard, BlindBase and ChessCoachPal consumer cases and candidate pins; benchmark representative native/adapter/UI work on authorized environments; no private CI data.
 - [x] 5.5 Keep planner/index/cursor work in ChessDB/PlyByte or their consumer layers; verify no database-specific dependency in core.
 
 ## 6. Integrated qualification and independent review
@@ -56,4 +56,4 @@ Evidence and remaining composite-task dispositions: [final qualification handoff
 
 Current completed-evidence and residual-exception disposition: [final remediation checkpoint](final-remediation-checkpoint.md) and [GC050-001–018](gc050-final-disposition.md).
 
-Final runtime selection and engineering closure: [definitive independent acceptance handoff](final-independent-acceptance.md). Task 5.4 remains partially open for controlled consumer-specific UI performance (functional/threshold parity and private immutable-source migration complete). Task 6.4 is independent reviewer/owner disposition, not implementation-agent self-approval.
+Final runtime selection and engineering closure: [definitive independent acceptance handoff](final-independent-acceptance.md). Task 5.4 engineering evidence is complete: six counterbalanced private application board-interaction blocks, 576/576 test executions, exact package identity and unchanged manifests; test duration is not physical frame timing. See evidence/private-consumer-ui-aggregate-080.json. Task 6.4 is independent reviewer/owner disposition, not implementation-agent self-approval.

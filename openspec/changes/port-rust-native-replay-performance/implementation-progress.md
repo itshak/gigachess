@@ -144,3 +144,18 @@ Open: strict SAN export, full correctness ledger and independent oracles; tree-o
 ## Final remediation checkpoint
 
 Round17 19/19 and exact 0.8.0 31/31 complete. See [current checkpoint](final-remediation-checkpoint.md) and [GC050 ledger](gc050-final-disposition.md). The prior handoff is historical; no publication authorization.
+
+
+## Final engineering closure — 2026-12-15
+
+Selected package/source revision 6a23ed96f9474bdc15de1d080b259032fb268883;
+src tree b920b2668fb219b14b1195a42637ce3ea7ef49c2 remains unchanged.
+Final controlled consumer UI diagnostic: 18 independent processes, six
+counterbalanced blocks, 576/576 tests, B/A .997640, A2/A 1.008590, B/A2
+.995471. Same frozen private dependency graph, verified package dist inputs,
+restored 0.7.1 and unchanged manifests. Test duration is not frame latency.
+Public aggregate retained without private identifiers. 35/36 tasks checked;
+6.4 remains exclusively independent review/owner disposition. Engineering
+recommendation READY FOR INDEPENDENT ACCEPTANCE, not authorization to publish.
+See final-independent-acceptance.md for exact residual exceptions and release
+control. No new runtime changes or experiments.
