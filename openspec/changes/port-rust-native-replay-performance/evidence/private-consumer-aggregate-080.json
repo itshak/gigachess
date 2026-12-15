@@ -1,0 +1,28 @@
+{
+  "scope": "Private source immutable, separate fresh npm ci; both full frontend suites; no private identifiers, source, logs or application data included",
+  "baselineVersion": "0.7.1",
+  "candidateVersion": "0.8.0",
+  "candidate": "6a23ed96f9474bdc15de1d080b259032fb268883",
+  "packageSHA256": "86a521782f15fed9f9d2b22ec6022bf11ddfda70996af4b83c284d0b3c28d85b",
+  "bothManifestsUnchanged": true,
+  "fullTestOutcome": {
+    "baselineTypes": 0,
+    "baselineTests": 1,
+    "candidateTypes": 0,
+    "candidateTests": 1,
+    "baselineTotals": [
+      "Test Files  5 failed | 406 passed (411)",
+      "Tests  1 failed | 3235 passed (3236)",
+      "Duration  202.48s (environment 51%, tests 22%, import 12%, transform 8%, setup 6%, worker 1%)"
+    ],
+    "candidateTotals": [
+      "Test Files  5 failed | 406 passed (411)",
+      "Tests  1 failed | 3235 passed (3236)",
+      "Duration  188.62s (environment 54%, tests 22%, import 13%, setup 6%, transform 3%, worker 1%)"
+    ],
+    "candidateOnly": 0,
+    "baselineOnly": 0,
+    "sharedFailures": 5
+  },
+  "privateSourceAndMigrationPin": "Available to authorized independent reviewer in private consumer repository; omitted from public evidence."
+}

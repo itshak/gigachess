@@ -36,6 +36,18 @@
       "jsSHA256": "e7dc6cb87d5cec4b3b4c6b78f8a8daf6031f349cbd461b960217c82596e20f74",
       "rustSHA256": "e7dc6cb87d5cec4b3b4c6b78f8a8daf6031f349cbd461b960217c82596e20f74",
       "byteEqual": true
+    },
+    {
+      "file": "moves2-v1.tsv",
+      "jsSHA256": "413c23b655a4ebcf81ca55002a7750b801dede66bf1df49b56f471a1d4859403",
+      "rustSHA256": "413c23b655a4ebcf81ca55002a7750b801dede66bf1df49b56f471a1d4859403",
+      "byteEqual": true
+    },
+    {
+      "file": "position-keys-v1.tsv",
+      "jsSHA256": "17cb1acb04495027eb3d9befce9999ceec494c467183f89bd54e4a5ba44bb4af",
+      "rustSHA256": "17cb1acb04495027eb3d9befce9999ceec494c467183f89bd54e4a5ba44bb4af",
+      "byteEqual": true
     }
   ]
 }

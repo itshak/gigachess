@@ -1,0 +1,12 @@
+{
+  sharedMoves: 8,
+  sharedKeys: 10,
+  pairCount: 112,
+  roots: 3472,
+  allowed: 832,
+  denied: 2640,
+  skips: 0,
+  witness: { plain: 112, initial: 924, other: 2436 },
+  invalidEp: 5,
+  rightsChecks: 12
+}

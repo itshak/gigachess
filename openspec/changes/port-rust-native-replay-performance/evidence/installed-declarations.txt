@@ -1,0 +1,1 @@
+PASS: clean installed 0.8.0 declaration witness, NodeNext, strict, skipLibCheck=false

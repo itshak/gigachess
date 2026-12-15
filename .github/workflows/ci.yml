@@ -48,6 +48,7 @@ jobs:
         run: |
           npm test
           npm run test:board96
+          node tests/final-shared-boundaries.mjs
 
       - name: Run quick benchmark validation
         env:
@@ -152,9 +153,14 @@ jobs:
       - name: Independent Chess960 and adversarial Board96 differential
         env:
           BOARD96_ORACLE: ${{ github.workspace }}/tmp/rust-oracle/target/release/examples/board96_oracle
+          BOARD96_ORACLE_EXTENDED: "1"
         run: |
           set -o pipefail
           node tests/board96-960.mjs | tee tmp/oracle-evidence/board96-960.txt
+          mkdir -p tmp/rust-oracle/src/bin
+          cp tests/movetext-oracle.rs tmp/rust-oracle/src/bin/movetext_oracle.rs
+          cargo build --manifest-path tmp/rust-oracle/Cargo.toml --locked --release --bin movetext_oracle
+          GIGACHESS_MOVETEXT_ORACLE="$PWD/tmp/rust-oracle/target/release/movetext_oracle" node tests/final-movetext-oracle.mjs | tee tmp/oracle-evidence/movetext.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:

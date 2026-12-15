@@ -1,0 +1,7 @@
+{
+  cases: 222,
+  accepted: 211,
+  rejected: 11,
+  realGames: 100,
+  exactOutputAndErrorParity: true
+}
