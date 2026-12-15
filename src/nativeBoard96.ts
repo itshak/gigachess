@@ -368,10 +368,13 @@ export class Board96 {
     const bk=byte(m,64),wk=byte(m,65);
     if(hit(a.kingAttacks(bk),wk))throw Error("Board96 Kings");
     if((w[P]&255)||(w[P+1]&0xff000000))throw Error("Board96 Pawns");
-    for(let i=0;i<4;i++){
+    if(!rights){
+      if((m[16]>>>16)||(m[17]&65535))throw Error("Board96 Castling");
+    }else for(let i=0;i<4;i++){
       const r=byte(m,66+i),c=i<2?1:0,k=byte(m,64+c),rank=c?0:7,o=O+2*c;
       if(!(rights&(1<<i))){if(r!==0)throw Error("Board96 Castling");continue;}
-      if(r>=64||(r>>>3)!==rank||(k>>>3)!==rank||r===k||((r&7)>(k&7))!==(i%2===0)||!((w[o]&w[R]&lo[r])|(w[o+1]&w[R+1]&hi[r]))||(!variant&&(r!==[7,0,63,56][i]||k!==rank*8+4)))throw Error("Board96 Castling");
+      const standardRook=(i<2?0:56)+(i%2?0:7);
+      if(r>=64||(r>>>3)!==rank||(k>>>3)!==rank||r===k||((r&7)>(k&7))!==(i%2===0)||!((w[o]&w[R]&lo[r])|(w[o+1]&w[R+1]&hi[r]))||(!variant&&(r!==standardRook||k!==rank*8+4)))throw Error("Board96 Castling");
     }
     const o=occ(w);
     if(ep!==255){
@@ -873,9 +876,15 @@ export class Board96 {
     const [,piece,file,rank,capture,dFile,dRank,prom]=match,role=piece?"PNBRQK".indexOf(piece):0,promo=prom?" NBRQ".indexOf(prom):0;
     if(role!==0&&promo||role===0&&rank||role===0&&!!file!==!!capture)return new Uint16Array(0);
     const to=(dRank.charCodeAt(0)-49)*8+dFile.charCodeAt(0)-97,ep=byte(w,72);
-    const actualCapture=this.colorAt(to)===1-side||(role===0&&to===ep&&!!file);
+    const opp=O+2*(1-side),actualCapture=!!((w[opp]&lo[to])|(w[opp+1]&hi[to]))||(role===0&&to===ep&&!!file);
     if(strictCapture&&!!capture!==actualCapture)return new Uint16Array(0);
-    const o=occ(w),at=role===0?{lo:~0,hi:~0}:role===1?a.knightAttacks(to):role===2?a.bishopAttacks(to,o):role===3?a.rookAttacks(to,o):role===4?a.queenAttacks(to,o):a.kingAttacks(to);
+    const o=occ(w);
+    // The SAN file hint is not a direction constraint in tolerant mode.
+    // Include both reverse pawn attacks and possible straight origins;
+    // the same legality gate decides the actual move.
+    const step=side?8:-8,f1=to-step,f2=to-2*step;
+    const pawnRay=role===0?a.pawnAttacks(side as Color,to):undefined;
+    const at=pawnRay?{lo:pawnRay.lo|(lo[f1]||0)|(lo[f2]||0),hi:pawnRay.hi|(hi[f1]||0)|(hi[f2]||0)}:role===1?a.knightAttacks(to):role===2?a.bishopAttacks(to,o):role===3?a.rookAttacks(to,o):role===4?a.queenAttacks(to,o):a.kingAttacks(to);
     const matches:number[]=[];
     for(let h=0;h<2;h++){
       let bits=w[role*2+h]&w[own+h]&(h?at.hi:at.lo);
@@ -883,7 +892,7 @@ export class Board96 {
         const from=h*32+31-Math.clz32(bits&-bits);bits&=bits-1;
         if(file&&(from&7)!==file.charCodeAt(0)-97||rank&&(from>>>3)!==rank.charCodeAt(0)-49)continue;
         const word=from|(to<<6)|(promo<<12);
-        if(legal(w,w,word))matches.push(word);
+        if(legal(w,w,word,role))matches.push(word);
       }
     }
     return Uint16Array.from(matches);
