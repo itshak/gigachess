@@ -758,15 +758,26 @@ export class Board96 {
     let san="";
     if(castle>=0)san=castle%2?"O-O-O":"O-O";
     else {
-      const capture=this.colorAt(to)===1-side||(role===0&&to===byte(m,72)&&(from&7)!==(to&7));
+      const opp=O+2*(1-side);
+      const capture=!!((w[opp]&lo[to])|(w[opp+1]&hi[to]))||(role===0&&to===byte(m,72)&&(from&7)!==(to&7));
       if(role===0){if(capture)san=alg(from)[0];}
       else {
         san="PNBRQK"[role];
         const other=O+side*2;let sameFile=false,sameRank=false,amb=false;
-        for(let h=0;h<2;h++){
-          let bits=w[2*role+h]&w[other+h];
-          while(bits){const f=h*32+31-Math.clz32(bits&-bits);bits&=bits-1;
-            if(f!==from&&legal(w,m,f|(to<<6))){amb=true;if((f&7)===(from&7))sameFile=true;if((f>>>3)===(from>>>3))sameRank=true;}
+        if(role!==5){
+          // Exclude the mover and pieces geometrically unable to reach the
+          // destination before the full pinned/check-evasion legality test.
+          let l=w[2*role]&w[other]&~lo[from],h=w[2*role+1]&w[other+1]&~hi[from];
+          if(l|h){
+            const ray=role===1?a.knightAttacks(to):role===2?a.emptyBishopRays[to]:role===3?a.emptyRookRays[to]:undefined;
+            if(ray){l&=ray.lo;h&=ray.hi;}
+            else {l&=a.emptyBishopRays[to].lo|a.emptyRookRays[to].lo;h&=a.emptyBishopRays[to].hi|a.emptyRookRays[to].hi;}
+            while(l){const f=31-Math.clz32(l&-l);l&=l-1;
+              if(legal(w,m,f|(to<<6),role)){amb=true;if((f&7)===(from&7))sameFile=true;if((f>>>3)===(from>>>3))sameRank=true;}
+            }
+            while(h){const f=63-Math.clz32(h&-h);h&=h-1;
+              if(legal(w,m,f|(to<<6),role)){amb=true;if((f&7)===(from&7))sameFile=true;if((f>>>3)===(from>>>3))sameRank=true;}
+            }
           }
         }
         if(amb)san+=!sameFile?alg(from)[0]:!sameRank?alg(from)[1]:alg(from);

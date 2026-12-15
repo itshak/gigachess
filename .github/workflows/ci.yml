@@ -178,3 +178,37 @@ jobs:
         with:
           name: replay-100k-${{ matrix.os }}
           path: tmp/large/evidence/
+
+  replay-browser:
+    if: github.ref == 'refs/heads/implementation/port-rust-native-replay-performance'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Prepare exact browser baseline and tools
+        run: |
+          mkdir -p tmp/browser-tools tmp/baseline tmp/evidence
+          npm install --prefix tmp/browser-tools --no-audit --no-fund playwright@1.65.1
+          tmp/browser-tools/node_modules/.bin/playwright install --with-deps ${{ matrix.browser }}
+          npm pack gigachess@0.7.1 --pack-destination tmp/baseline --json > tmp/evidence/npm-pack.json
+          node -e 'const fs=require("node:fs"),crypto=require("node:crypto");if("sha512-"+crypto.createHash("sha512").update(fs.readFileSync("tmp/baseline/gigachess-0.7.1.tgz")).digest("base64")!=="sha512-18du0WSMd/ADA6lPM+Of6xsDlkUSIzCy52Y//fpHB9fQVXpHl8r4lRPmAa50YndSXL05rQmoCZpbiUWQGvJpyA==")throw Error("registry integrity")'
+          tar -xzf tmp/baseline/gigachess-0.7.1.tgz -C tmp/baseline
+          npx esbuild dist/native96.js --bundle --splitting --format=esm --platform=neutral --target=es2022 --minify --outdir=tmp/native96-bundle --entry-names=index --chunk-names=[name]-[hash]
+          npx esbuild tmp/baseline/package/dist/native96.js --bundle --splitting --format=esm --platform=neutral --target=es2022 --minify --outdir=tmp/native96-baseline --entry-names=index --chunk-names=[name]-[hash]
+      - name: Browser cold start and replay contract
+        run: node bench/compact-core/browser/run.mjs ${{ matrix.browser }} --replay-port > tmp/evidence/browser-replay.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: replay-browser-${{ matrix.browser }}
+          path: tmp/evidence/
